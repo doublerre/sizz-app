@@ -1,0 +1,421 @@
+.tickets-admin {
+    min-height: 100vh;
+    background: #f4f8fb;
+    color: #10243a;
+    font-family: 'Montserrat', system-ui, 'Segoe UI', sans-serif;
+}
+
+.tickets-admin *,
+.tickets-admin *::before,
+.tickets-admin *::after {
+    box-sizing: border-box;
+}
+
+.tickets-admin__header {
+    height: 96px;
+    min-height: 96px;
+    padding: 18px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    background: #fff;
+    border-bottom: 1px solid #e8edf2;
+}
+
+.tickets-admin__header h1 {
+    color: #10243a;
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.25;
+    margin: 0 0 5px;
+}
+
+.tickets-admin__header p {
+    color: #718096;
+    font-size: 12px;
+    margin: 0;
+}
+
+.tickets-admin__content {
+    padding: 20px 30px 36px 14px;
+    max-width: 100%;
+    margin: 0 auto;
+}
+
+.tickets-admin__notice {
+    margin: 0 0 14px;
+    padding: 11px 15px;
+    border-radius: 10px;
+    color: #166534;
+    background: #eaf7e7;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.tickets-admin__stats {
+    display: grid;
+    grid-template-columns: 25% 25% 25% 25%;
+    gap: 14px;
+    max-width: 97%;
+    margin-bottom: 18px;
+}
+
+.tickets-admin__stat {
+    height: 116px;
+    padding: 18px 21px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    border: 1px solid #e1e8ef;
+    border-radius: 17px;
+    background: #fff;
+}
+
+.tickets-admin__stat-icon {
+    width: 52px;
+    height: 52px;
+    flex: 0 0 52px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    color: #fff;
+}
+
+.tickets-admin__stat-icon--blue { background: #0870c6; }
+.tickets-admin__stat-icon--yellow { background: #ffb900; }
+.tickets-admin__stat-icon--green { background: #45b42e; }
+.tickets-admin__stat-icon--red { background: #ee3c50; }
+
+.tickets-admin__stat > div {
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+}
+
+.tickets-admin__stat > div > span,
+.tickets-admin__stat small {
+    color: #718096;
+    font-size: 12px;
+}
+
+.tickets-admin__stat strong {
+    color: #15263c;
+    font-size: 27px;
+    font-weight: 800;
+    line-height: 1.15;
+}
+
+.tickets-admin__catalog {
+    padding: 14px 16px 8px;
+    border: 1px solid #e1e8ef;
+    border-radius: 17px;
+    background: #fff;
+}
+
+.tickets-admin__filters {
+    display: grid;
+    grid-template-columns: 40% 23% 22% 15%;
+    align-items: end;
+    gap: 5px;
+    padding: 0 22px 22px 16px;
+}
+
+.tickets-admin__filters .tickets-admin__field { gap: 2px; }
+
+.tickets-admin__field {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    color: #718096;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.tickets-admin__field input,
+.tickets-admin__field select,
+.tickets-admin__input-wrap,
+.tickets-admin__select-wrap {
+    width: 100%;
+    min-width: 0;
+    height: 48px;
+    border: 1px solid #d8e2ec;
+    border-radius: 10px;
+    background: #fff;
+    color: #172a43;
+    font: 500 13px 'Montserrat', system-ui, sans-serif;
+}
+
+.tickets-admin__field input,
+.tickets-admin__field select {
+    padding: 0 13px;
+}
+
+.tickets-admin__field input::placeholder { color: #8594a8; }
+
+.tickets-admin__field input:focus,
+.tickets-admin__field select:focus,
+.tickets-admin__input-wrap:focus-within {
+    border-color: #0870c6;
+    outline: 2px solid #0870c622;
+}
+
+.tickets-admin__input-wrap,
+.tickets-admin__select-wrap {
+    display: flex;
+    align-items: center;
+    padding: 0 13px;
+    gap: 10px;
+}
+
+.tickets-admin__input-wrap > svg { flex: 0 0 auto; color: #7b8ba1; }
+.tickets-admin__input-wrap input { padding: 0; border: 0; outline: 0; height: 100%; }
+.tickets-admin__input-wrap:focus-within input:focus { outline: 0; }
+
+.tickets-admin__select-wrap select {
+    appearance: none;
+    height: 100%;
+    padding: 0 24px 0 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.tickets-admin__select-wrap::after {
+    content: '';
+    width: 8px;
+    height: 8px;
+    margin-left: -17px;
+    margin-top: -4px;
+    border-right: 2px solid #172a43;
+    border-bottom: 2px solid #172a43;
+    transform: rotate(45deg);
+    pointer-events: none;
+}
+
+.tickets-admin__button {
+    min-height: 46px;
+    padding: 0 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border: 0;
+    border-radius: 10px;
+    font: 700 13px 'Montserrat', system-ui, sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+    transition: filter 0.15s ease, transform 0.15s ease;
+}
+
+.tickets-admin__button:hover { filter: brightness(0.96); }
+.tickets-admin__button:active { transform: translateY(1px); }
+.tickets-admin__button--primary { color: #fff; background: #0870c6; }
+.tickets-admin__button--yellow { min-width: 196px; color: #14283f; background: #ffbf00; }
+.tickets-admin__button--text { color: #0065b3; background: transparent; }
+.tickets-admin__new { width: 90%; height: 48px; }
+.tickets-admin__filters .tickets-admin__new { margin-left: 14px; }
+
+.tickets-admin__season-banner {
+    width: calc(100% - 32px);
+    height: 77px;
+    min-height: 77px;
+    margin: 0 10px 7px 9px;
+    padding: 12px 19px 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    border: 0;
+    border-radius: 16px;
+    background: #fff4d6;
+    color: #172a43;
+    text-align: left;
+    cursor: pointer;
+}
+
+.tickets-admin__season-banner:hover { background: #ffefc2; }
+
+.tickets-admin__season-icon {
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    background: #ffbf00;
+    color: #10243a;
+}
+
+.tickets-admin__season-copy { display: grid; flex: 1; gap: 3px; }
+.tickets-admin__season-copy strong { font-size: 15px; font-weight: 800; }
+.tickets-admin__season-copy small { color: #718096; font-size: 12px; }
+
+.tickets-admin__table-scroll { overflow-x: auto; }
+
+.tickets-admin__table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    text-align: center;
+    font-size: 12px;
+}
+
+.tickets-admin__table th {
+    height: 47px;
+    color: #172a43;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.tickets-admin__table td {
+    height: 58px;
+    padding: 8px 10px;
+    border-top: 1px solid #e2e8ef;
+    color: #52657e;
+    white-space: nowrap;
+}
+
+.tickets-admin__table td:first-child { text-align: left; padding-left: 37px; }
+.tickets-admin__table th:first-child { text-align: center; }
+.tickets-admin__table .tickets-admin__ticket-name { color: #172a43; font-weight: 700; }
+.tickets-admin__status { min-width: 97px; padding: 7px 13px; display: inline-flex; justify-content: center; border-radius: 999px; font-size: 11px; font-weight: 700; }
+.tickets-admin__status--active { color: #45a92c; background: #edf7e9; }
+.tickets-admin__status--season { color: #c17a00; background: #fff5dc; }
+.tickets-admin__status--expired { color: #c53030; background: #fff0f0; }
+.tickets-admin__status--inactive { color: #667085; background: #edf0f3; }
+.tickets-admin__empty { height: 90px !important; color: #718096 !important; text-align: center !important; }
+
+.tickets-admin__actions-cell { overflow: visible; }
+.tickets-admin__actions { position: relative; display: inline-flex; }
+.tickets-admin__action-trigger {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #52657e;
+    cursor: pointer;
+}
+.tickets-admin__action-trigger:hover,
+.tickets-admin__action-trigger:focus-visible { background: #eef5fb; color: #0870c6; }
+.tickets-admin__action-menu {
+    position: absolute;
+    z-index: 5;
+    top: calc(100% + 4px);
+    right: 0;
+    width: 156px;
+    padding: 5px;
+    display: grid;
+    border: 1px solid #e1e8ef;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 8px 24px #172a4320;
+}
+.tickets-admin__action-menu button {
+    min-height: 36px;
+    padding: 0 9px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #34445a;
+    font: 600 12px 'Montserrat', system-ui, sans-serif;
+    text-align: left;
+    cursor: pointer;
+}
+.tickets-admin__action-menu button:hover,
+.tickets-admin__action-menu button:focus-visible { background: #f2f7fb; color: #0870c6; }
+.tickets-admin__action-menu button:last-child { color: #b42318; }
+.tickets-admin__action-menu button:last-child:hover,
+.tickets-admin__action-menu button:last-child:focus-visible { background: #fff1f0; }
+
+.tickets-admin__pagination {
+    min-height: 61px;
+    padding: 10px 7px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 8px;
+    color: #8392a8;
+    font-size: 12px;
+}
+
+.tickets-admin__page-controls { display: flex; align-items: center; gap: 9px; }
+.tickets-admin__ellipsis { padding: 0 2px; color: #172a43; font-weight: 700; }
+.tickets-admin__page-controls button {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 9px;
+    background: #f4f6f9;
+    color: #172a43;
+    font: 700 12px 'Montserrat', system-ui, sans-serif;
+    cursor: pointer;
+}
+.tickets-admin__page-controls button:hover:not(:disabled) { background: #e8f2fb; }
+.tickets-admin__page-controls button.is-current { color: #fff; background: #0870c6; }
+.tickets-admin__page-controls button:disabled { color: #9aa8b8; cursor: default; }
+
+.tickets-admin--creating .tickets-admin__header {
+    padding-top: 24px;
+    padding-left: 32px;
+    height: 88px;
+    min-height: 88px;
+}
+
+.tickets-admin--creating .tickets-admin__content {
+    padding-top: 30px;
+}
+
+@media (max-width: 1100px) {
+    .tickets-admin__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tickets-admin__filters { grid-template-columns: 1.2fr 1fr 1fr; }
+    .tickets-admin__new { grid-column: 1 / -1; margin-left: 0 !important; }
+}
+
+@media (max-width: 760px) {
+    .tickets-admin__header { min-height: 80px; padding: 15px 18px; }
+    .tickets-admin__header h1 { font-size: 21px; }
+    .tickets-admin__content { padding: 15px 12px 28px; }
+    .tickets-admin__stats { gap: 9px; }
+    .tickets-admin__stat { min-height: 96px; padding: 13px; gap: 10px; }
+    .tickets-admin__stat-icon { width: 42px; height: 42px; flex-basis: 42px; }
+    .tickets-admin__stat strong { font-size: 22px; }
+    .tickets-admin__stat > div > span,
+    .tickets-admin__stat small { font-size: 10px; }
+    .tickets-admin__catalog { padding: 14px 9px 8px; }
+    .tickets-admin__filters { grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 5px 15px; }
+    .tickets-admin__search { grid-column: 1 / -1; }
+    .tickets-admin__new { grid-column: 1 / -1; margin-left: 0 !important; }
+    .tickets-admin__season-banner { width: 100%; margin: 0 0 7px; padding: 12px; gap: 10px; }
+    .tickets-admin__season-copy strong { font-size: 12px; }
+    .tickets-admin__season-copy small { font-size: 10px; }
+    .tickets-admin__season-icon { width: 39px; height: 39px; flex-basis: 39px; }
+    .tickets-admin__season-banner .tickets-admin__button { min-width: 0; min-height: 38px; padding: 0 10px; font-size: 10px; }
+    .tickets-admin__table { min-width: 760px; }
+    .tickets-admin__table td:first-child,
+    .tickets-admin__table th:first-child { padding-left: 14px; }
+    .tickets-admin__pagination { align-items: flex-start; flex-direction: column; }
+    .tickets-admin__page-controls { align-self: flex-end; gap: 6px; }
+    .tickets-admin__page-controls button { width: 32px; height: 32px; }
+}
+
+@media (min-width: 1101px) and (max-width: 1370px) {
+    .tickets-admin__filters { grid-template-columns: minmax(0, 1.24fr) minmax(0, 0.96fr) minmax(0, 1fr); }
+    .tickets-admin__new { grid-column: 1 / -1; margin-left: 0 !important; }
+}
+
+@media (max-width: 420px) {
+    .tickets-admin__stat { align-items: flex-start; flex-direction: column; }
+    .tickets-admin__stat-icon { width: 36px; height: 36px; flex-basis: 36px; }
+    .tickets-admin__season-copy small { display: none; }
+}
