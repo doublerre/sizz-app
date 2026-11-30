@@ -17,6 +17,8 @@ import AdminReservationDetail from "@/pages/app/reservations/AdminReservationDet
 import AdminReservationForms from "@/pages/app/reservations/AdminReservationForms.tsx";
 import AdminReservationSchedule from "@/pages/app/reservations/AdminReservationSchedule.tsx";
 import EventsAdminPage from "@/pages/app/EventsAdminPage.tsx";
+import TicketsAdminPage from "@/pages/app/TicketsAdminPage.tsx";
+import { NewTicketRoute } from "@/pages/app/NewTicketPage.tsx";
 import EventParticipantsPage from "@/pages/app/EventParticipantsPage.tsx";
 import MyReservationsPage from "@/pages/account/MyReservationsPage.tsx";
 import AccountReservationDetailPage from "@/pages/account/AccountReservationDetailPage.tsx";
@@ -175,6 +177,9 @@ export default function AppRouter() {
                             path="eventos"
                             element={<EventsAdminPage />}
                         />
+                        <Route path="tickets" element={<TicketsAdminPage />}>
+                            <Route path="newticket" element={<NewTicketRoute />} />
+                        </Route>
                     </Route>
 
                     {/* Becas admin: ADMIN y SCHOLARSHIP_MANAGER */}

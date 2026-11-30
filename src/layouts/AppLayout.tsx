@@ -31,7 +31,7 @@ const mainMenu = [
 ];
 
 const adminMenu = [
-  { label: "Boletos", to: "", available: false, color: "var(--brand-blue)" },
+  { label: "Boletos", to: "/app/tickets", available: true, color: "var(--brand-blue)" },
   {
     label: "Becas y guías",
     to: "/app/becas",
@@ -65,13 +65,13 @@ function AppLayout() {
         <div className="admin-sidebar-header"><img src={scholarships ? scholarshipLogo : logo} alt="ZigZag" /></div>
         <h2 className="admin-sidebar-group">MENÚ PRINCIPAL</h2>
         {mainMenu.map((item) =>
-          item.available && user?.role === "ADMIN" ? <NavLink className="admin-sidebar-item" key={item.label} to={item.to}>
+          item.available && user?.role === "ADMIN" ? <NavLink end={item.to === "/app/"} className={({ isActive }) => `admin-sidebar-item ${isActive ? "active" : ""}`} key={item.label} to={item.to}>
             <span className="admin-sidebar-dot" style={{ backgroundColor: item.color }}></span>{item.label}
           </NavLink> : <span className="admin-sidebar-item admin-sidebar-item-disabled" key={item.label}><span className="admin-sidebar-dot" style={{ backgroundColor: item.color }} />{item.label}</span>)
         }
         <h2 className="admin-sidebar-group">ADMINISTRACIÓN</h2>
         {adminMenu.map((item) =>
-          item.available ? <NavLink className="admin-sidebar-item" key={item.label} to={item.to}>
+          item.available && (item.label !== "Boletos" || user?.role === "ADMIN") ? <NavLink className={({ isActive }) => `admin-sidebar-item ${isActive ? "active" : ""}`} key={item.label} to={item.to}>
             <span className="admin-sidebar-dot" style={{ backgroundColor: item.color }}></span>{item.label}
           </NavLink> : <span className="admin-sidebar-item admin-sidebar-item-disabled" key={item.label}><span className="admin-sidebar-dot" style={{ backgroundColor: item.color }} />{item.label}</span>
         )}
