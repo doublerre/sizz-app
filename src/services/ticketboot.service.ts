@@ -106,7 +106,7 @@ const sessionUser = (): string | null => {
   try {
     const payload = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")))
     return payload.uid ?? payload.sub ?? null
-  } catch (error) {
+  } catch {
     return null
   }
 }

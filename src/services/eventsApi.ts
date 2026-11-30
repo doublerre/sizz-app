@@ -20,18 +20,15 @@ export function eventImageUrl(eventId: string, imageId: string): string {
     return `/api/events/${eventId}/images/${imageId}`;
 }
 
-
 type RawEvent = Omit<ApiEvent, "cost" | "imageIds" | "closesAt"> & {
     costCents: number;
     imageIds?: string[];
     closesAt?: string | null;
 };
 
-
 function normalize({ costCents, ...event }: RawEvent): ApiEvent {
     return { ...event, cost: costCents / 100, imageIds: event.imageIds ?? [], closesAt: event.closesAt ?? null };
 }
-
 
 function toRequest({ cost, ...payload }: EventPayload) {
     return { ...payload, costCents: Math.round(cost * 100) };
