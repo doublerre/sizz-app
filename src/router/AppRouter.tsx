@@ -18,6 +18,7 @@ import AdminReservationForms from "@/pages/app/reservations/AdminReservationForm
 import AdminReservationSchedule from "@/pages/app/reservations/AdminReservationSchedule.tsx";
 import EventsAdminPage from "@/pages/app/EventsAdminPage.tsx";
 import EventParticipantsPage from "@/pages/app/EventParticipantsPage.tsx";
+import EventFormEditorPage from "@/pages/app/EventFormEditorPage";
 import MyReservationsPage from "@/pages/account/MyReservationsPage.tsx";
 import AccountReservationDetailPage from "@/pages/account/AccountReservationDetailPage.tsx";
 import NewReservationPage from "@/pages/account/NewReservationPage.tsx";
@@ -177,6 +178,7 @@ export default function AppRouter() {
                     <Route element={<PrivateRoute allowedRoles={["ADMIN", "CONTROL"]} />}>
                         <Route path="eventos" element={<EventsAdminPage />} />
                         <Route path="eventos/:id/inscritos" element={<EventParticipantsPage />} />
+                        <Route path="eventos/:id/formulario" element={<EventFormEditorPage />} /> 
                     </Route>
 
                     {/* Becas admin: ADMIN y SCHOLARSHIP_MANAGER */}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Download } from "lucide-react";
 import {
@@ -20,8 +20,19 @@ function formatDate(iso: string): string {
     });
 }
 
+// Una columna por pregunta; si hubo varias versiones del formulario se juntan sin repetir
+function answerColumns(participants: Participant[]): string[] {
+    const labels = new Set<string>();
+    participants.forEach((p) => p.answers.forEach((a) => labels.add(a.label)));
+    return [...labels];
+}
+
+function answerOf(participant: Participant, label: string): string | null {
+    return participant.answers.find((a) => a.label === label)?.value ?? null;
+}
+
 // Excel necesita el BOM para mostrar correctamente los acentos.
-function downloadCsv(event: ApiEvent | null, participants: Participant[]) {
+function downloadCsv(event: ApiEvent | null, participants: Participant[], columns: string[]) {
     // Evita que Excel interprete los valores como fórmulas.
     const quote = (v: string | null) => {
         const text = v ?? "";
@@ -30,13 +41,14 @@ function downloadCsv(event: ApiEvent | null, participants: Participant[]) {
     };
 
     const rows = [
-        ["Folio", "Nombre", "Correo", "Teléfono", "Fecha de inscripción"],
+        ["Folio", "Nombre", "Correo", "Teléfono", "Fecha de inscripción",...columns],
         ...participants.map((p) => [
             p.folio,
             p.name,
             p.email,
             p.phone,
             formatDate(p.registeredAt),
+            ...columns.map((label) => answerOf(p, label)),
         ]),
     ];
 
@@ -99,6 +111,7 @@ export default function EventParticipantsPage() {
     }, [id]);
 
     const capacity = event?.capacity ?? null;
+    const columns = useMemo(() => answerColumns(participants), [participants]);   // NUEVO
 
     return (
         <div className="admin-event-page">
@@ -116,7 +129,7 @@ export default function EventParticipantsPage() {
                     type="button"
                     className="admin-event-btn"
                     disabled={participants.length === 0}
-                    onClick={() => downloadCsv(event, participants)}
+                    onClick={() => downloadCsv(event, participants, columns)}
                 >
                     <Download size={18} /> Exportar CSV
                 </button>
@@ -164,6 +177,9 @@ export default function EventParticipantsPage() {
                                     <th>Correo</th>
                                     <th>Teléfono</th>
                                     <th>Inscripción</th>
+                                    {columns.map((label) => (
+                                        <th key={label}>{label}</th>
+                                    ))}
                                 </tr>
                             </thead>
 
@@ -177,6 +193,9 @@ export default function EventParticipantsPage() {
                                         <td>{p.email}</td>
                                         <td>{p.phone ?? "—"}</td>
                                         <td>{formatDate(p.registeredAt)}</td>
+                                         {columns.map((label) => (
+                                            <td key={label}>{answerOf(p, label) ?? "—"}</td>
+                                        ))}
                                     </tr>
                                 ))}
                             </tbody>

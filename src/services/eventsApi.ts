@@ -115,6 +115,48 @@ export async function deleteEventImage(eventId: string, imageId: string): Promis
     return normalize(data);
 }
 
+// Consola: tambien trae el formulario de los borradores
+export async function getEventFormManage(eventId: string): Promise<EventForm> {
+    const { data } = await api.get<EventForm>(`/events/${eventId}/form/manage`);
+    return data;
+}
+
+// Si ya hay inscritos con la version actual, el back crea una nueva
+export async function saveEventForm(eventId: string, fields: EventFormField[]): Promise<EventForm> {
+    const { data } = await api.put<EventForm>(`/events/${eventId}/form`, { fields });
+    return data;
+}
+
+// Se inscribe con nombre y correo, sin cuenta
+export type EventFormFieldType =
+    | "SHORT_TEXT" | "LONG_TEXT" | "NUMBER" | "DATE" | "SINGLE_SELECT" | "MULTI_SELECT" | "CHECKBOX";
+
+export type EventFormField = {
+    id: string;
+    label: string;
+    type: EventFormFieldType;
+    required: boolean;
+    options: string[];
+    helpText: string | null;
+    maxLength: number | null;
+};
+
+// versionId null: el evento todavía no tiene formulario
+export type EventForm = {
+    versionId: string | null;
+    fields: EventFormField[];
+};
+
+export type FormAnswer = string | number | boolean | string[];
+
+// Pública: solo eventos publicados
+export async function getEventForm(eventId: string): Promise<EventForm> {
+    const response = await fetch(`/api/events/${eventId}/form`);
+    if (!response.ok) {
+        throw new Error("No se pudo cargar el formulario de inscripción");
+    }
+    return response.json();
+}
 
 // Se inscribe con nombre y correo, sin cuenta
 export type RegistrationPayload = {
@@ -122,6 +164,8 @@ export type RegistrationPayload = {
     email: string;
     phone: string | null;
     privacyAccepted: boolean;
+    formVersionId: string | null;                 // NUEVO
+    answers: Record<string, FormAnswer>;          // NUEVO
 };
 
 // emailSent: false si el correo no pudo salir la inscripcion si se quedara 
@@ -139,6 +183,7 @@ export type Participant = {
     email: string;
     phone: string | null;
     registeredAt: string;
+    answers: { label: string; value: string }[];
 };
 
 export async function registerToEvent(eventId: string, payload: RegistrationPayload): Promise<RegistrationResult> {

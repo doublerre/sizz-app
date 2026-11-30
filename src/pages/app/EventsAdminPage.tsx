@@ -574,14 +574,22 @@ export default function EventsAdminPage() {
 
                                         <td className="admin-event-row-actions">
                                             {/* Un evento cerrado o cancelado ya es historia: no se edita */}
-                                            {(event.status === "DRAFT" || event.status === "PUBLISHED") && (
-                                                <button
-                                                    type="button"
-                                                    className="admin-event-btn admin-event-btn--ghost admin-event-btn--small"
-                                                    onClick={() => openEdit(event)}
-                                                >
-                                                    Editar
-                                                </button>
+                                                                                        {(event.status === "DRAFT" || event.status === "PUBLISHED") && (
+                                                <>
+                                                    <button
+                                                        type="button"
+                                                        className="admin-event-btn admin-event-btn--ghost admin-event-btn--small"
+                                                        onClick={() => openEdit(event)}
+                                                    >
+                                                        Editar
+                                                    </button>
+                                                    <Link
+                                                        className="admin-event-btn admin-event-btn--ghost admin-event-btn--small"
+                                                        to={`/app/eventos/${event.id}/formulario`}
+                                                    >
+                                                        Formulario
+                                                    </Link>
+                                                </>
                                             )}
 
                                             {event.status === "PUBLISHED" && (

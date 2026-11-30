@@ -1,0 +1,58 @@
+/* Editor del formulario de inscripcin lo demas viene de EventsAdminPage.css */
+.event-form-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin: 20px 0;
+    padding: 0;
+    list-style: none;
+}
+
+.event-form-item {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 20px;
+    border: 1px solid var(--border-default);
+    border-radius: 12px;
+}
+
+.event-form-item-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--text-primary);
+}
+
+.event-form-item-tools {
+    display: flex;
+    gap: 6px;
+}
+
+.event-form-item-tools button {
+    display: inline-flex;
+    padding: 8px;
+    border: 1px solid var(--border-default);
+    border-radius: 8px;
+    background-color: var(--bg-surface);
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+.event-form-item-tools button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.event-form-item-tools .event-form-remove {
+    color: var(--brand-red);
+}
+
+.event-form-required {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
