@@ -20,10 +20,21 @@ export function eventImageUrl(eventId: string, imageId: string): string {
     return `/api/events/${eventId}/images/${imageId}`;
 }
 
-function normalize(event: ApiEvent): ApiEvent {
-    return {
-        ...event, imageIds: event.imageIds ?? [], closesAt: event.closesAt ?? null
-    };
+
+type RawEvent = Omit<ApiEvent, "cost" | "imageIds" | "closesAt"> & {
+    costCents: number;
+    imageIds?: string[];
+    closesAt?: string | null;
+};
+
+
+function normalize({ costCents, ...event }: RawEvent): ApiEvent {
+    return { ...event, cost: costCents / 100, imageIds: event.imageIds ?? [], closesAt: event.closesAt ?? null };
+}
+
+
+function toRequest({ cost, ...payload }: EventPayload) {
+    return { ...payload, costCents: Math.round(cost * 100) };
 }
 
 export async function getEvents(): Promise<ApiEvent[]> {
@@ -31,7 +42,7 @@ export async function getEvents(): Promise<ApiEvent[]> {
     if (!response.ok) {
         throw new Error("No se pudieron cargar los eventos");
     }
-    const events: ApiEvent[] = await response.json();
+    const events: RawEvent[] = await response.json();
     return events.map(normalize);
 }
 
@@ -58,22 +69,22 @@ export type EventPayload = {
 
 // Todos los eventos
 export async function getAllEvents(): Promise<ApiEvent[]> {
-    const { data } = await api.get<ApiEvent[]>("/events/manage");
+    const { data } = await api.get<RawEvent[]>("/events/manage");
     return data.map(normalize);
 }
 
 // El evento queda como borrador
 export async function createEvent(payload: EventPayload): Promise<ApiEvent> {
-    const { data } = await api.post<ApiEvent>("/events", payload);
+    const { data } = await api.post<RawEvent>("/events", toRequest(payload));
     return normalize(data);
 }
 
 export async function publishEvent(id: string): Promise<ApiEvent> {
-    const { data } = await api.patch<ApiEvent>(`/events/${id}/publish`);
+    const { data } = await api.patch<RawEvent>(`/events/${id}/publish`);
     return normalize(data);
 }
 export async function updateEvent(id: string, payload: EventPayload): Promise<ApiEvent> {
-    const { data } = await api.put<ApiEvent>(`/events/${id}`, payload);
+    const { data } = await api.put<RawEvent>(`/events/${id}`, toRequest(payload));
     return normalize(data);
 }
 
@@ -85,7 +96,7 @@ export async function deleteEvent(id: string): Promise<void> {
 export async function uploadEventImage(eventId: string, image: Blob): Promise<ApiEvent> {
     const form = new FormData();
     form.append("file", image, "imagen.jpg");
-    const { data } = await api.post<ApiEvent>(`/events/${eventId}/images`, form, {
+    const { data } = await api.post<RawEvent>(`/events/${eventId}/images`, form, {
         headers: { "Content-Type": "multipart/form-data" },
     });
     return normalize(data);
@@ -98,12 +109,12 @@ export async function getEventImagePreview(eventId: string, imageId: string): Pr
 }
 
 export async function makeEventCover(eventId: string, imageId: string): Promise<ApiEvent> {
-    const { data } = await api.patch<ApiEvent>(`/events/${eventId}/images/${imageId}/cover`);
+    const { data } = await api.patch<RawEvent>(`/events/${eventId}/images/${imageId}/cover`);
     return normalize(data);
 }
 
 export async function deleteEventImage(eventId: string, imageId: string): Promise<ApiEvent> {
-    const { data } = await api.delete<ApiEvent>(`/events/${eventId}/images/${imageId}`);
+    const { data } = await api.delete<RawEvent>(`/events/${eventId}/images/${imageId}`);
     return normalize(data);
 }
 
