@@ -44,17 +44,9 @@
 .event-register-input--error {
     border-color: var(--brand-red);
 }
-/* titulo de un grupo de casillas */
-.event-register-label {
-    margin-top: 8px;
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--text-muted);
-}
 
-.event-register-options .event-register-check {
-    margin-top: 6px;
-}
+
+
 
 .event-register-help {
     font-size: 12px;
@@ -71,15 +63,6 @@
     color: var(--brand-red);
 }
 
-.event-register-check {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 12px;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text-primary);
-}
 
 .event-register-alert {
     margin: 8px 0 0;

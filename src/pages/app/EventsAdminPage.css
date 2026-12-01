@@ -1,43 +1,82 @@
 .admin-event-page {
-    padding: 32px 40px 48px;
     min-height: 100vh;
-    background-color: var(--bg-canvas);
+    background-color: #f4f6f9;
 }
 
 .admin-event-header {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
-    gap: 16px;
-    margin-bottom: 24px;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1.5rem 2.2rem 1.4rem;
+    border-bottom: 1px solid #e8ecf0;
+    background-color: #ffffff;
 }
 
 .admin-event-header h1 {
-    font-size: 1.6rem;
+    margin: 0 0 0.3rem;
+    font-size: 1.7rem;
+    font-weight: 800;
     line-height: 1.2;
-    color: var(--text-primary);
+    letter-spacing: -0.3px;
+    color: #10243a;
 }
 
 .admin-event-header p {
-    margin-top: 4px;
-    font-size: 14px;
-    color: var(--text-muted);
+    margin: 0;
+    font-size: 0.82rem;
+    color: #718096;
+}
+
+.admin-event-header-actions {
+    display: flex;
+    gap: 0.75rem;
+    flex-shrink: 0;
+}
+
+.admin-event-title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.admin-event-title-row h1 {
+    margin: 0;
+}
+
+.admin-event-back {
+    display: inline-flex;
+    color: #0868b7;
+}
+
+.admin-event-back:hover {
+    color: #004f8f;
+}
+
+.admin-event-content {
+    padding: 1.5rem 2.2rem 3rem;
 }
 
 /*  botones */
 .admin-event-btn {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 12px 20px;
-    border: 1px solid var(--bg-brand-default);
-    border-radius: 8px;
-    background-color: var(--bg-brand-default);
-    color: var(--text-inverse);
+    gap: 0.4rem;
+    padding: 0.8rem 1.6rem;
+    border: none;
+    border-radius: 10px;
+    background-color: #0868b7;
+    color: #ffffff;
     font-family: inherit;
-    font-size: 14px;
+    font-size: 0.9rem;
     font-weight: 700;
+    white-space: nowrap;
     cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.admin-event-btn:hover:not(:disabled) {
+    background-color: #004f8f;
 }
 
 .admin-event-btn:disabled {
@@ -45,20 +84,28 @@
     cursor: not-allowed;
 }
 
+/* Secundario: azul claro relleno, como "Gestionar agenda" */
 .admin-event-btn--ghost {
-    background-color: transparent;
-    color: var(--bg-brand-default);
+    background-color: #eaf4fc;
+    color: #0868b7;
+}
+
+.admin-event-btn--ghost:hover:not(:disabled) {
+    background-color: #d9ecf9;
 }
 
 .admin-event-btn--small {
-    padding: 8px 14px;
-    font-size: 13px;
+    padding: 0.5rem 1rem;
+    font-size: 0.8rem;
 }
 
 .admin-event-btn--danger {
-    background-color: transparent;
-    border-color: var(--brand-red);
-    color: var(--brand-red);
+    background-color: #fde8e8;
+    color: #c53030;
+}
+
+.admin-event-btn--danger:hover:not(:disabled) {
+    background-color: #fbd5d5;
 }
 
 /*avisos*/
@@ -84,37 +131,71 @@
 .admin-event-stats {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
-    margin-bottom: 24px;
+    gap: 1.1rem;
+    margin-bottom: 1.25rem;
 }
 
 .admin-event-stat {
     display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding: 16px 20px;
-    border: 1px solid var(--border-default);
-    border-radius: 12px;
-    background-color: var(--bg-surface);
+    align-items: center;
+    gap: 0.9rem;
+    padding: 1.15rem 1.3rem;
+    border: 1px solid #e8ecf0;
+    border-radius: 16px;
+    background-color: #ffffff;
 }
 
-.admin-event-stat span {
-    font-size: 13px;
-    color: var(--text-muted);
+.admin-event-stat__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
 }
 
-.admin-event-stat strong {
-    font-size: 26px;
-    color: var(--text-primary);
+.admin-event-stat__icon--blue {
+    background-color: #e6f0fa;
+    color: #0868b7;
+}
+
+.admin-event-stat__icon--green {
+    background-color: #e6f6ec;
+    color: #2eaf6b;
+}
+
+.admin-event-stat__icon--yellow {
+    background-color: #fff3d1;
+    color: #d48c0e;
+}
+
+.admin-event-stat__label {
+    display: block;
+    margin-bottom: 0.1rem;
+    font-size: 0.75rem;
+    color: #718096;
+}
+
+.admin-event-stat__value {
+    font-size: 1.7rem;
+    font-weight: 800;
+    line-height: 1.15;
+    color: #10243a;
 }
 
 /*tarjjeta contenedora */
 .admin-event-card {
-    margin-bottom: 24px;
-    padding: 24px;
-    border: 1px solid var(--border-default);
+    margin-bottom: 1.25rem;
+    padding: 1.5rem;
+    border: 1px solid #e8ecf0;
     border-radius: 16px;
-    background-color: var(--bg-surface);
+    background-color: #ffffff;
+}
+
+.admin-event-card--table {
+    padding: 0;
+    overflow: hidden;
 }
 
 /*form*/
@@ -267,23 +348,38 @@
 .admin-event-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 14px;
+    font-size: 0.82rem;
+}
+
+.admin-event-table thead {
+    background-color: #f5f9fc;
 }
 
 .admin-event-table th {
-    padding: 0 12px 12px;
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid #e8ecf0;
     text-align: left;
-    font-size: 12px;
+    white-space: nowrap;
+    font-size: 0.72rem;
+    font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: var(--text-muted);
+    color: #10243a;
 }
 
 .admin-event-table td {
-    padding: 14px 12px;
-    border-top: 1px solid var(--border-default);
-    color: var(--text-primary);
+    padding: 1rem;
+    border-bottom: 1px solid #eef1f5;
+    color: #1a1a2e;
     vertical-align: middle;
+}
+
+.admin-event-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.admin-event-table tbody tr:hover {
+    background-color: #f8fafc;
 }
 
 .admin-event-table td strong {
@@ -305,39 +401,52 @@
 }
 
 /*estados*/
+/* Mismos colores que res-status */
 .admin-event-badge {
     display: inline-block;
-    padding: 4px 12px;
+    padding: 0.25rem 0.8rem;
     border-radius: 999px;
-    font-size: 12px;
+    white-space: nowrap;
+    font-size: 0.7rem;
     font-weight: 700;
 }
 
 .admin-event-badge--draft {
-    background-color: color-mix(in srgb, var(--brand-yellow) 25%, var(--bg-surface));
-    color: color-mix(in srgb, var(--brand-yellow) 40%, var(--text-primary));
+    background-color: #fff3d1;
+    color: #a06c00;
 }
 
 .admin-event-badge--published {
-    background-color: color-mix(in srgb, var(--brand-green) 16%, var(--bg-surface));
-    color: color-mix(in srgb, var(--brand-green) 60%, var(--text-primary));
+    background-color: #e3f5e1;
+    color: #2e8b3e;
 }
 
-.admin-event-badge--closed,
+.admin-event-badge--closed {
+    background-color: #e6f0fa;
+    color: #0868b7;
+}
+
 .admin-event-badge--cancelled {
-    background-color: var(--bg-canvas);
-    color: var(--text-muted);
+    background-color: #fde8e8;
+    color: #c53030;
 }
 
 .admin-event-empty {
-    padding: 32px 0;
+    margin: 0;
+    padding: 2.5rem 1.5rem;
     text-align: center;
-    color: var(--text-muted);
+    font-size: 0.9rem;
+    color: #718096;
 }
 
 @media (max-width: 900px) {
-    .admin-event-page {
-        padding: 24px 16px 40px;
+    .admin-event-header {
+        flex-wrap: wrap;
+        padding: 1.25rem;
+    }
+
+    .admin-event-content {
+        padding: 1.25rem;
     }
 
     .admin-event-grid,

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, Download } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Download, Ticket, Users } from "lucide-react";
 import {
     getAllEvents,
     getParticipants,
@@ -41,7 +41,7 @@ function downloadCsv(event: ApiEvent | null, participants: Participant[], column
     };
 
     const rows = [
-        ["Folio", "Nombre", "Correo", "Teléfono", "Fecha de inscripción",...columns],
+        ["Folio", "Nombre", "Correo", "Teléfono", "Fecha de inscripción", ...columns],
         ...participants.map((p) => [
             p.folio,
             p.name,
@@ -111,17 +111,18 @@ export default function EventParticipantsPage() {
     }, [id]);
 
     const capacity = event?.capacity ?? null;
-    const columns = useMemo(() => answerColumns(participants), [participants]);   // NUEVO
+    const columns = useMemo(() => answerColumns(participants), [participants]);
 
     return (
         <div className="admin-event-page">
             <header className="admin-event-header">
                 <div>
-                    <Link to="/app/eventos" className="admin-event-sub">
-                        <ArrowLeft size={14} /> Volver a eventos
-                    </Link>
-
-                    <h1>Inscritos</h1>
+                    <div className="admin-event-title-row">
+                        <Link to="/app/eventos" className="admin-event-back" aria-label="Volver a eventos">
+                            <ArrowLeft size={20} />
+                        </Link>
+                        <h1>Inscritos</h1>
+                    </div>
                     <p>{event?.title ?? "Evento"}</p>
                 </div>
 
@@ -134,75 +135,87 @@ export default function EventParticipantsPage() {
                     <Download size={18} /> Exportar CSV
                 </button>
             </header>
+            <div className="admin-event-content">
+                <section className="admin-event-stats">
+                    <div className="admin-event-stat">
+                        <span className="admin-event-stat__icon admin-event-stat__icon--blue">
+                            <Users size={20} />
+                        </span>
+                        <div>
+                            <span className="admin-event-stat__label">Inscritos</span>
+                            <strong className="admin-event-stat__value">{participants.length}</strong>
+                        </div>
+                    </div>
 
-            <section className="admin-event-stats">
-                <div className="admin-event-stat">
-                    <span>Inscritos</span>
-                    <strong>{participants.length}</strong>
-                </div>
+                    <div className="admin-event-stat">
+                        <span className="admin-event-stat__icon admin-event-stat__icon--yellow">
+                            <Ticket size={20} />
+                        </span>
+                        <div>
+                            <span className="admin-event-stat__label">Aforo</span>
+                            <strong className="admin-event-stat__value">{capacity ?? "Sin límite"}</strong>
+                        </div>
+                    </div>
 
-                <div className="admin-event-stat">
-                    <span>Aforo</span>
-                    <strong>{capacity ?? "Sin límite"}</strong>
-                </div>
+                    <div className="admin-event-stat">
+                        <span className="admin-event-stat__icon admin-event-stat__icon--green">
+                            <CheckCircle2 size={20} />
+                        </span>
+                        <div>
+                            <span className="admin-event-stat__label">Lugares disponibles</span>
+                            <strong className="admin-event-stat__value">{capacity === null ? "—" : Math.max(capacity - participants.length, 0)}</strong>
+                        </div>
+                    </div>
+                </section>
 
-                <div className="admin-event-stat">
-                    <span>Lugares disponibles</span>
-                    <strong>
-                        {capacity === null
-                            ? "—"
-                            : Math.max(capacity - participants.length, 0)}
-                    </strong>
-                </div>
-            </section>
-
-            <section className="admin-event-card">
-                {loading ? (
-                    <p className="admin-event-empty">
-                        Cargando inscritos...
-                    </p>
-                ) : error ? (
-                    <p className="admin-event-empty">{error}</p>
-                ) : participants.length === 0 ? (
-                    <p className="admin-event-empty">
-                        Todavía no hay inscritos en este evento.
-                    </p>
-                ) : (
-                    <div className="admin-event-table-wrap">
-                        <table className="admin-event-table">
-                            <thead>
-                                <tr>
-                                    <th>Folio</th>
-                                    <th>Nombre</th>
-                                    <th>Correo</th>
-                                    <th>Teléfono</th>
-                                    <th>Inscripción</th>
-                                    {columns.map((label) => (
-                                        <th key={label}>{label}</th>
-                                    ))}
-                                </tr>
-                            </thead>
-
-                            <tbody>
-                                {participants.map((p) => (
-                                    <tr key={p.id}>
-                                        <td>
-                                            <strong>{p.folio}</strong>
-                                        </td>
-                                        <td>{p.name}</td>
-                                        <td>{p.email}</td>
-                                        <td>{p.phone ?? "—"}</td>
-                                        <td>{formatDate(p.registeredAt)}</td>
-                                         {columns.map((label) => (
-                                            <td key={label}>{answerOf(p, label) ?? "—"}</td>
+                <section className="admin-event-card admin-event-card--table">
+                    {loading ? (
+                        <p className="admin-event-empty">
+                            Cargando inscritos...
+                        </p>
+                    ) : error ? (
+                        <p className="admin-event-empty">{error}</p>
+                    ) : participants.length === 0 ? (
+                        <p className="admin-event-empty">
+                            Todavía no hay inscritos en este evento.
+                        </p>
+                    ) : (
+                        <div className="admin-event-table-wrap">
+                            <table className="admin-event-table">
+                                <thead>
+                                    <tr>
+                                        <th>Folio</th>
+                                        <th>Nombre</th>
+                                        <th>Correo</th>
+                                        <th>Teléfono</th>
+                                        <th>Inscripción</th>
+                                        {columns.map((label) => (
+                                            <th key={label}>{label}</th>
                                         ))}
                                     </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                )}
-            </section>
+                                </thead>
+
+                                <tbody>
+                                    {participants.map((p) => (
+                                        <tr key={p.id}>
+                                            <td>
+                                                <strong>{p.folio}</strong>
+                                            </td>
+                                            <td>{p.name}</td>
+                                            <td>{p.email}</td>
+                                            <td>{p.phone ?? "—"}</td>
+                                            <td>{formatDate(p.registeredAt)}</td>
+                                            {columns.map((label) => (
+                                                <td key={label}>{answerOf(p, label) ?? "—"}</td>
+                                            ))}
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
+                </section>
+            </div>
         </div>
     );
 }

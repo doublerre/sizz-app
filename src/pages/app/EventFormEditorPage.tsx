@@ -8,6 +8,7 @@ import {
     saveEventForm,
     type ApiEvent,
     type EventFormField,
+    type EventFormFieldInput,
     type EventFormFieldType,
 } from "@/services/eventsApi";
 import "./EventsAdminPage.css";
@@ -18,17 +19,17 @@ const typeLabels: Record<EventFormFieldType, string> = {
     LONG_TEXT: "Texto largo",
     NUMBER: "Número",
     DATE: "Fecha",
-    SINGLE_SELECT: "Lista (una opción)",
-    MULTI_SELECT: "Casillas (varias opciones)",
+    SELECT: "Lista de opciones",
     CHECKBOX: "Casilla de aceptación",
 };
 
-const isChoice = (type: EventFormFieldType) => type === "SINGLE_SELECT" || type === "MULTI_SELECT";
+const isChoice = (type: EventFormFieldType) => type === "SELECT";
 const isText = (type: EventFormFieldType) => type === "SHORT_TEXT" || type === "LONG_TEXT";
 
 // En pantalla las opciones van una por rengln
 type DraftField = {
-    id: string;
+    key: string,
+    id: string | null;
     label: string;
     type: EventFormFieldType;
     required: boolean;
@@ -40,13 +41,14 @@ type DraftField = {
 const MAX_FIELDS = 30;
 const MAX_OPTIONS = 50;
 
-// El id no se muestra; es la llave de las respuestas y no cambia aunque cambie la etiqueta
-function newId(): string {
+
+function newKey(): string {
     return `f${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 }
 
 function toDraft(field: EventFormField): DraftField {
     return {
+        key: field.id,
         id: field.id,
         label: field.label,
         type: field.type,
@@ -57,7 +59,7 @@ function toDraft(field: EventFormField): DraftField {
     };
 }
 
-function toField(draft: DraftField): EventFormField {
+function toField(draft: DraftField): EventFormFieldInput {
     return {
         id: draft.id,
         label: draft.label.trim(),
@@ -158,10 +160,13 @@ export default function EventFormEditorPage() {
     };
 
     const add = () => {
+        const key = newKey();
         setFields((current) => [
             ...current,
-            { id: newId(), label: "", type: "SHORT_TEXT", required: false, options: "", helpText: "", maxLength: "" },
+            { key, id: null, label: "", type: "SHORT_TEXT", required: false, options: "", helpText: "", maxLength: "" },
         ]);
+        //lleva a la pregunta nueva y deja el cursor listo para escribir
+        requestAnimationFrame(() => document.getElementById(`label-${key}`)?.focus());
     };
 
     const remove = (index: number) => {
@@ -193,10 +198,12 @@ export default function EventFormEditorPage() {
         <div className="admin-event-page">
             <header className="admin-event-header">
                 <div>
-                    <Link to="/app/eventos" className="admin-event-sub">
-                        <ArrowLeft size={14} /> Volver a eventos
-                    </Link>
-                    <h1>Formulario de inscripción</h1>
+                    <div className="admin-event-title-row">
+                        <Link to="/app/eventos" className="admin-event-back" aria-label="Volver a eventos">
+                            <ArrowLeft size={20} />
+                        </Link>
+                        <h1>Formulario de inscripción</h1>
+                    </div>
                     <p>{event?.title ?? "Evento"}</p>
                 </div>
 
@@ -209,140 +216,151 @@ export default function EventFormEditorPage() {
                     {saving ? "Guardando..." : "Guardar"}
                 </button>
             </header>
-
-            {notice && (
-                <p className={`admin-event-notice admin-event-notice--${notice.type}`} role="status">
-                    {notice.text}
-                </p>
-            )}
-
-            <section className="admin-event-card">
-                <p className="admin-event-hint">
-                    Nombre, correo, teléfono y aviso de privacidad siempre se piden. Aquí agregas las preguntas extra de este evento.
-                </p>
-                {event?.status === "PUBLISHED" && (
-                    <p className="admin-event-hint">
-                        Si ya hay inscritos, al guardar se crea una versión nueva: ellos conservan sus respuestas.
+            <div className="admin-event-content">
+                {notice && (
+                    <p className={`admin-event-notice admin-event-notice--${notice.type}`} role="status">
+                        {notice.text}
                     </p>
                 )}
-                {!editable && <p className="admin-event-hint">Un evento cerrado o cancelado ya no se puede editar.</p>}
 
-                {loading ? (
-                    <p className="admin-event-empty">Cargando formulario...</p>
-                ) : fields.length === 0 ? (
-                    <p className="admin-event-empty">Este evento solo pide los datos básicos.</p>
-                ) : (
-                    <ol className="event-form-list">
-                        {fields.map((field, index) => {
-                            const error = showErrors ? errors[index] : null;
-                            return (
-                                <li key={field.id} className="event-form-item">
-                                    <div className="event-form-item-head">
-                                        <strong>Pregunta {index + 1}</strong>
-                                        <div className="event-form-item-tools">
-                                            <button type="button" aria-label="Subir" disabled={index === 0} onClick={() => move(index, -1)}>
-                                                <ArrowUp size={16} />
-                                            </button>
-                                            <button type="button" aria-label="Bajar" disabled={index === fields.length - 1} onClick={() => move(index, 1)}>
-                                                <ArrowDown size={16} />
-                                            </button>
-                                            <button type="button" aria-label="Quitar" className="event-form-remove" onClick={() => remove(index)}>
-                                                <Trash2 size={16} />
-                                            </button>
-                                        </div>
-                                    </div>
+                <section className="admin-event-card">
+                    <p className="admin-event-hint">
+                        Nombre, correo, teléfono y aviso de privacidad siempre se piden. Aquí agregas las preguntas extra de este evento.
+                    </p>
+                    {event?.status === "PUBLISHED" && (
+                        <p className="admin-event-hint">
+                            Si una pregunta ya tiene respuestas no se puede cambiar su tipo; si la quitas, sus respuestas se conservan en Inscritos.
+                        </p>
+                    )}
+                    {!editable && <p className="admin-event-hint">Un evento cerrado o cancelado ya no se puede editar.</p>}
 
-                                    <div className="admin-event-grid">
-                                        <div className="admin-event-field">
-                                            <label htmlFor={`label-${field.id}`}>Pregunta</label>
-                                            <input
-                                                id={`label-${field.id}`}
-                                                type="text"
-                                                value={field.label}
-                                                onChange={(e) => update(index, { label: e.target.value })}
-                                                className={error && field.label.trim() === "" ? "admin-event-input--error" : ""}
-                                            />
-                                        </div>
-
-                                        <div className="admin-event-field">
-                                            <label htmlFor={`type-${field.id}`}>Tipo de respuesta</label>
-                                            <select
-                                                id={`type-${field.id}`}
-                                                value={field.type}
-                                                onChange={(e) => update(index, { type: e.target.value as EventFormFieldType })}
-                                            >
-                                                {Object.entries(typeLabels).map(([value, label]) => (
-                                                    <option key={value} value={value}>
-                                                        {label}
-                                                    </option>
-                                                ))}
-                                            </select>
-                                        </div>
-
-                                        {isChoice(field.type) && (
-                                            <div className="admin-event-field admin-event-field--wide">
-                                                <label htmlFor={`options-${field.id}`}>Opciones (una por renglón)</label>
-                                                <textarea
-                                                    id={`options-${field.id}`}
-                                                    rows={4}
-                                                    value={field.options}
-                                                    onChange={(e) => update(index, { options: e.target.value })}
-                                                />
+                    {loading ? (
+                        <p className="admin-event-empty">Cargando formulario...</p>
+                    ) : fields.length === 0 ? (
+                        <p className="admin-event-empty">Este evento solo pide los datos básicos.</p>
+                    ) : (
+                        <ol className="event-form-list">
+                            {fields.map((field, index) => {
+                                const error = showErrors ? errors[index] : null;
+                                return (
+                                    <li key={field.key} className="event-form-item">
+                                        <div className="event-form-item-head">
+                                            <strong>Pregunta {index + 1}</strong>
+                                            <div className="event-form-item-tools">
+                                                <button type="button" aria-label="Subir" disabled={index === 0} onClick={() => move(index, -1)}>
+                                                    <ArrowUp size={16} />
+                                                </button>
+                                                <button type="button" aria-label="Bajar" disabled={index === fields.length - 1} onClick={() => move(index, 1)}>
+                                                    <ArrowDown size={16} />
+                                                </button>
+                                                <button type="button" aria-label="Quitar" className="event-form-remove" onClick={() => remove(index)}>
+                                                    <Trash2 size={16} />
+                                                </button>
                                             </div>
-                                        )}
-
-                                        <div className={`admin-event-field${isText(field.type) ? "" : " admin-event-field--wide"}`}>
-                                            <label htmlFor={`help-${field.id}`}>Ayuda (opcional)</label>
-                                            <input
-                                                id={`help-${field.id}`}
-                                                type="text"
-                                                value={field.helpText}
-                                                onChange={(e) => update(index, { helpText: e.target.value })}
-                                            />
                                         </div>
 
-                                        {isText(field.type) && (
+                                        <div className="admin-event-grid">
                                             <div className="admin-event-field">
-                                                <label htmlFor={`max-${field.id}`}>Largo máximo (opcional)</label>
+                                                <label htmlFor={`label-${field.key}`}>Pregunta</label>
                                                 <input
-                                                    id={`max-${field.id}`}
+                                                    id={`label-${field.key}`}
                                                     type="text"
-                                                    inputMode="numeric"
-                                                    placeholder={field.type === "SHORT_TEXT" ? "300" : "2000"}
-                                                    value={field.maxLength}
-                                                    onChange={(e) => update(index, { maxLength: e.target.value })}
+                                                    value={field.label}
+                                                    onChange={(e) => update(index, { label: e.target.value })}
+                                                    className={error && field.label.trim() === "" ? "admin-event-input--error" : ""}
                                                 />
                                             </div>
-                                        )}
-                                    </div>
 
-                                    <label className="event-form-required">
-                                        <input
-                                            type="checkbox"
-                                            checked={field.required}
-                                            onChange={(e) => update(index, { required: e.target.checked })}
-                                        />
-                                        Obligatoria
-                                    </label>
+                                            <div className="admin-event-field">
+                                                <label htmlFor={`type-${field.key}`}>Tipo de respuesta</label>
+                                                <select
+                                                    id={`type-${field.key}`}
+                                                    value={field.type}
+                                                    onChange={(e) => update(index, { type: e.target.value as EventFormFieldType })}
+                                                >
+                                                    {Object.entries(typeLabels).map(([value, label]) => (
+                                                        <option key={value} value={value}>
+                                                            {label}
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                            </div>
 
-                                    {error && <span className="admin-event-error">{error}</span>}
-                                </li>
-                            );
-                        })}
-                    </ol>
-                )}
+                                            {isChoice(field.type) && (
+                                                <div className="admin-event-field admin-event-field--wide">
+                                                    <label htmlFor={`options-${field.key}`}>Opciones (una por renglón)</label>
+                                                    <textarea
+                                                        id={`options-${field.key}`}
+                                                        rows={4}
+                                                        value={field.options}
+                                                        onChange={(e) => update(index, { options: e.target.value })}
+                                                    />
+                                                </div>
+                                            )}
 
-                {!loading && editable && (
-                    <button
-                        type="button"
-                        className="admin-event-btn admin-event-btn--ghost admin-event-btn--small"
-                        disabled={fields.length >= MAX_FIELDS}
-                        onClick={add}
-                    >
-                        <Plus size={16} /> Agregar pregunta
-                    </button>
-                )}
-            </section>
+                                            <div className={`admin-event-field${isText(field.type) ? "" : " admin-event-field--wide"}`}>
+                                                <label htmlFor={`help-${field.key}`}>Ayuda (opcional)</label>
+                                                <input
+                                                    id={`help-${field.key}`}
+                                                    type="text"
+                                                    value={field.helpText}
+                                                    onChange={(e) => update(index, { helpText: e.target.value })}
+                                                />
+                                            </div>
+
+                                            {isText(field.type) && (
+                                                <div className="admin-event-field">
+                                                    <label htmlFor={`max-${field.key}`}>Largo máximo (opcional)</label>
+                                                    <input
+                                                        id={`max-${field.key}`}
+                                                        type="text"
+                                                        inputMode="numeric"
+                                                        placeholder={field.type === "SHORT_TEXT" ? "300" : "2000"}
+                                                        value={field.maxLength}
+                                                        onChange={(e) => update(index, { maxLength: e.target.value })}
+                                                    />
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        <label className="event-form-required">
+                                            <input
+                                                type="checkbox"
+                                                checked={field.required}
+                                                onChange={(e) => update(index, { required: e.target.checked })}
+                                            />
+                                            Obligatoria
+                                        </label>
+
+                                        {error && <span className="admin-event-error">{error}</span>}
+                                    </li>
+                                );
+                            })}
+                        </ol>
+                    )}
+
+                    <div className="admin-event-header-actions">
+                        {!loading && editable && (
+                            <button
+                                type="button"
+                                className="admin-event-btn admin-event-btn--ghost"
+                                disabled={fields.length >= MAX_FIELDS}
+                                onClick={add}
+                            >
+                                <Plus size={18} /> Agregar pregunta
+                            </button>
+                        )}
+                        <button
+                            type="button"
+                            className="admin-event-btn"
+                            disabled={loading || saving || !dirty || !editable}
+                            onClick={handleSave}
+                        >
+                            {saving ? "Guardando..." : "Guardar"}
+                        </button>
+                    </div>
+                </section>
+            </div>
         </div>
     );
 }

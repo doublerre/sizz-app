@@ -25,7 +25,7 @@ const baseSchema = z.object({
     privacyAccepted: z.boolean().refine((v) => v, "Debes aceptar el aviso de privacidad"),
 });
 
-type FormValues = z.infer<typeof baseSchema> & { answers: Record<string, string | boolean | string[]> };
+type FormValues = z.infer<typeof baseSchema> & { answers: Record<string, string | boolean> }; 
 
 const TEXT_MAX = { SHORT_TEXT: 300, LONG_TEXT: 2000 };
 const REQUIRED = "Este campo es obligatorio";
@@ -44,19 +44,15 @@ function fieldSchema(field: EventFormField) {
             return number.refine((v) => v === "" || Number.isFinite(Number(v)), "Escribe un número");
         }
         case "DATE":
-        case "SINGLE_SELECT":
+        case "SELECT":
             return field.required ? z.string().min(1, REQUIRED) : z.string();
-        case "MULTI_SELECT":
-            return field.required ? z.array(z.string()).min(1, "Elige al menos una opción") : z.array(z.string());
         case "CHECKBOX":
             return field.required ? z.boolean().refine((v) => v, "Debes marcar esta casilla") : z.boolean();
     }
 }
 
 function defaultAnswer(field: EventFormField) {
-    if (field.type === "CHECKBOX") return false;
-    if (field.type === "MULTI_SELECT") return [];
-    return "";
+    return field.type === "CHECKBOX" ? false : "";
 }
 
 // Lo que se manda al bac
@@ -64,7 +60,7 @@ function toAnswers(fields: EventFormField[], values: FormValues["answers"]): Rec
     const answers: Record<string, FormAnswer> = {};
     for (const field of fields) {
         const value = values[field.id];
-        if (value === "" || (Array.isArray(value) && value.length === 0)) continue;
+        if (value === "") continue;
         answers[field.id] = field.type === "NUMBER" ? Number(value) : typeof value === "string" ? value.trim() : value;
     }
     return answers;
@@ -113,8 +109,7 @@ export default function EventRegistrationForm({
     if (!form) {
         return <p className="event-register-loading">Cargando formulario...</p>;
     }
-    // key: si cambia la version se arma de nuevo con su propio esquema
-    return <RegistrationFields key={form.versionId ?? "base"} eventId={eventId} form={form} onDirtyChange={onDirtyChange} />;
+    return <RegistrationFields eventId={eventId} form={form} onDirtyChange={onDirtyChange} />;
 }
 
 function RegistrationFields({
@@ -161,7 +156,6 @@ function RegistrationFields({
                     email: values.email.trim(),
                     phone: values.phone === "" ? null : values.phone,
                     privacyAccepted: values.privacyAccepted,
-                    formVersionId: form.versionId,
                     answers: toAnswers(form.fields, values.answers),
                 }),
             );
@@ -258,13 +252,13 @@ function DynamicField({
 
     return (
         <>
-            {field.type === "MULTI_SELECT" ? <span className="event-register-label">{label}</span> : <label htmlFor={id}>{label}</label>}
+            <label htmlFor={id}>{label}</label>
 
             {field.type === "SHORT_TEXT" && <input id={id} type="text" {...register(name)} className={errorClass} />}
             {field.type === "LONG_TEXT" && <textarea id={id} rows={3} {...register(name)} className={errorClass} />}
             {field.type === "NUMBER" && <input id={id} type="text" inputMode="decimal" {...register(name)} className={errorClass} />}
             {field.type === "DATE" && <input id={id} type="date" {...register(name)} className={errorClass} />}
-            {field.type === "SINGLE_SELECT" && (
+            {field.type === "SELECT" && (
                 <select id={id} {...register(name)} className={errorClass}>
                     <option value="">Selecciona una opción</option>
                     {field.options.map((option) => (
@@ -272,17 +266,6 @@ function DynamicField({
                     ))}
                 </select>
             )}
-            {field.type === "MULTI_SELECT" && (
-                <div className="event-register-options">
-                    {field.options.map((option) => (
-                        <label key={option} className="event-register-check">
-                            <input type="checkbox" value={option} {...register(name)} />
-                            <span>{option}</span>
-                        </label>
-                    ))}
-                </div>
-            )}
-
             {field.helpText && <span className="event-register-help">{field.helpText}</span>}
             {error && <span className="event-register-error">{error}</span>}
         </>

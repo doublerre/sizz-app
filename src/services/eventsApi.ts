@@ -121,15 +121,15 @@ export async function getEventFormManage(eventId: string): Promise<EventForm> {
     return data;
 }
 
-// Si ya hay inscritos con la version actual, el back crea una nueva
-export async function saveEventForm(eventId: string, fields: EventFormField[]): Promise<EventForm> {
+// las preguntas que ya no vienen se borran; si tienen respuestas, el back solo las desactiva
+export async function saveEventForm(eventId: string, fields: EventFormFieldInput[]): Promise<EventForm> {
     const { data } = await api.put<EventForm>(`/events/${eventId}/form`, { fields });
     return data;
 }
 
-// Se inscribe con nombre y correo, sin cuenta
-export type EventFormFieldType =
-    | "SHORT_TEXT" | "LONG_TEXT" | "NUMBER" | "DATE" | "SINGLE_SELECT" | "MULTI_SELECT" | "CHECKBOX";
+
+// Campos extra que pide cada evento; los fijos (nombre, correo, teléfono) no van aquí
+export type EventFormFieldType = "SHORT_TEXT" | "LONG_TEXT" | "NUMBER" | "DATE" | "SELECT" | "CHECKBOX";
 
 export type EventFormField = {
     id: string;
@@ -141,13 +141,15 @@ export type EventFormField = {
     maxLength: number | null;
 };
 
-// versionId null: el evento todavía no tiene formulario
+// Al guardar, una pregunta nueva todavía no tiene id
+export type EventFormFieldInput = Omit<EventFormField, "id"> & { id: string | null };
+
+// Lista vacía: el evento solo pide los datos básicos
 export type EventForm = {
-    versionId: string | null;
     fields: EventFormField[];
 };
 
-export type FormAnswer = string | number | boolean | string[];
+export type FormAnswer = string | number | boolean;
 
 // Pública: solo eventos publicados
 export async function getEventForm(eventId: string): Promise<EventForm> {
@@ -163,9 +165,8 @@ export type RegistrationPayload = {
     name: string;
     email: string;
     phone: string | null;
-    privacyAccepted: boolean;
-    formVersionId: string | null;                 // NUEVO
-    answers: Record<string, FormAnswer>;          // NUEVO
+    privacyAccepted: boolean;                 
+    answers: Record<string, FormAnswer>;          
 };
 
 // emailSent: false si el correo no pudo salir la inscripcion si se quedara 
