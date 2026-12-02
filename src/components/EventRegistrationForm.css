@@ -63,6 +63,15 @@
     color: var(--brand-red);
 }
 
+.event-register-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
 
 .event-register-alert {
     margin: 8px 0 0;

@@ -207,14 +207,26 @@ export default function EventFormEditorPage() {
                     <p>{event?.title ?? "Evento"}</p>
                 </div>
 
-                <button
-                    type="button"
-                    className="admin-event-btn"
-                    disabled={loading || saving || !dirty || !editable}
-                    onClick={handleSave}
-                >
-                    {saving ? "Guardando..." : "Guardar"}
-                </button>
+                <div className="admin-event-header-actions">
+                    {!loading && editable && (
+                        <button
+                            type="button"
+                            className="admin-event-btn admin-event-btn--ghost"
+                            disabled={fields.length >= MAX_FIELDS}
+                            onClick={add}
+                        >
+                            <Plus size={18} /> Agregar pregunta
+                        </button>
+                    )}
+                    <button
+                        type="button"
+                        className="admin-event-btn"
+                        disabled={loading || saving || !dirty || !editable}
+                        onClick={handleSave}
+                    >
+                        {saving ? "Guardando..." : "Guardar"}
+                    </button>
+                </div>
             </header>
             <div className="admin-event-content">
                 {notice && (
@@ -338,27 +350,6 @@ export default function EventFormEditorPage() {
                             })}
                         </ol>
                     )}
-
-                    <div className="admin-event-header-actions">
-                        {!loading && editable && (
-                            <button
-                                type="button"
-                                className="admin-event-btn admin-event-btn--ghost"
-                                disabled={fields.length >= MAX_FIELDS}
-                                onClick={add}
-                            >
-                                <Plus size={18} /> Agregar pregunta
-                            </button>
-                        )}
-                        <button
-                            type="button"
-                            className="admin-event-btn"
-                            disabled={loading || saving || !dirty || !editable}
-                            onClick={handleSave}
-                        >
-                            {saving ? "Guardando..." : "Guardar"}
-                        </button>
-                    </div>
                 </section>
             </div>
         </div>
