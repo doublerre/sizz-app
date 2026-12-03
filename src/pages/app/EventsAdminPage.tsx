@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { isAxiosError } from "axios";
 import * as z from "zod";
@@ -19,15 +19,13 @@ import {
 import { resizeImage } from "@/utils/resizeImage";
 import { categories } from "@/data/eventCategories";
 import EventImagesManager from "@/components/EventImagesManager";
+import DateInput from "@/components/DateInput";
+import { useToast } from "@/context/useToast";
 import "./EventsAdminPage.css";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-
 const joinDate = (day: string, time: string) => (day && time ? new Date(`${day}T${time}`) : null);
-
-const openPicker = (e: React.MouseEvent<HTMLInputElement>) => e.currentTarget.showPicker?.();
-
 
 const timeOptions = Array.from({ length: 72 }, (_, i) => `${pad(6 + Math.floor(i / 4))}:${pad((i % 4) * 15)}`);
 
@@ -148,7 +146,6 @@ const valuesFromEvent = (e: ApiEvent): FormValues => {
     };
 };
 
-type Notice = { type: "success" | "error"; text: string };
 
 export default function EventsAdminPage() {
     const [events, setEvents] = useState<ApiEvent[]>([]);
@@ -156,11 +153,11 @@ export default function EventsAdminPage() {
     const [loadError, setLoadError] = useState("");
     const [showForm, setShowForm] = useState(false);
     const [editingId, setEditingId] = useState<string | null>(null);
-    const [notice, setNotice] = useState<Notice | null>(null);
     const [apiError, setApiError] = useState<string | null>(null);
     const [publishingId, setPublishingId] = useState<string | null>(null);
     const [pendingImages, setPendingImages] = useState<File[]>([]);
 
+    const toast = useToast();
     const {
         register,
         handleSubmit,
@@ -199,7 +196,6 @@ export default function EventsAdminPage() {
     }, []);
 
     const openForm = () => {
-        setNotice(null);
         setApiError(null);
         setEditingId(null);
         setPendingImages([]);
@@ -208,7 +204,6 @@ export default function EventsAdminPage() {
     };
 
     const openEdit = (event: ApiEvent) => {
-        setNotice(null);
         setApiError(null);
         setEditingId(event.id);
         setPendingImages([]);
@@ -241,7 +236,7 @@ export default function EventsAdminPage() {
         try {
             if (editingId) {
                 replaceEvent(await updateEvent(editingId, payload));
-                setNotice({ type: "success", text: "Cambios guardados." });
+                toast.success("Cambios guardados.");
                 setShowForm(false);
                 setEditingId(null);
             } else {
@@ -262,7 +257,7 @@ export default function EventsAdminPage() {
                 }
                 setEvents((prev) => [saved, ...prev]);
                 setPendingImages([]);
-                setNotice({ type: "success", text: "Evento creado como borrador. Publícalo cuando esté listo." });
+                toast.success("Evento creado como borrador. Publícalo cuando esté listo.");
                 setShowForm(false);
             }
         } catch (err) {
@@ -272,15 +267,12 @@ export default function EventsAdminPage() {
 
     const handleDelete = async (event: ApiEvent) => {
         if (!window.confirm(`¿Eliminar el borrador "${event.title}"? No se puede deshacer.`)) return;
-
-        setNotice(null);
-
         try {
             await deleteEvent(event.id);
             setEvents((prev) => prev.filter((e) => e.id !== event.id));
-            setNotice({ type: "success", text: `Borrador "${event.title}" eliminado.` });
+            toast.success(`Borrador "${event.title}" eliminado.`);
         } catch (err) {
-            setNotice({ type: "error", text: errorMessage(err) });
+            toast.error(errorMessage(err));
         }
     };
 
@@ -288,13 +280,12 @@ export default function EventsAdminPage() {
         if (!window.confirm(`¿Publicar "${event.title}"? Será visible en el portal público.`)) return;
 
         setPublishingId(event.id);
-        setNotice(null);
 
         try {
             replaceEvent(await publishEvent(event.id));
-            setNotice({ type: "success", text: `"${event.title}" ya es visible en el portal.` });
+            toast.success(`"${event.title}" ya es visible en el portal.`);
         } catch (err) {
-            setNotice({ type: "error", text: errorMessage(err) });
+            toast.error(errorMessage(err));
         } finally {
             setPublishingId(null);
         }
@@ -324,11 +315,6 @@ export default function EventsAdminPage() {
                 )}
             </header>
             <div className="admin-event-content">
-                {notice && (
-                    <p className={`admin-event-notice admin-event-notice--${notice.type}`} role="status">
-                        {notice.text}
-                    </p>
-                )}
                 <section className="admin-event-stats">
                     <div className="admin-event-stat">
                         <span className="admin-event-stat__icon admin-event-stat__icon--blue">
@@ -436,8 +422,32 @@ export default function EventsAdminPage() {
                                 <legend>Inicio</legend>
                                 <div className="admin-event-when-row">
                                     <label className={`admin-event-when-box${errors.startDay ? " admin-event-input--error" : ""}`}>
-                                        <CalendarDays size={18} aria-hidden="true" />
-                                        <input type="date" aria-label="Día de inicio" onClick={openPicker} {...register("startDay")} />
+                                        <Controller
+                                            control={control}
+                                            name="startDay"
+                                            render={({ field }) => (
+                                                <DateInput
+                                                    aria-label="Día de inicio"
+                                                    value={field.value}
+                                                    onChange={(e) => field.onChange(e.target.value)}
+                                                    onBlur={field.onBlur}
+                                                    className={errors.startDay ? "admin-event-input--error" : ""}
+                                                />
+                                            )}
+                                        />
+                                        <Controller
+                                            control={control}
+                                            name="startDay"
+                                            render={({ field }) => (
+                                                <DateInput
+                                                    aria-label="Día de inicio"
+                                                    value={field.value}
+                                                    onChange={(e) => field.onChange(e.target.value)}
+                                                    onBlur={field.onBlur}
+                                                    className={errors.startDay ? "admin-event-input--error" : ""}
+                                                />
+                                            )}
+                                        />
                                     </label>
                                     <label className={`admin-event-when-box${errors.startTime ? " admin-event-input--error" : ""}`}>
                                         <Clock size={18} aria-hidden="true" />
@@ -461,7 +471,19 @@ export default function EventsAdminPage() {
                                 <div className="admin-event-when-row">
                                     <label className={`admin-event-when-box${errors.endDay ? " admin-event-input--error" : ""}`}>
                                         <CalendarDays size={18} aria-hidden="true" />
-                                        <input type="date" aria-label="Día de fin" onClick={openPicker} {...register("endDay")} />
+                                        <Controller
+                                            control={control}
+                                            name="startDay"
+                                            render={({ field }) => (
+                                                <DateInput
+                                                    aria-label="Día de inicio"
+                                                    value={field.value}
+                                                    onChange={(e) => field.onChange(e.target.value)}
+                                                    onBlur={field.onBlur}
+                                                    className={errors.startDay ? "admin-event-input--error" : ""}
+                                                />
+                                            )}
+                                        />
                                     </label>
                                     <label className={`admin-event-when-box${errors.endTime ? " admin-event-input--error" : ""}`}>
                                         <Clock size={18} aria-hidden="true" />

@@ -11,6 +11,7 @@ import {
     type EventFormFieldInput,
     type EventFormFieldType,
 } from "@/services/eventsApi";
+import { useToast } from "@/context/useToast";
 import "./EventsAdminPage.css";
 import "./EventFormEditorPage.css";
 
@@ -20,6 +21,7 @@ const typeLabels: Record<EventFormFieldType, string> = {
     NUMBER: "Número",
     DATE: "Fecha",
     SELECT: "Lista de opciones",
+    FILE: "Documento (PDF o imagen)",
     CHECKBOX: "Casilla de aceptación",
 };
 
@@ -28,7 +30,7 @@ const isText = (type: EventFormFieldType) => type === "SHORT_TEXT" || type === "
 
 // En pantalla las opciones van una por rengln
 type DraftField = {
-    key: string,
+    key: string;
     id: string | null;
     label: string;
     type: EventFormFieldType;
@@ -114,7 +116,7 @@ export default function EventFormEditorPage() {
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [showErrors, setShowErrors] = useState(false);
-    const [notice, setNotice] = useState<{ type: "success" | "error"; text: string } | null>(null);
+    const toast = useToast();
 
     useEffect(() => {
         if (!id) return;
@@ -127,13 +129,13 @@ export default function EventFormEditorPage() {
                 setSaved(JSON.stringify(form.fields));
                 setEvent(events.find((e) => e.id === id) ?? null);
             })
-            .catch((err) => !cancelled && setNotice({ type: "error", text: errorMessage(err) }))
+            .catch((err) => !cancelled && toast.error(errorMessage(err)))
             .finally(() => !cancelled && setLoading(false));
 
         return () => {
             cancelled = true;
         };
-    }, [id]);
+    }, [id, toast]);
 
     const errors = useMemo(() => fields.map(validate), [fields]);
     const dirty = useMemo(() => JSON.stringify(fields.map(toField)) !== saved, [fields, saved]);
@@ -175,7 +177,6 @@ export default function EventFormEditorPage() {
 
     const handleSave = async () => {
         if (!id) return;
-        setNotice(null);
         if (errors.some((e) => e !== null)) {
             setShowErrors(true);
             return;
@@ -186,9 +187,9 @@ export default function EventFormEditorPage() {
             setFields(form.fields.map(toDraft));
             setSaved(JSON.stringify(form.fields));
             setShowErrors(false);
-            setNotice({ type: "success", text: "Formulario guardado." });
+            toast.success("Formulario guardado.");
         } catch (err) {
-            setNotice({ type: "error", text: errorMessage(err) });
+            toast.error(errorMessage(err));
         } finally {
             setSaving(false);
         }
@@ -196,7 +197,7 @@ export default function EventFormEditorPage() {
 
     return (
         <div className="admin-event-page">
-            <header className="admin-event-header">
+            <header className="admin-event-header admin-event-header--sticky">
                 <div>
                     <div className="admin-event-title-row">
                         <Link to="/app/eventos" className="admin-event-back" aria-label="Volver a eventos">
@@ -229,12 +230,6 @@ export default function EventFormEditorPage() {
                 </div>
             </header>
             <div className="admin-event-content">
-                {notice && (
-                    <p className={`admin-event-notice admin-event-notice--${notice.type}`} role="status">
-                        {notice.text}
-                    </p>
-                )}
-
                 <section className="admin-event-card">
                     <p className="admin-event-hint">
                         Nombre, correo, teléfono y aviso de privacidad siempre se piden. Aquí agregas las preguntas extra de este evento.

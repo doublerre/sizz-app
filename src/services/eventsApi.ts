@@ -48,7 +48,7 @@ export async function getEvent(id: string): Promise<ApiEvent> {
     if (!response.ok) {
         throw new Error("No se pudo cargar el evento");
     }
-    return normalize(await response.json())
+    return normalize(await response.json());
 }
 
 // Lo que se manda al crear un evento (coincide con EventRequest del backend)
@@ -99,7 +99,7 @@ export async function uploadEventImage(eventId: string, image: Blob): Promise<Ap
     return normalize(data);
 }
 
-// Vista previa para la consola 
+// Vista previa para la consola
 export async function getEventImagePreview(eventId: string, imageId: string): Promise<Blob> {
     const { data } = await api.get<Blob>(`/events/${eventId}/images/${imageId}/preview`, { responseType: "blob" });
     return data;
@@ -129,7 +129,7 @@ export async function saveEventForm(eventId: string, fields: EventFormFieldInput
 
 
 // Campos extra que pide cada evento; los fijos (nombre, correo, teléfono) no van aquí
-export type EventFormFieldType = "SHORT_TEXT" | "LONG_TEXT" | "NUMBER" | "DATE" | "SELECT" | "CHECKBOX";
+export type EventFormFieldType = "SHORT_TEXT" | "LONG_TEXT" | "NUMBER" | "DATE" | "SELECT" | "CHECKBOX" | "FILE";
 
 export type EventFormField = {
     id: string;
@@ -165,8 +165,8 @@ export type RegistrationPayload = {
     name: string;
     email: string;
     phone: string | null;
-    privacyAccepted: boolean;                 
-    answers: Record<string, FormAnswer>;          
+    privacyAccepted: boolean;
+    answers: Record<string, FormAnswer>;
 };
 
 // emailSent: false si el correo no pudo salir la inscripcion si se quedara 
@@ -184,15 +184,24 @@ export type Participant = {
     email: string;
     phone: string | null;
     registeredAt: string;
-    answers: { label: string; value: string }[];
+    answers: { fieldId: string; label: string; value: string; file: boolean }[];
 };
 
-export async function registerToEvent(eventId: string, payload: RegistrationPayload): Promise<RegistrationResult> {
-    const response = await fetch(`/api/events/${eventId}/registrations`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-    });
+export async function registerToEvent(
+    eventId: string,
+    payload: RegistrationPayload,
+    files: Record<string, File> = {},
+): Promise<RegistrationResult> {
+    const json = JSON.stringify(payload);
+    let init: RequestInit = { method: "POST", headers: { "Content-Type": "application/json" }, body: json };
+    if (Object.keys(files).length > 0) {
+        const body = new FormData();
+        body.append("data", new Blob([json], { type: "application/json" }));
+        Object.entries(files).forEach(([fieldId, file]) => body.append(fieldId, file));
+        // Sin Content-Type: el navegador pone el de multipart con su separador
+        init = { method: "POST", body };
+    }
+    const response = await fetch(`/api/events/${eventId}/registrations`, init);
     const data = await response.json().catch(() => null);
     if (!response.ok) {
         // El backend responde { code, message, details: [{ field, message }] }
@@ -200,6 +209,14 @@ export async function registerToEvent(eventId: string, payload: RegistrationPayl
         throw new Error(details || data?.message || "No pudimos completar tu inscripción. Intenta de nuevo.");
     }
     return data as RegistrationResult;
+}
+
+// Solo la consola; se pide con la sesión porque el bucket es privado
+export async function getParticipantDocument(eventId: string, participantId: string, fieldId: string): Promise<Blob> {
+    const { data } = await api.get<Blob>(`/events/${eventId}/registrations/${participantId}/files/${fieldId}`, {
+        responseType: "blob",
+    });
+    return data;
 }
 
 // Solo ADMIN y CONTROL

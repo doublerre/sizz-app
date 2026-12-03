@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useForm, type Resolver } from "react-hook-form";
+import { Controller, useForm, type Control, type Resolver, type UseFormRegisterReturn } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { CheckCircle2 } from "lucide-react";
@@ -11,6 +11,7 @@ import {
     type FormAnswer,
     type RegistrationResult,
 } from "@/services/eventsApi";
+import DateInput from "@/components/DateInput";
 import "./EventRegistrationForm.css";
 
 // Mismas reglas que RegistrationRequest en el backend
@@ -25,10 +26,13 @@ const baseSchema = z.object({
     privacyAccepted: z.boolean().refine((v) => v, "Debes aceptar el aviso de privacidad"),
 });
 
-type FormValues = z.infer<typeof baseSchema> & { answers: Record<string, string | boolean> }; 
+type FormValues = z.infer<typeof baseSchema> & { answers: Record<string, string | boolean | FileList> };
 
 const TEXT_MAX = { SHORT_TEXT: 300, LONG_TEXT: 2000 };
 const REQUIRED = "Este campo es obligatorio";
+const FILE_MAX_BYTES = 10 * 1024 * 1024;
+const FILE_TYPES = ["application/pdf", "image/png", "image/jpeg", "image/webp"];
+const fileOf = (value: unknown) => (value instanceof FileList && value.length > 0 ? value[0] : null);
 
 // Una regla de zod por campo
 function fieldSchema(field: EventFormField) {
@@ -48,6 +52,15 @@ function fieldSchema(field: EventFormField) {
             return field.required ? z.string().min(1, REQUIRED) : z.string();
         case "CHECKBOX":
             return field.required ? z.boolean().refine((v) => v, "Debes marcar esta casilla") : z.boolean();
+        case "FILE":
+            return z
+                .any()
+                .refine((v) => !field.required || fileOf(v) !== null, REQUIRED)
+                .refine((v) => (fileOf(v)?.size ?? 0) <= FILE_MAX_BYTES, "Máximo 10 MB")
+                .refine((v) => {
+                    const file = fileOf(v);
+                    return !file || FILE_TYPES.includes(file.type);
+                }, "Solo PDF, JPG, PNG o WEBP");
     }
 }
 
@@ -60,10 +73,19 @@ function toAnswers(fields: EventFormField[], values: FormValues["answers"]): Rec
     const answers: Record<string, FormAnswer> = {};
     for (const field of fields) {
         const value = values[field.id];
-        if (value === "") continue;
+        if (field.type === "FILE" || value === "" || value instanceof FileList) continue;
         answers[field.id] = field.type === "NUMBER" ? Number(value) : typeof value === "string" ? value.trim() : value;
     }
     return answers;
+}
+
+function toFiles(fields: EventFormField[], values: FormValues["answers"]): Record<string, File> {
+    const files: Record<string, File> = {};
+    for (const field of fields) {
+        const file = field.type === "FILE" ? fileOf(values[field.id]) : null;
+        if (file) files[field.id] = file;
+    }
+    return files;
 }
 
 // Un formulario por evento mientras la pag siga abierta
@@ -132,6 +154,7 @@ function RegistrationFields({
     const {
         register,
         handleSubmit,
+        control,
         formState: { errors, isSubmitting, isDirty },
     } = useForm<FormValues>({
         resolver,
@@ -151,13 +174,17 @@ function RegistrationFields({
         setApiError("");
         try {
             setResult(
-                await registerToEvent(eventId, {
-                    name: values.name.trim(),
-                    email: values.email.trim(),
-                    phone: values.phone === "" ? null : values.phone,
-                    privacyAccepted: values.privacyAccepted,
-                    answers: toAnswers(form.fields, values.answers),
-                }),
+                await registerToEvent(
+                    eventId,
+                    {
+                        name: values.name.trim(),
+                        email: values.email.trim(),
+                        phone: values.phone === "" ? null : values.phone,
+                        privacyAccepted: values.privacyAccepted,
+                        answers: toAnswers(form.fields, values.answers),
+                    },
+                    toFiles(form.fields, values.answers),
+                ),
             );
         } catch (err) {
             // Por si el formulario cambio: la siguiente vez se pide de nuevo
@@ -200,7 +227,7 @@ function RegistrationFields({
             {form.fields.map((field) => {
                 const error = errors.answers?.[field.id]?.message;
                 return (
-                    <DynamicField key={field.id} field={field} error={error} register={register} />
+                    <DynamicField key={field.id} field={field} error={error} register={register} control={control} />
                 );
             })}
 
@@ -227,10 +254,12 @@ function DynamicField({
     field,
     error,
     register,
+    control,
 }: {
     field: EventFormField;
     error?: string;
     register: ReturnType<typeof useForm<FormValues>>["register"];
+    control: Control<FormValues>;
 }) {
     const id = `reg-field-${field.id}`;
     const name = `answers.${field.id}` as const;
@@ -257,7 +286,21 @@ function DynamicField({
             {field.type === "SHORT_TEXT" && <input id={id} type="text" {...register(name)} className={errorClass} />}
             {field.type === "LONG_TEXT" && <textarea id={id} rows={3} {...register(name)} className={errorClass} />}
             {field.type === "NUMBER" && <input id={id} type="text" inputMode="decimal" {...register(name)} className={errorClass} />}
-            {field.type === "DATE" && <input id={id} type="date" {...register(name)} className={errorClass} />}
+            {field.type === "DATE" && (
+                <Controller
+                    control={control}
+                    name={name}
+                    render={({ field: date }) => (
+                        <DateInput
+                            id={id}
+                            value={typeof date.value === "string" ? date.value : ""}
+                            onChange={(e) => date.onChange(e.target.value)}
+                            onBlur={date.onBlur}
+                            className={errorClass}
+                        />
+                    )}
+                />
+            )}
             {field.type === "SELECT" && (
                 <select id={id} {...register(name)} className={errorClass}>
                     <option value="">Selecciona una opción</option>
@@ -266,8 +309,33 @@ function DynamicField({
                     ))}
                 </select>
             )}
+            {field.type === "FILE" && (
+                <>
+                    <FileInput id={id} registration={register(name)} error={Boolean(error)} />
+                    <span className="event-register-help">PDF o imagen, máximo 10 MB.</span>
+                </>
+            )}
             {field.helpText && <span className="event-register-help">{field.helpText}</span>}
             {error && <span className="event-register-error">{error}</span>}
         </>
+    );
+}
+function FileInput({ id, registration, error }: { id: string; registration: UseFormRegisterReturn; error: boolean }) {
+    const [fileName, setFileName] = useState("");
+    return (
+        <label htmlFor={id} className={`event-register-file${error ? " event-register-input--error" : ""}`}>
+            <input
+                id={id}
+                type="file"
+                accept={FILE_TYPES.join(",")}
+                {...registration}
+                onChange={(e) => {
+                    setFileName(e.target.files?.[0]?.name ?? "");
+                    registration.onChange(e);
+                }}
+            />
+            <span className="event-register-file-button">Elegir archivo</span>
+            <span className="event-register-file-name">{fileName || "Ningún archivo seleccionado"}</span>
+        </label>
     );
 }

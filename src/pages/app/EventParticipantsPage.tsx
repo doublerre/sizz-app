@@ -3,10 +3,12 @@ import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, CheckCircle2, Download, Ticket, Users } from "lucide-react";
 import {
     getAllEvents,
+    getParticipantDocument,
     getParticipants,
     type ApiEvent,
     type Participant,
 } from "@/services/eventsApi";
+import { useToast } from "@/context/useToast";
 import "./EventsAdminPage.css";
 
 function formatDate(iso: string): string {
@@ -29,6 +31,19 @@ function answerColumns(participants: Participant[]): string[] {
 
 function answerOf(participant: Participant, label: string): string | null {
     return participant.answers.find((a) => a.label === label)?.value ?? null;
+}
+
+// La ventana se abre antes de pedir el archivo; si se abre después, el navegador la bloquea
+async function openDocument(eventId: string, participantId: string, fieldId: string, onError: (message: string) => void) {
+    const tab = window.open("", "_blank");
+    try {
+        const url = URL.createObjectURL(await getParticipantDocument(eventId, participantId, fieldId));
+        if (tab) tab.location.href = url;
+        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch {
+        tab?.close();
+        onError("No se pudo abrir el documento.");
+    }
 }
 
 // Excel necesita el BOM para mostrar correctamente los acentos.
@@ -74,7 +89,7 @@ function downloadCsv(event: ApiEvent | null, participants: Participant[], column
 
 export default function EventParticipantsPage() {
     const { id } = useParams();
-
+    const toast = useToast();
     const [participants, setParticipants] = useState<Participant[]>([]);
     const [event, setEvent] = useState<ApiEvent | null>(null);
     const [loading, setLoading] = useState(true);
@@ -205,9 +220,24 @@ export default function EventParticipantsPage() {
                                             <td>{p.email}</td>
                                             <td>{p.phone ?? "—"}</td>
                                             <td>{formatDate(p.registeredAt)}</td>
-                                            {columns.map((label) => (
-                                                <td key={label}>{answerOf(p, label) ?? "—"}</td>
-                                            ))}
+                                            {columns.map((label) => {
+                                                const answer = p.answers.find((a) => a.label === label);
+                                                return (
+                                                    <td key={label}>
+                                                        {answer?.file ? (
+                                                            <button
+                                                                type="button"
+                                                                className="admin-event-btn admin-event-btn--ghost admin-event-btn--small"
+                                                                onClick={() => openDocument(id!, p.id, answer.fieldId, toast.error)}
+                                                            >
+                                                                Ver documento
+                                                            </button>
+                                                        ) : (
+                                                            answer?.value ?? "—"
+                                                        )}
+                                                    </td>
+                                                );
+                                            })}
                                         </tr>
                                     ))}
                                 </tbody>
