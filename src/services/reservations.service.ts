@@ -39,6 +39,9 @@ export interface ReservationResponse {
   startTime: string | null;
   endTime: string | null;
   activityName: string | null;
+  activityId?: string | null;
+  responsibleUserId?: string | null;
+  responsibleName?: string | null;
   requesterType: RequesterType;
   contactName: string;
   contactEmail: string;
@@ -56,6 +59,12 @@ export interface ReservationResponse {
   details: ReservationDetail[];
   createdAt: string;
   updatedAt: string;
+}
+
+export interface ReservationLetterDiscount {
+  letterNumber: string;
+  percentage: number;
+  reason: string;
 }
 
 export interface ReservationRequest {
@@ -317,6 +326,22 @@ export const reservationsService = {
       reservations.push(...nextPage.content);
     }
     return reservations;
+  },
+
+  async getLetterDiscount(id: string): Promise<ReservationLetterDiscount | null> {
+    const { data } = await api.get<ReservationLetterDiscount | null>(`/reservations/${encodeURIComponent(id)}/letter-discount`);
+    return data || null;
+  },
+
+  async authorizeLetterDiscount(id: string, discount: ReservationLetterDiscount): Promise<ReservationLetterDiscount> {
+    const { data } = await api.put<ReservationLetterDiscount>(`/reservations/${encodeURIComponent(id)}/letter-discount`, {
+      ...discount, letterVerified: true,
+    });
+    return data;
+  },
+
+  async assignResponsible(id: string, userId: string | null): Promise<void> {
+    await api.patch(`/reservations/${encodeURIComponent(id)}/responsible`, { userId });
   },
 
   async updateReservationStatus(id: string, newStatus: ReservationStatus, reason?: string): Promise<ReservationResponse> {

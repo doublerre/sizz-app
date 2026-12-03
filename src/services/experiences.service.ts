@@ -168,7 +168,14 @@ export const experiencesService = {
     },
 
     async updateActivity(id: string, form: ExperienceFormValues): Promise<AdminExperience> {
-        const payload = toActivityRequest(form);
+        const { data: current } = await api.get<ActivityResponse>(`/catalog/activities/${id}`);
+        const payload = {
+            ...toActivityRequest(form),
+            minAge: current.minAge,
+            maxAge: current.maxAge,
+            color: current.color,
+            catalogOrder: current.catalogOrder,
+        };
         const res = await api.put<ActivityResponse>(`/catalog/activities/${id}`, payload);
         return toAdminExperience(res.data);
     },
@@ -178,9 +185,9 @@ export const experiencesService = {
     },
 
     async updateActivityStatus(id: string, status: ExperienceStatus): Promise<AdminExperience> {
-        const current = await experiencesService.getActivityById(id);
-        const form = toFormValues(current);
-        form.status = status;
-        return experiencesService.updateActivity(id, form);
+        const { data } = await api.patch<ActivityResponse>(`/catalog/activities/${id}/status`, {
+            status: STATUS_TO_BACKEND[status],
+        });
+        return toAdminExperience(data);
     },
 };

@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useEffect, useState, useMemo } from "react";
 import "./HomePage.css";
 import "./ExperiencesPage.css";
@@ -315,14 +316,9 @@ export default function ExperiencesPage() {
                         Elige cuáles quieres descubrir durante tu visita.
                     </p>
 
-                    {/* /reservaciones no existe como ruta pública — CTA deshabilitado */}
-                    <span
-                        className="exp-hero__btn-schedule"
-                        style={{ opacity: 0.45, cursor: "not-allowed", pointerEvents: "none" }}
-                        title="Próximamente"
-                    >
+                    <Link to="/reservaciones#horarios-para-grupos" className="exp-hero__btn-schedule">
                         Consultar horarios de visita
-                    </span>
+                    </Link>
                 </div>
 
                 <div className="exp-hero__col-card">
@@ -553,14 +549,7 @@ export default function ExperiencesPage() {
                             </p>
                         </div>
                     </div>
-                    {/* /reservaciones no existe como ruta pública — botón deshabilitado */}
-                    <span
-                        className="exp-cta-banner__btn"
-                        style={{ opacity: 0.45, cursor: "not-allowed", pointerEvents: "none" }}
-                        title="Próximamente"
-                    >
-                        Planear mi visita
-                    </span>
+                    <Link to="/reservaciones" className="exp-cta-banner__btn">Planear mi visita</Link>
                 </div>
             </section>
 
@@ -583,8 +572,8 @@ export default function ExperiencesPage() {
                                         <h4 className="exp-modal__section-title">Tarifas vigentes</h4>
                                         <ul className="exp-modal__tariffs">
                                             {selectedActivity.tariffs.map((t) => (
-                                                <li key={t.visitorTypeName}>
-                                                    <span>{t.visitorTypeName}</span>
+                                                <li key={t.id ?? t.visitorTypeName}>
+                                                    <span>{t.ticketName || t.visitorTypeName}</span>
                                                     <strong>{formatPrice(t.price)}</strong>
                                                 </li>
                                             ))}
@@ -604,15 +593,11 @@ export default function ExperiencesPage() {
                                 </div>
 
                                 <div style={{ display: "flex", gap: "0.75rem" }}>
-                                    {/* /reservaciones no existe como ruta pública */}
-                                    <span
-                                        style={{ opacity: 0.4, cursor: "not-allowed", pointerEvents: "none",
-                                            ...btnBase, backgroundColor: theme.color, color: "#fff",
-                                            flex: 1, justifyContent: "center", textDecoration: "none" }}
-                                        title="Próximamente"
-                                    >
+                                    <Link to={`/cuenta/nueva-reservacion?actividad=${encodeURIComponent(selectedActivity.id)}`}
+                                        style={{ ...btnBase, backgroundColor: theme.color, color: "#fff",
+                                            flex: 1, justifyContent: "center", textDecoration: "none" }}>
                                         Reservar visita
-                                    </span>
+                                    </Link>
                                     <button
                                         style={{ ...btnBase, border: "1px solid #E2E8F0", backgroundColor: "#fff", color: C.textMid }}
                                         onClick={() => setDetailModalOpen(false)}>

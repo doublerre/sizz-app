@@ -181,6 +181,7 @@ export default function AppRouter() {
                         <Route path="eventos/:id/inscritos" element={<EventParticipantsPage />} />
                         <Route path="tickets" element={<TicketsAdminPage />}>
                             <Route path="newticket" element={<NewTicketRoute />} />
+                            <Route path=":tariffId/edit" element={<NewTicketRoute />} />
                         </Route>
                     </Route>
 

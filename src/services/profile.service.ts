@@ -12,6 +12,23 @@ export interface UserProfile {
 }
 
 export const profileService = {
+    async getMyPhoto(signal: AbortSignal): Promise<Blob | null> {
+        const res = await api.get<Blob>("/users/me/photo", {
+            responseType: "blob",
+            signal,
+            validateStatus: (status) => status === 200 || status === 404,
+        });
+        return res.status === 404 ? null : res.data;
+    },
+
+    async uploadMyPhoto(file: File): Promise<void> {
+        const form = new FormData();
+        form.append("file", file);
+        await api.put("/users/me/photo", form, {
+            headers: { "Content-Type": undefined },
+        });
+    },
+
     /** Consulta el perfil del usuario autenticado: GET /users/me */
     async getMyProfile(): Promise<UserProfile> {
         const res = await api.get<UserProfile>("/users/me");

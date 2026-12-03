@@ -9,10 +9,7 @@ import type { SaleDraft } from '../types/boxOffice';
 import './NewSale.css';
 
 function getToday() {
-  const today = new Date();
-  const month = String(today.getMonth() + 1).padStart(2, '0');
-  const day = String(today.getDate()).padStart(2, '0');
-  return `${today.getFullYear()}-${month}-${day}`;
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Mexico_City" }).format();
 }
 
 function formatPrice(price: number) {
@@ -94,15 +91,18 @@ export const NewSale = () => {
       .finally(() => setIsLoadingTariffs(false));
   };
 
+  const today = getToday();
   const availableTariffs = tariffs.filter(
-    ({ active, validFrom, validUntil }) =>
-      active && validFrom <= visitDate && (!validUntil || validUntil >= visitDate),
+    ({ active, validFrom, validUntil, saleStartsOn, saleEndsOn }) =>
+      active && validFrom <= visitDate && (!validUntil || validUntil >= visitDate)
+      && (!saleStartsOn || saleStartsOn <= today) && (!saleEndsOn || saleEndsOn >= today),
   );
 
   const updateQuantity = (tariffId: string, delta: number) => {
+    const limit = availableTariffs.find(({ id }) => id === tariffId)?.maxPerSale;
     setQuantities((prev) => ({
       ...prev,
-      [tariffId]: Math.max(0, (prev[tariffId] ?? 0) + delta),
+      [tariffId]: Math.min(limit ?? Infinity, Math.max(0, (prev[tariffId] ?? 0) + delta)),
     }));
   };
 
@@ -113,7 +113,7 @@ export const NewSale = () => {
       visitorTypeId: tariff.visitorTypeId,
       visitorTypeName: tariff.visitorTypeName,
       activityId: tariff.activityId,
-      activityName: tariff.activityName,
+      activityName: tariff.ticketName || tariff.activityName,
       quantity: quantities[tariff.id],
       unitPrice: tariff.price,
     }));
@@ -199,7 +199,7 @@ export const NewSale = () => {
                         <div className="ticket-category-options">
                           {typeTariffs.map((tariff) => (
                             <div className="ticket-option" key={tariff.id}>
-                              <span className="ticket-detail">{tariff.activityName}</span>
+                              <span className="ticket-detail">{tariff.ticketName || tariff.activityName}</span>
                               <div className="ticket-controls">
                                 <span className="ticket-price" style={{ color: ticketType.color }}>
                                   {formatPrice(tariff.price)}
@@ -220,6 +220,7 @@ export const NewSale = () => {
                                     className="counter-btn counter-btn-plus"
                                     aria-label={`Aumentar ${ticketType.label}`}
                                     onClick={() => updateQuantity(tariff.id, 1)}
+                                    disabled={tariff.maxPerSale != null && (quantities[tariff.id] ?? 0) >= tariff.maxPerSale}
                                   >
                                     +
                                   </button>
@@ -249,7 +250,7 @@ export const NewSale = () => {
                       </div>
                       <div className="ticket-text">
                         <h4>{tariff.visitorTypeName}</h4>
-                        <span className="ticket-detail">{tariff.activityName}</span>
+                        <span className="ticket-detail">{tariff.ticketName || tariff.activityName}</span>
                       </div>
                     </div>
 
@@ -269,8 +270,9 @@ export const NewSale = () => {
                         <button
                           type="button"
                           className="counter-btn counter-btn-plus"
-                          aria-label={`Aumentar ${tariff.visitorTypeName}`}
+                          aria-label={`Aumentar ${tariff.ticketName || tariff.visitorTypeName}`}
                           onClick={() => updateQuantity(tariff.id, 1)}
+                          disabled={tariff.maxPerSale != null && (quantities[tariff.id] ?? 0) >= tariff.maxPerSale}
                         >
                           +
                         </button>

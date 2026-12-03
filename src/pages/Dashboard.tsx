@@ -18,10 +18,7 @@ const DASHBOARD_STATS = [
 
 //Fecha para las ventas
 function getCurrentDateString() {
-  const today = new Date();
-  const month = String(today.getMonth() + 1).padStart(2, '0');
-  const day = String(today.getDate()).padStart(2, '0');
-  return `${today.getFullYear()}-${month}-${day}`;
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Mexico_City" }).format();
 }
 
 function getTicketType(visitorTypeName: string) {
@@ -138,8 +135,9 @@ export const Dashboard: React.FC = () => {
 
   const currentDate = getCurrentDateString();
   const currentTariffs = tariffs.filter(
-    ({ active, validFrom, validUntil }) =>
-      active && validFrom <= currentDate && (!validUntil || validUntil >= currentDate),
+    ({ active, validFrom, validUntil, saleStartsOn, saleEndsOn }) =>
+      active && validFrom <= currentDate && (!validUntil || validUntil >= currentDate)
+      && (!saleStartsOn || saleStartsOn <= currentDate) && (!saleEndsOn || saleEndsOn >= currentDate),
   );
   const ticketTypesWithTariffs = TICKET_TYPES.map((ticketType) => ({
     ticketType,
@@ -241,7 +239,7 @@ export const Dashboard: React.FC = () => {
                             <span className="d-ticket-price" style={{ color: ticketType.color }}>
                               {formatPrice(tariff.price)}
                             </span>
-                            <span className="d-ticket-detail">{tariff.activityName}</span>
+                            <span className="d-ticket-detail">{tariff.ticketName || tariff.activityName}</span>
                           </div>
                         ))
                       ) : (
@@ -267,7 +265,7 @@ export const Dashboard: React.FC = () => {
                     <span className="d-ticket-price">
                       {formatPrice(tariff.price)}
                     </span>
-                    <span className="d-ticket-detail">{tariff.activityName}</span>
+                    <span className="d-ticket-detail">{tariff.ticketName || tariff.activityName}</span>
                   </div>
                 </article>
               ))}
