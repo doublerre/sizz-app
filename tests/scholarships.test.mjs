@@ -341,7 +341,7 @@ test("refresh cannot restore a session after logout or replace a new login", asy
     assert.equal(window.location.href, "");
   }
 });
-test("service keeps booleans and arrays and uses multipart for private documents", async () => {
+test("service keeps answer values and uses the single-file multipart and download contracts", async () => {
   const requests = [];
   api.defaults.adapter = async (config) => {
     requests.push(config);
@@ -368,6 +368,11 @@ test("service keeps booleans and arrays and uses multipart for private documents
   });
   assert.ok(requests[2].data instanceof FormData);
   assert.equal(requests[2].data.get("file").name, "document.pdf");
+  assert.equal(requests[2].data.getAll("files").length, 0);
+  assert.equal(requests[2].url, "/scholarships/applications/application-id/files/document_key");
   assert.equal(requests[3].responseType, "blob");
+  assert.equal(requests[3].url, "/scholarships/applications/application-id/files/file-id");
   assert.equal(requests[3].headers.Authorization, "Bearer expired-test-token");
+  assert.equal(requests.length, 4);
+  assert.equal(scholarshipService.deleteFile, undefined);
 });
