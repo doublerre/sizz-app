@@ -15,6 +15,7 @@ import {
     Info,
     CheckCircle2
 } from "lucide-react";
+import { apiMessage } from "@/hooks/useApiResource";
 import "./UserForm.css";
 
 export type SystemRole =
@@ -113,6 +114,8 @@ export default function UserForm({
         ...INITIAL_USER_VALUES,
         ...initialValues,
     });
+    const [originalUser, setOriginalUser] = useState<AdminUser | null>(null);
+    const [loadError, setLoadError] = useState("");
     const [loadingUser, setLoadingUser] = useState(false);
 
     // Cargar datos del usuario en modo edición
@@ -125,6 +128,7 @@ export default function UserForm({
         adminUsersService.getUserById(id)
             .then((user: AdminUser) => {
                 if (cancelled) return;
+                setOriginalUser(user);
                 setValues((prev) => ({
                     ...prev,
                     firstName: user.firstName || "",
@@ -136,7 +140,7 @@ export default function UserForm({
             })
             .catch((err) => {
                 if (cancelled) return;
-                console.error("Error al cargar usuario:", err);
+                setLoadError(apiMessage(err));
             })
             .finally(() => {
                 if (!cancelled) setLoadingUser(false);
@@ -238,14 +242,27 @@ export default function UserForm({
         try {
             if (onSubmit) {
                 await onSubmit(values);
-            } else if (isEdit && id) {
-                // Modo edición: el backend solo permite cambiar el rol
-                await adminUsersService.updateRole(id, values.role);
             } else {
-                // Modo creación: el backend no expone POST /admin/users aún.
-                setSubmitError("La creación de usuarios aún no está disponible. Contacta al administrador del sistema.");
-                setIsSubmitting(false);
-                return;
+                const details = {
+                    firstName: values.firstName.trim(),
+                    lastName: values.lastName.trim(),
+                    email: values.email.trim(),
+                    role: values.role,
+                };
+                if (isEdit) {
+                    if (!id || !originalUser) return;
+                    await adminUsersService.updateUser(id, {
+                        ...details,
+                        ...(originalUser.isActive !== values.isActiveImmediately ? { isActive: values.isActiveImmediately } : {}),
+                    });
+                } else {
+                    await adminUsersService.createUser({
+                        ...details,
+                        password: values.password,
+                        sendVerificationEmail: values.sendVerificationEmail,
+                        isActiveImmediately: values.isActiveImmediately,
+                    });
+                }
             }
             setSubmitSuccess(true);
             setTimeout(() => {
@@ -253,7 +270,7 @@ export default function UserForm({
             }, 1200);
         } catch (err: unknown) {
             console.error("Error al guardar usuario:", err);
-            const msg = err instanceof Error ? err.message : "No se pudo guardar el usuario. Revisa los datos ingresados.";
+            const msg = apiMessage(err);
             setSubmitError(msg);
         } finally {
             setIsSubmitting(false);
@@ -309,7 +326,7 @@ export default function UserForm({
                     <button
                         type="submit"
                         className={`usr-form-btn ${isEdit ? "usr-form-btn--blue" : "usr-form-btn--green"}`}
-                        disabled={isSubmitting || submitSuccess}
+                        disabled={isSubmitting || submitSuccess || Boolean(loadError)}
                     >
                         {isSubmitting ? (
                             "Guardando..."
@@ -326,6 +343,7 @@ export default function UserForm({
                 </div>
             </header>
 
+            {loadError && <p role="alert">{loadError}</p>}
             {/* Mensajes de estado */}
             {submitError && (
                 <div className="usr-form-alert usr-form-alert--error" role="alert">
@@ -371,7 +389,7 @@ export default function UserForm({
                                     placeholder="Ej. Roberto"
                                     value={values.firstName}
                                     onChange={(e) => handleChange("firstName", e.target.value)}
-                                    disabled={isSubmitting || isEdit}
+                                    disabled={isSubmitting}
                                     readOnly={isEdit}
                                 />
                                 {errors.firstName && (
@@ -390,7 +408,7 @@ export default function UserForm({
                                     placeholder="Ej. Pérez Márquez"
                                     value={values.lastName}
                                     onChange={(e) => handleChange("lastName", e.target.value)}
-                                    disabled={isSubmitting || isEdit}
+                                    disabled={isSubmitting}
                                     readOnly={isEdit}
                                 />
                                 {errors.lastName && (
@@ -412,7 +430,7 @@ export default function UserForm({
                                     placeholder="nombre.apellido@zigzag.gob.mx"
                                     value={values.email}
                                     onChange={(e) => handleChange("email", e.target.value)}
-                                    disabled={isSubmitting || isEdit}
+                                    disabled={isSubmitting}
                                     readOnly={isEdit}
                                 />
                             </div>
@@ -603,9 +621,9 @@ export default function UserForm({
                         </div>
 
                         <div className="usr-form-side-row">
-                            <span className="usr-form-side-label">Estado inicial</span>
+                            <span className="usr-form-side-label">{isEdit ? "Estado de la cuenta" : "Estado inicial"}</span>
                             <span className="usr-form-status-tag usr-form-status-tag--pending">
-                                {values.isActiveImmediately ? "Activo directo" : "Inactivo (Por verificar)"}
+                                {values.isActiveImmediately ? "Activo" : (originalUser?.isAdminDeactivated || originalUser?.isActive) ? "Suspendido" : "Por verificar"}
                             </span>
                         </div>
                     </section>
@@ -644,10 +662,17 @@ export default function UserForm({
                             </>
                         )}
 
+                        {isEdit && (
+                            <label className="usr-form-switch-row">
+                                <strong>Cuenta activa</strong>
+                                <input type="checkbox" className="usr-form-toggle" checked={values.isActiveImmediately}
+                                    disabled={isSubmitting} onChange={(event) => handleChange("isActiveImmediately", event.target.checked)} />
+                            </label>
+                        )}
                         <div className="usr-form-notice">
                             <Info size={16} className="usr-form-notice-icon" />
                             <p>
-                                La cuenta se crea con estado inactivo por seguridad. Si el usuario no verifica su código de inmediato, podrá solicitar uno nuevo al intentar iniciar sesión.
+                                {isEdit ? "Desactivar una cuenta activa suspende su acceso al sistema." : "Si la cuenta requiere verificación, se enviará un código al correo indicado."}
                             </p>
                         </div>
 
@@ -664,7 +689,7 @@ export default function UserForm({
                             <button
                                 type="submit"
                                 className={`usr-form-btn ${isEdit ? "usr-form-btn--blue" : "usr-form-btn--green"}`}
-                                disabled={isSubmitting || submitSuccess}
+                                disabled={isSubmitting || submitSuccess || Boolean(loadError)}
                             >
                                 {isSubmitting ? "Guardando..." : isEdit ? "Guardar cambios" : "+ Crear usuario"}
                             </button>

@@ -1,55 +1,3 @@
-/* ── Page wrapper ── */
-.my-profile-page {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    min-height: 100vh;
-    background: #f5f8fb;
-    color: #10243a;
-    font-family: "Montserrat", sans-serif;
-}
-
-.account-page-main {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    background: #f5f8fb;
-}
-
-/* ── Header styles moved to AccountNavBar.css ── */
-
-/* ── Content area ── */
-.my-profile-content {
-    width: 100%;
-    max-width: 1440px;
-    margin: 32px auto 0;
-    padding: 0 max(32px, calc((100% - 1440px) / 2));
-}
-
-/* ── Page header ── */
-.my-profile-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: 28px;
-}
-
-.my-profile-title {
-    font-family: "Montserrat", sans-serif;
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: #10243a;
-    margin: 0 0 6px;
-}
-
-.my-profile-subtitle {
-    font-family: "Montserrat", sans-serif;
-    font-size: 0.8125rem;
-    color: #708096;
-    margin: 0;
-}
-
 /* ── Edit button ── */
 .btn-edit {
     display: inline-flex;
@@ -76,7 +24,7 @@
 /* ── Main layout (profile + sidebar) ── */
 .my-profile-layout {
     display: grid;
-    grid-template-columns: 1fr 340px;
+    grid-template-columns: minmax(0, 1fr) 340px;
     gap: 24px;
     align-items: start;
 }
@@ -121,6 +69,14 @@
     justify-content: center;
     font-size: 1.5rem;
     font-weight: 700;
+    overflow: hidden;
+}
+
+.avatar-circle img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 .avatar-upload-btn {
@@ -140,7 +96,12 @@
     transition: background 0.2s;
 }
 
-.avatar-upload-btn:hover {
+.avatar-upload-btn:disabled {
+    opacity: 0.65;
+    cursor: wait;
+}
+
+.avatar-upload-btn:enabled:hover {
     background: #004f8f;
 }
 
@@ -372,7 +333,7 @@
 /* ── Responsive ── */
 @media (max-width: 1024px) {
     .my-profile-layout {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .my-profile-sidebar {
@@ -381,18 +342,8 @@
 }
 
 @media (max-width: 768px) {
-    .my-profile-content {
-        padding: 0 16px;
-        margin-top: 20px;
-    }
-
-    .my-profile-header {
-        flex-direction: column;
-        gap: 16px;
-    }
-
     .profile-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .avatar-section {
@@ -411,22 +362,5 @@
     .btn-cancel,
     .btn-save {
         justify-content: center;
-    }
-
-    .account-header {
-        grid-template-columns: 1fr;
-        gap: 8px;
-        padding: 0.75rem 16px;
-        min-height: auto;
-    }
-
-    .account-nav {
-        justify-content: flex-start;
-        gap: 12px;
-        overflow-x: auto;
-    }
-
-    .account-user {
-        justify-content: flex-start;
     }
 }

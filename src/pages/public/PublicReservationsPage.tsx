@@ -1,4 +1,5 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { useEffect, useRef } from "react";
 import { Check } from "lucide-react";
 import { useAuth } from "@/context/useAuth";
 import "./PublicReservationsPage.css";
@@ -44,6 +45,11 @@ const checklistItems = [
 
 export default function PublicReservationsPage() {
   const { isAuthenticated } = useAuth();
+  const { hash } = useLocation();
+  const schedules = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (hash === "#horarios-para-grupos") schedules.current?.scrollIntoView();
+  }, [hash]);
 
   return (
     <div className="reservations-page">
@@ -111,7 +117,7 @@ export default function PublicReservationsPage() {
       <section className="reservations-details">
         <div className="container">
           {/* Left - Schedules */}
-          <div className="reservations-schedules">
+          <div className="reservations-schedules" id="horarios-para-grupos" ref={schedules}>
             <h3 className="reservations-schedules-title">Horarios disponibles para grupos</h3>
             <p className="reservations-schedules-subtitle">
               Los horarios se consultan al seleccionar actividad y fecha dentro de una cuenta autenticada.

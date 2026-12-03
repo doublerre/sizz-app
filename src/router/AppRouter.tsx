@@ -179,6 +179,7 @@ export default function AppRouter() {
                         />
                         <Route path="tickets" element={<TicketsAdminPage />}>
                             <Route path="newticket" element={<NewTicketRoute />} />
+                            <Route path=":tariffId/edit" element={<NewTicketRoute />} />
                         </Route>
                     </Route>
 

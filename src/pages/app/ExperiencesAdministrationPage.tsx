@@ -39,14 +39,6 @@ const normalize = (s: string) =>
 
 const toTitleCase = (s: string) => s.charAt(0) + s.slice(1).toLowerCase();
 
-const formatPrice = (n: number) =>
-    new Intl.NumberFormat("es-MX", {
-      style: "currency",
-      currency: "MXN",
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 2,
-    }).format(n);
-
 /* ───────────── Subcomponentes ───────────── */
 
 interface FilterSelectProps {
@@ -122,10 +114,6 @@ function AdminExperienceCard({
               <span className="adm-dot adm-dot--green" />
               {experience.capacity} personas
             </li>
-            <li>
-              <span className="adm-dot adm-dot--yellow" />
-              {formatPrice(experience.price)}
-            </li>
           </ul>
         </div>
 
@@ -165,7 +153,7 @@ function AdminExperienceCard({
                         className="adm-more__item adm-more__item--danger"
                         onClick={() => onDelete?.(experience)}
                     >
-                      Eliminar
+                      Desactivar
                     </li>
                   </ul>
               )}
@@ -234,7 +222,7 @@ function ExperiencesAdministrationPage() {
 
   const handleDelete = async (exp: AdminExperience) => {
     setOpenMenuId(null);
-    const confirmed = window.confirm(`¿Estás seguro de que deseas eliminar la experiencia "${exp.name}"?`);
+    const confirmed = window.confirm(`¿Estás seguro de que deseas desactivar la experiencia "${exp.name}"?`);
     if (!confirmed) return;
 
     try {
@@ -242,7 +230,7 @@ function ExperiencesAdministrationPage() {
       setExperiences((prev) => prev.filter((item) => item.id !== exp.id));
     } catch (err) {
       console.error("Error al eliminar experiencia:", err);
-      alert("No se pudo eliminar la experiencia.");
+      alert("No se pudo desactivar la experiencia.");
     }
   };
 

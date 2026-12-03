@@ -1,12 +1,13 @@
 import { useCallback, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ChevronDown } from "lucide-react";
 import DateInput from "@/components/DateInput";
 import { useAuth } from "@/context/useAuth";
 import { useToast } from "@/context/useToast";
 import { apiMessage, useApiResource } from "@/hooks/useApiResource";
+import { adminUsersService } from "@/services/admin.users.service";
 import { reservationFormsService } from "@/services/reservation-forms.service";
-import { reservationsService, type ReservationStatus } from "@/services/reservations.service";
+import { reservationsService, type ReservationLetterDiscount, type ReservationStatus } from "@/services/reservations.service";
 import { dateLabel, reservationStatusLabels } from "./reservations.data";
 import "./reservations.css";
 
@@ -52,6 +53,14 @@ export default function AdminReservationDetailPage({
     return Promise.resolve([]);
   }, [id, readOnly, user?.role]);
   const { data: notifications, loading: notificationsLoading, reload: reloadNotifications } = useApiResource(loadNotifications);
+  const loadReviewers = useCallback(
+    () => !readOnly && user?.role === "ADMIN"
+      ? adminUsersService.listUsers().then((users) => users.filter((candidate) => candidate.isActive && candidate.role === "ADMIN"))
+      : Promise.resolve([]),
+    [readOnly, user?.role],
+  );
+  const { data: reviewers, loading: reviewersLoading, error: reviewersError } = useApiResource(loadReviewers);
+  const [responsibleSelection, setResponsibleSelection] = useState<string | null>(null);
   const [nextStatus, setNextStatus] = useState<ReservationStatus | "">("");
   const [reason, setReason] = useState("");
   const [saving, setSaving] = useState(false);
@@ -66,15 +75,16 @@ export default function AdminReservationDetailPage({
   const [rescheduleDate, setRescheduleDate] = useState("");
   const [selectedSlotId, setSelectedSlotId] = useState("");
   const loadRescheduleSlots = useCallback(() => {
-    if (!readOnly || !rescheduling || !detail || !rescheduleDate) return Promise.resolve([]);
+    if (!rescheduling || !detail?.slotDate || !detail.timeSlotId || !rescheduleDate) return Promise.resolve([]);
     const now = new Date();
     const currentDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
     const currentTime = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-    return reservationsService.getTimeSlots(rescheduleDate, rescheduleDate).then((slots) =>
-      slots.filter((slot) => slot.status === "AVAILABLE" && slot.slotsLeft > 0 && slot.activityName === detail.activityName &&
+    if (!detail.activityId) return Promise.resolve([]);
+    return reservationsService.getTimeSlots(rescheduleDate, rescheduleDate, detail.activityId).then((slots) =>
+      slots.filter((slot) => slot.slotId !== detail.timeSlotId && slot.status === "AVAILABLE" && slot.slotsLeft >= detail.visitorCount &&
         (slot.slotDate > currentDate || slot.slotDate === currentDate && slot.startTime.slice(0, 5) > currentTime)),
     );
-  }, [detail, readOnly, rescheduleDate, rescheduling]);
+  }, [detail, rescheduleDate, rescheduling]);
   const { data: availableRescheduleSlots, loading: slotsLoading } = useApiResource(loadRescheduleSlots);
   const rescheduleSlots = availableRescheduleSlots ?? [];
 
@@ -101,12 +111,29 @@ export default function AdminReservationDetailPage({
   const currentTime = `${String(currentDateTime.getHours()).padStart(2, "0")}:${String(currentDateTime.getMinutes()).padStart(2, "0")}`;
   const hasNotStarted = Boolean(detail?.slotDate && detail.startTime &&
     (detail.slotDate > today || detail.slotDate === today && detail.startTime.slice(0, 5) > currentTime));
-  const canManageOwnReservation = readOnly &&
-    (detail?.status === "PENDING" || detail?.status === "PENDING_VALIDATION") && hasNotStarted;
+  const pendingVisit = (detail?.status === "PENDING" || detail?.status === "PENDING_VALIDATION") && hasNotStarted;
+  const canManageOwnReservation = readOnly && pendingVisit;
+  const canScheduleForReview = !readOnly && user?.role === "ADMIN" && pendingVisit;
 
-  const updateStatus = async () => {
+  const responsibleValue = responsibleSelection ?? detail?.responsibleUserId ?? "";
+  const saveResponsible = async () => {
     if (!detail) return;
-    const targetStatus = nextStatus || detail.status;
+    setSaving(true);
+    try {
+      await reservationsService.assignResponsible(detail.id, responsibleValue || null);
+      toast.success("Responsable actualizado.");
+      reload();
+      reloadHistory();
+    } catch (error) {
+      toast.error(apiMessage(error));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const updateStatus = async (selected?: ReservationStatus) => {
+    if (!detail) return;
+    const targetStatus = selected ?? (nextStatus || detail.status);
     if (targetStatus === detail.status) return;
     if ((targetStatus === "CANCELLED" || targetStatus === "NO_SHOW") && !reason.trim()) {
       toast.error("Escribe el motivo requerido para este cambio.");
@@ -271,12 +298,12 @@ export default function AdminReservationDetailPage({
                 )}
               </section>
 
-              {readOnly && canManageOwnReservation && <section className="res-card" style={{ marginTop: "1.25rem" }}>
-                <h2 className="res-detail-section-title">Administrar mi solicitud</h2>
+              {(canManageOwnReservation || canScheduleForReview) && <section className="res-card" style={{ marginTop: "1.25rem" }}>
+                <h2 className="res-detail-section-title">{readOnly ? "Administrar mi solicitud" : "Horario para el dictamen"}</h2>
                 {!editing && !rescheduling && <div className="res-verdict__actions">
-                  <button type="button" className="res-btn-secondary" onClick={startEditing}>Editar contacto y notas</button>
-                  <button type="button" className="res-btn-secondary" onClick={() => { setRescheduling(true); setRescheduleDate(""); }}>Reprogramar</button>
-                  <button type="button" className="res-btn-secondary" onClick={cancelOwnReservation} disabled={saving}>Cancelar reservación</button>
+                  {readOnly && <button type="button" className="res-btn-secondary" onClick={startEditing}>Editar contacto y notas</button>}
+                  <button type="button" className="res-btn-secondary" onClick={() => { setRescheduling(true); setSelectedSlotId(""); setRescheduleDate(""); }}>{readOnly ? "Reprogramar" : "Cambiar fecha u horario"}</button>
+                  {readOnly && <button type="button" className="res-btn-secondary" onClick={cancelOwnReservation} disabled={saving}>Cancelar reservación</button>}
                 </div>}
                 {editing && <form className="res-schedule-form" onSubmit={saveOwnerChanges}>
                   <label>Nombre de contacto<input required maxLength={200} value={contactName} onChange={(event) => setContactName(event.target.value)} /></label>
@@ -296,30 +323,73 @@ export default function AdminReservationDetailPage({
                   <label className="res-schedule-actions">Motivo<input required maxLength={500} value={ownerReason} onChange={(event) => setOwnerReason(event.target.value)} /></label>
                   <div className="res-schedule-actions"><button type="button" className="res-btn-primary" onClick={rescheduleOwnReservation} disabled={saving || !selectedSlotId}>{saving ? "Guardando…" : "Confirmar reprogramación"}</button><button type="button" className="res-btn-secondary" onClick={() => setRescheduling(false)}>Volver</button></div>
                 </div>}
-                {!editing && !rescheduling && <label className="res-verdict__field">Motivo para cancelar<input maxLength={500} value={ownerReason} onChange={(event) => setOwnerReason(event.target.value)} /></label>}
+                {readOnly && !editing && !rescheduling && <label className="res-verdict__field">Motivo para cancelar<input maxLength={500} value={ownerReason} onChange={(event) => setOwnerReason(event.target.value)} /></label>}
               </section>}
             </div>
 
-            <aside className="res-card res-verdict">
-              {!readOnly && manageableStatuses.length > 0 && <>
-              <h3 className="res-verdict__title">Actualizar estado</h3>
-              <label className="res-verdict__field" htmlFor="reservation-status">Nuevo estado</label>
-              <select id="reservation-status" value={nextStatus || detail.status} onChange={(event) => setNextStatus(event.target.value as ReservationStatus)}>
-                <option value={detail.status}>{reservationStatusLabels[detail.status]}</option>
-                {manageableStatuses.map((status) => <option key={status} value={status}>{reservationStatusLabels[status]}</option>)}
-              </select>
+            <aside className="res-verdict">
+              {!readOnly && manageableStatuses.length > 0 && <section className="res-card res-verdict__card">
+              <h3 className="res-verdict__title">Dictamen</h3>
+              {detail.slotDate && <Info label="Fecha y horario de visita" value={`${dateLabel(detail.slotDate)} · ${detail.startTime?.slice(0, 5)}–${detail.endTime?.slice(0, 5)}`} />}
+              {canScheduleForReview && (
+                <div className="res-verdict__field">
+                  <label htmlFor="reservation-responsible">Responsable</label>
+                  <div className="res-select">
+                    <select className="res-select__control" id="reservation-responsible" value={responsibleValue}
+                      disabled={reviewersLoading || Boolean(reviewersError) || saving}
+                      onChange={(event) => setResponsibleSelection(event.target.value)}>
+                      <option value="">Sin asignar</option>
+                      {detail.responsibleUserId && !reviewers?.some(({ id }) => id === detail.responsibleUserId) &&
+                        <option value={detail.responsibleUserId}>{detail.responsibleName}</option>}
+                      {reviewers?.map((reviewer) => <option key={reviewer.id} value={reviewer.id}>{reviewer.firstName} {reviewer.lastName}</option>)}
+                    </select>
+                    <ChevronDown size={16} className="res-select__chevron" aria-hidden="true" />
+                  </div>
+                  <button type="button" className="res-btn-secondary" onClick={() => void saveResponsible()}
+                    disabled={responsibleValue === (detail.responsibleUserId ?? "") || saving || Boolean(reviewersError)}>Guardar responsable</button>
+                </div>
+              )}
+              {!canScheduleForReview && detail.responsibleName && <Info label="Responsable" value={detail.responsibleName} />}
+              <div className="res-verdict__field">
+                <label htmlFor="reservation-status">Nuevo estado</label>
+                <div className="res-select">
+                  <select className="res-select__control" id="reservation-status" value={nextStatus || detail.status}
+                    onChange={(event) => setNextStatus(event.target.value as ReservationStatus)}>
+                    <option value={detail.status}>{reservationStatusLabels[detail.status]}</option>
+                    {manageableStatuses.map((status) => <option key={status} value={status}>{reservationStatusLabels[status]}</option>)}
+                  </select>
+                  <ChevronDown size={16} className="res-select__chevron" aria-hidden="true" />
+                </div>
+              </div>
               <div className="res-verdict__field">
                 <label htmlFor="status-reason">Comentario o motivo del cambio</label>
                 <textarea id="status-reason" rows={4} maxLength={500} value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Máximo 500 caracteres; se guardará en el historial…" />
               </div>
               <div className="res-verdict__actions">
-                <button className="res-btn-primary res-btn-success" onClick={updateStatus} disabled={!nextStatus || nextStatus === detail.status || saving}>
+                {manageableStatuses.includes("CONFIRMED") && (
+                  <button type="button" className="res-btn-primary res-btn-success" onClick={() => void updateStatus("CONFIRMED")} disabled={saving}>Aprobar</button>
+                )}
+                {pendingVisit && manageableStatuses.includes("CANCELLED") && (
+                  <button type="button" className="res-btn-secondary" onClick={() => void updateStatus("CANCELLED")} disabled={saving}>Rechazar</button>
+                )}
+                <button className="res-btn-secondary" onClick={() => void updateStatus()} disabled={!nextStatus || nextStatus === detail.status || saving}>
                   {saving ? "Guardando…" : "Actualizar estado"}
                 </button>
                 <Link to={backPath} className="res-btn-secondary" style={{ textAlign: "center" }}>Volver al listado</Link>
               </div>
-              </>}
-              <section className="res-history">
+              </section>}
+              {!readOnly && user?.role === "ADMIN" && (
+                <LetterDiscount key={detail.id} reservationId={detail.id}
+                  editable={["PENDING", "PENDING_VALIDATION", "CONFIRMED"].includes(detail.status)}
+                  onAuthorized={reloadHistory} />
+              )}
+              {!readOnly && (
+                <section className="res-verdict__notice">
+                  <h3>Al aprobar la solicitud</h3>
+                  <p>La visita queda confirmada para la fecha y el horario indicados. Se envía una notificación a la persona solicitante, que puede consultar el dictamen en «Mis reservaciones».</p>
+                </section>
+              )}
+              <section className="res-card res-history">
                 <h3>Notificaciones</h3>
                 {notificationsLoading ? <p>Cargando notificaciones…</p> : !notifications?.length ? <p>No hay notificaciones registradas.</p> : (
                   <ul>{notifications.map((notification) => <li key={notification.id}>
@@ -331,7 +401,7 @@ export default function AdminReservationDetailPage({
                   </li>)}</ul>
                 )}
               </section>
-              <section className="res-history">
+              <section className="res-card res-history">
                 <h3>Historial</h3>
                 {historyLoading ? <p>Cargando historial…</p> : !history?.length ? <p>Sin cambios registrados.</p> : (
                   <ul>{history.map((item) => <li key={item.historyId}>
@@ -348,6 +418,82 @@ export default function AdminReservationDetailPage({
         )}
       </div>
     </div>
+  );
+}
+
+function LetterDiscount({ reservationId, editable, onAuthorized }: {
+  reservationId: string;
+  editable: boolean;
+  onAuthorized: () => void;
+}) {
+  const toast = useToast();
+  const load = useCallback(() => reservationsService.getLetterDiscount(reservationId), [reservationId]);
+  const { data, loading, error, reload } = useApiResource(load);
+  const [saving, setSaving] = useState(false);
+
+  async function authorize(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const fields = new FormData(event.currentTarget);
+    const request: ReservationLetterDiscount = {
+      letterNumber: String(fields.get("letterNumber") ?? "").trim(),
+      percentage: Number(fields.get("percentage")),
+      reason: String(fields.get("reason") ?? "").trim(),
+    };
+    if (!request.letterNumber || !request.reason) {
+      toast.error("Escribe el número de oficio y el motivo del descuento.");
+      return;
+    }
+    setSaving(true);
+    try {
+      await reservationsService.authorizeLetterDiscount(reservationId, request);
+      toast.success("Descuento por oficio autorizado.");
+      reload();
+      onAuthorized();
+    } catch (failure) {
+      toast.error(apiMessage(failure));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <section className="res-card res-letter-discount" aria-label="Descuento por oficio">
+      <div className="res-letter-discount__heading">
+        <h3 className="res-verdict__title">Descuento por oficio</h3>
+        <span className="res-letter-discount__badge">Solo admin</span>
+      </div>
+      <p className="res-letter-discount__hint">Registra el descuento autorizado y el oficio que lo respalda.</p>
+      {loading ? <p role="status">Consultando descuento…</p> : error ? (
+        <p role="alert">{error} <button type="button" className="res-btn-secondary" onClick={reload}>Reintentar</button></p>
+      ) : editable ? (
+        <form onSubmit={authorize} className="res-letter-discount__form">
+          {data && <p className="res-letter-discount__saved" role="status">Autorizado: {data.percentage}% · {data.letterNumber}</p>}
+          <fieldset disabled={saving} className="res-letter-discount__fields">
+            <label>Número de oficio
+              <input name="letterNumber" defaultValue={data?.letterNumber} required maxLength={100} />
+            </label>
+            <label>Descuento (%)
+              <input name="percentage" type="number" defaultValue={data?.percentage} required min={1} max={100} step={1} />
+            </label>
+            <label className="res-letter-discount__wide">Motivo
+              <input name="reason" defaultValue={data?.reason} required maxLength={500} />
+            </label>
+            <label className="res-letter-discount__wide res-letter-discount__check">
+              <input type="checkbox" required /> Confirmo que revisé y validé el oficio.
+            </label>
+          </fieldset>
+          <button className="res-btn-primary" type="submit" disabled={saving}>
+            {saving ? "Autorizando…" : "Autorizar descuento"}
+          </button>
+        </form>
+      ) : data ? (
+        <div className="res-letter-discount__form">
+          <Info label="Número de oficio" value={data.letterNumber} />
+          <Info label="Descuento autorizado" value={`${data.percentage}%`} />
+          <Info label="Motivo" value={data.reason} />
+        </div>
+      ) : <p>Sin descuento autorizado.</p>}
+    </section>
   );
 }
 

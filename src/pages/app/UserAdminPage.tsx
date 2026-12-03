@@ -38,26 +38,42 @@ function SummaryIcon({ type, color }: { type: string; bg: string; color: string 
     }
 }
 
+const accountStates = {
+    ACTIVE: { label: "Activo", bg: "#edf8e9", color: "#398a1e" },
+    PENDING: { label: "Por verificar", bg: "#fff7d6", color: "#8b6b00" },
+    SUSPENDED: { label: "Suspendido", bg: "#fdecec", color: "#ba2a3c" },
+};
+
+const accountState = (user: AdminUser) => user.isActive ? "ACTIVE"
+    : user.isAdminDeactivated ? "SUSPENDED" : "PENDING";
+
+const userArea = (role: string) => ROLE_META[role]?.area ?? "General";
+const areas = [...new Set([...Object.values(ROLE_META).map(({ area }) => area), "General"])].sort();
+
 export default function UserAdminPage() {
     const navigate = useNavigate();
     const location = useLocation();
     const { user: currentUser } = useAuth();
 
     const [usersList, setUsersList] = useState<AdminUser[]>([]);
+    const [loadError, setLoadError] = useState(false);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState("");
     const [roleFilter, setRoleFilter] = useState("ALL");
+    const [areaFilter, setAreaFilter] = useState("ALL");
     const [statusFilter, setStatusFilter] = useState("ALL");
     const [currentPage, setCurrentPage] = useState(1);
     const pageSize = 8;
 
     const loadUsers = async () => {
         setLoading(true);
+        setLoadError(false);
         try {
             const users = await adminUsersService.listUsers();
             setUsersList(users);
         } catch (err) {
-            console.error('[UserAdminPage] Error al cargar usuarios:', err);
+            setLoadError(true);
+            console.error("[UserAdminPage] Error al cargar usuarios:", err);
         } finally {
             setLoading(false);
         }
@@ -76,12 +92,9 @@ export default function UserAdminPage() {
 
         const matchesSearch = !term || fullName.includes(term) || email.includes(term);
         const matchesRole = roleFilter === "ALL" || user.role === roleFilter;
-        const matchesStatus =
-            statusFilter === "ALL" ||
-            (statusFilter === "ACTIVE" && user.isActive) ||
-            (statusFilter === "INACTIVE" && !user.isActive);
-
-        return matchesSearch && matchesRole && matchesStatus;
+        const matchesStatus = statusFilter === "ALL" || accountState(user) === statusFilter;
+        const matchesArea = areaFilter === "ALL" || userArea(user.role) === areaFilter;
+        return matchesSearch && matchesRole && matchesStatus && matchesArea;
     });
 
     const totalPages = Math.max(1, Math.ceil(filteredUsers.length / pageSize));
@@ -91,14 +104,15 @@ export default function UserAdminPage() {
         setSearchTerm("");
         setRoleFilter("ALL");
         setStatusFilter("ALL");
+        setAreaFilter("ALL");
         setCurrentPage(1);
     };
 
     // Cálculos de resumen
     const totalCount = usersList.length;
     const activeCount = usersList.filter((u) => u.isActive).length;
-    const pendingCount = usersList.filter((u) => !u.isActive).length;
-    const adminCount = usersList.filter((u) => u.role === "ADMIN").length;
+    const pendingCount = usersList.filter((u) => accountState(u) === "PENDING").length;
+    const suspendedCount = usersList.filter((u) => accountState(u) === "SUSPENDED").length;
 
     const summaryCards = [
         {
@@ -124,8 +138,8 @@ export default function UserAdminPage() {
         },
         {
             icon: "suspended",
-            label: "Administradores",
-            value: loading ? "..." : String(adminCount),
+            label: "Cuentas suspendidas",
+            value: loading ? "..." : String(suspendedCount),
             iconBg: "#edebfa",
             iconColor: "#6554c0",
         },
@@ -261,13 +275,21 @@ export default function UserAdminPage() {
                             }}
                         >
                             <option value="ALL">Todos los estados</option>
-                            <option value="ACTIVE">Activo</option>
-                            <option value="INACTIVE">Por verificar / Inactivo</option>
+                            {Object.entries(accountStates).map(([key, state]) => (
+                                <option key={key} value={key}>{state.label}</option>
+                            ))}
                         </select>
                         <ChevronDown size={12} color="#708096" className="user-admin__select-icon" />
                     </div>
 
-                    {(searchTerm || roleFilter !== "ALL" || statusFilter !== "ALL") && (
+                    <div className="user-admin__filter-group">
+                    <select aria-label="Filtrar por área" className="user-admin__select" value={areaFilter} onChange={(event) => { setAreaFilter(event.target.value); setCurrentPage(1); }}>
+                        <option value="ALL">Todas las áreas</option>
+                        {areas.map((area) => <option key={area} value={area}>{area}</option>)}
+                    </select>
+                    <ChevronDown size={12} color="#708096" className="user-admin__select-icon" />
+                    </div>
+                    {(searchTerm || roleFilter !== "ALL" || statusFilter !== "ALL" || areaFilter !== "ALL") && (
                         <button type="button" className="user-admin__clear" onClick={handleClearFilters}>
                             Limpiar
                         </button>
@@ -286,6 +308,8 @@ export default function UserAdminPage() {
                             </p>
                         </div>
                     </div>
+
+                    {loadError && <p role="alert">No se pudo cargar el listado. <button type="button" onClick={() => void loadUsers()}>Reintentar</button></p>}
 
                     <div className="user-admin__table">
                         <div className="user-admin__table-head">
@@ -322,6 +346,7 @@ export default function UserAdminPage() {
                             paginatedUsers.map((user) => {
                                 const initials =
                                     `${user.firstName?.charAt(0) || ""}${user.lastName?.charAt(0) || ""}`.toUpperCase() || "U";
+                                const state = accountStates[accountState(user)];
                                 const roleMeta = ROLE_META[user.role] || {
                                     label: user.role,
                                     bg: "#f1f3f5",
@@ -367,11 +392,11 @@ export default function UserAdminPage() {
                                             <span
                                                 className="user-admin__badge"
                                                 style={{
-                                                    backgroundColor: "#edf8e9",
-                                                    color: "#398a1e",
+                                                    backgroundColor: state.bg,
+                                                    color: state.color,
                                                 }}
                                             >
-                                                Activo
+                                                {state.label}
                                             </span>
                                         </div>
 
