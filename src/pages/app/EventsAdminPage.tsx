@@ -421,34 +421,19 @@ export default function EventsAdminPage() {
                             <fieldset className="admin-event-field admin-event-when">
                                 <legend>Inicio</legend>
                                 <div className="admin-event-when-row">
-                                    <label className={`admin-event-when-box${errors.startDay ? " admin-event-input--error" : ""}`}>
-                                        <Controller
-                                            control={control}
-                                            name="startDay"
-                                            render={({ field }) => (
-                                                <DateInput
-                                                    aria-label="Día de inicio"
-                                                    value={field.value}
-                                                    onChange={(e) => field.onChange(e.target.value)}
-                                                    onBlur={field.onBlur}
-                                                    className={errors.startDay ? "admin-event-input--error" : ""}
-                                                />
-                                            )}
-                                        />
-                                        <Controller
-                                            control={control}
-                                            name="startDay"
-                                            render={({ field }) => (
-                                                <DateInput
-                                                    aria-label="Día de inicio"
-                                                    value={field.value}
-                                                    onChange={(e) => field.onChange(e.target.value)}
-                                                    onBlur={field.onBlur}
-                                                    className={errors.startDay ? "admin-event-input--error" : ""}
-                                                />
-                                            )}
-                                        />
-                                    </label>
+                                    <Controller
+                                        control={control}
+                                        name="startDay"
+                                        render={({ field }) => (
+                                            <DateInput
+                                                aria-label="Día de inicio"
+                                                value={field.value}
+                                                onChange={(e) => field.onChange(e.target.value)}
+                                                onBlur={field.onBlur}
+                                                className={errors.startDay ? "admin-event-input--error" : ""}
+                                            />
+                                        )}
+                                    />
                                     <label className={`admin-event-when-box${errors.startTime ? " admin-event-input--error" : ""}`}>
                                         <Clock size={18} aria-hidden="true" />
                                         <select aria-label="Hora de inicio" {...register("startTime")}>
@@ -469,22 +454,19 @@ export default function EventsAdminPage() {
                             <fieldset className="admin-event-field admin-event-when">
                                 <legend>Fin (opcional)</legend>
                                 <div className="admin-event-when-row">
-                                    <label className={`admin-event-when-box${errors.endDay ? " admin-event-input--error" : ""}`}>
-                                        <CalendarDays size={18} aria-hidden="true" />
-                                        <Controller
-                                            control={control}
-                                            name="startDay"
-                                            render={({ field }) => (
-                                                <DateInput
-                                                    aria-label="Día de inicio"
-                                                    value={field.value}
-                                                    onChange={(e) => field.onChange(e.target.value)}
-                                                    onBlur={field.onBlur}
-                                                    className={errors.startDay ? "admin-event-input--error" : ""}
-                                                />
-                                            )}
-                                        />
-                                    </label>
+                                    <Controller
+                                        control={control}
+                                        name="endDay"
+                                        render={({ field }) => (
+                                            <DateInput
+                                                aria-label="Día de fin"
+                                                value={field.value}
+                                                onChange={(e) => field.onChange(e.target.value)}
+                                                onBlur={field.onBlur}
+                                                className={errors.endDay ? "admin-event-input--error" : ""}
+                                            />
+                                        )}
+                                    />
                                     <label className={`admin-event-when-box${errors.endTime ? " admin-event-input--error" : ""}`}>
                                         <Clock size={18} aria-hidden="true" />
                                         <select aria-label="Hora de fin" {...register("endTime")}>
