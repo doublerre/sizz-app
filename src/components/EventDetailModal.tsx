@@ -54,17 +54,21 @@ export default function EventDetailModal({
         dirtyRef.current = dirty;
     }, []);
 
+    const [confirmClose, setConfirmClose] = useState(false);
+    const keepRef = useRef<HTMLButtonElement>(null);
     const requestClose = useCallback(() => {
-        if (dirtyRef.current && !window.confirm("Tienes datos escritos sin enviar. ¿Cerrar y perderlos?")) return;
-        onClose();
+        if (dirtyRef.current) setConfirmClose(true);
+        else onClose();
     }, [onClose]);
 
     useEffect(() => {
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key === "Escape") return requestClose();
-            if (e.key !== "Tab" || !modalRef.current) return;
+        if (confirmClose) keepRef.current?.focus();
+    }, [confirmClose]);
 
-            // Tab no sale del modal; se saltan los elementos del paso oculto
+    useEffect(() => {
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key === "Escape") return confirmClose ? setConfirmClose(false) : requestClose();
+            if (e.key !== "Tab" || !modalRef.current) return;
             const focusables = Array.from(
                 modalRef.current.querySelectorAll<HTMLElement>(
                     "button:not([disabled]), input:not([disabled]), select, textarea, a[href]"
@@ -92,7 +96,7 @@ export default function EventDetailModal({
             document.body.style.overflow = previous.overflow;
             document.body.style.paddingRight = previous.paddingRight;
         };
-    }, [requestClose]);
+    }, [requestClose, confirmClose]);
 
     return (
         <div className="event-modal-backdrop" onClick={requestClose}>
@@ -118,6 +122,20 @@ export default function EventDetailModal({
                     <h2 id="event-modal-title">{event.title}</h2>
                     {event.audience && <p>{event.audience}</p>}
                 </header>
+
+                {confirmClose && (
+                    <div className="event-modal-confirm" role="alertdialog" aria-labelledby="event-modal-confirm-text">
+                        <p id="event-modal-confirm-text">Tienes datos escritos sin enviar. ¿Cerrar y perderlos?</p>
+                        <div className="event-modal-confirm-actions">
+                            <button type="button" className="event-modal-confirm-keep" ref={keepRef} onClick={() => setConfirmClose(false)}>
+                                Seguir llenando
+                            </button>
+                            <button type="button" className="event-modal-confirm-close" onClick={onClose}>
+                                Cerrar sin enviar
+                            </button>
+                        </div>
+                    </div>
+                )}
 
                 <div className="event-modal-body" ref={bodyRef}>
                     {/* Paso 1: información del evento */}
