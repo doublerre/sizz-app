@@ -32,12 +32,15 @@
   outline-offset: 2px;
 }
 .calendar-filter .calendar-popover {
-  position: absolute;
-  z-index: 40;
-  top: calc(100% + 8px);
-  right: 0;
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  box-sizing: border-box;
   width: 300px;
-  max-width: calc(100vw - 32px);
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 16px);
+  overflow: auto;
+  overscroll-behavior: contain;
   padding: 16px;
   border: 1px solid #dce7ef;
   border-radius: 14px;

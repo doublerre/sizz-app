@@ -189,7 +189,7 @@ export default function CreateUserForm() {
                         <div>
                             <div className="register-terms">
                                 <input type="checkbox" id="terms" {...register("terms")} />
-                                <label htmlFor="terms">Acepto el aviso de privacidad y los términos de uso.</label>
+                                <label htmlFor="terms">Acepto el <a href="/api/portal/privacy-notice/pdf" target="_blank" rel="noopener">aviso de privacidad</a> y los términos de uso.</label>
                             </div>
                             {errors.terms && <span className="register-error">{errors.terms.message}</span>}
                         </div>

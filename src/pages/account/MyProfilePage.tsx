@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { accountName, roleLabels } from "../../layouts/accountIdentity";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useAuth } from "../../context/useAuth";
 import AccountNavBar from "../../components/AccountNavBar";
 import { profileService, type UserProfile } from "../../services/profile.service";
@@ -7,18 +8,14 @@ import "./MyProfilePage.css";
 import {Link} from "react-router-dom";
 import { useToast } from "../../context/useToast";
 import { apiMessage } from "../../hooks/useApiResource";
-
-const roleLabels: Record<string, string> = {
-    ADMIN: "Administrador",
-    CASHIER: "Taquilla",
-    GUIDE: "Guía",
-    SCHOLARSHIP_MANAGER: "Gestor Becas",
-    USER: "Visitante",
-};
+import { useProfilePhoto } from "../../hooks/useProfilePhoto";
 
 export default function MyProfilePage() {
-    const { user, logout } = useAuth();
+    const { user } = useAuth();
     const toast = useToast();
+    const photoInput = useRef<HTMLInputElement>(null);
+    const [uploadingPhoto, setUploadingPhoto] = useState(false);
+    const { photoUrl, refreshPhoto } = useProfilePhoto(user?.uid);
 
     // Profile data fetched from API
     const [profile, setProfile] = useState<UserProfile | null>(null);
@@ -51,9 +48,31 @@ export default function MyProfilePage() {
     }, [user?.uid, user?.given_name, user?.family_name, user?.email, user?.sub]);
 
     // Derived values for display
-    const userName = (`${firstName} ${lastName}`.trim() || user?.sub) ?? "Usuario";
+    const userName = accountName(firstName, lastName) || "Usuario";
     const userRole = user ? roleLabels[user.role] ?? user.role : "";
     const initials = userName.slice(0, 2).toUpperCase();
+
+    const handlePhotoChange = async (event: ChangeEvent<HTMLInputElement>) => {
+        const file = event.currentTarget.files?.[0];
+        event.currentTarget.value = "";
+        if (!file || uploadingPhoto) return;
+
+        if (file.size === 0 || file.size > 5 * 1024 * 1024) {
+            toast.error("Selecciona una imagen de hasta 5 MB.");
+            return;
+        }
+
+        setUploadingPhoto(true);
+        try {
+            await profileService.uploadMyPhoto(file);
+            refreshPhoto();
+            toast.success("Foto de perfil actualizada.");
+        } catch (error) {
+            toast.error(apiMessage(error));
+        } finally {
+            setUploadingPhoto(false);
+        }
+    };
 
     const handleSave = async () => {
         const nextFirstName = firstName.trim();
@@ -104,22 +123,16 @@ export default function MyProfilePage() {
     };
 
     return (
-        <div className="my-profile-page">
+        <div className="account-page my-profile-page">
             <div className="account-page-main">
-                <AccountNavBar
-                    userName={userName}
-                    userRole={userRole}
-                    initials={initials}
-                    logout={logout}
-                    activeNav="perfil"
-                />
+                <AccountNavBar activeNav="perfil" displayName={userName} photoUrl={photoUrl} />
 
-                <main className="my-profile-content">
+                <main className="account-content">
                     {/* Page header */}
-                    <div className="my-profile-header">
+                    <div className="account-page-heading my-profile-header">
                         <div>
-                            <h1 className="my-profile-title">Mi perfil</h1>
-                            <p className="my-profile-subtitle">Gestiona tu información personal y de contacto.</p>
+                            <h1 className="account-page-title">Mi perfil</h1>
+                            <p className="account-page-subtitle">Gestiona tu información personal y de contacto.</p>
                         </div>
                         {!isEditing && (
                             <button
@@ -141,16 +154,31 @@ export default function MyProfilePage() {
                             {/* Avatar section */}
                             <section className="profile-card avatar-section">
                                 <div className="avatar-container">
-                                    <div className="avatar-circle">{initials}</div>
-                                    {isEditing && (
-                                        <button type="button" className="avatar-upload-btn" aria-label="Cambiar foto">
-                                            <Camera size={18} />
-                                        </button>
-                                    )}
+                                    <div className="avatar-circle">
+                                        {photoUrl ? <img src={photoUrl} alt="Foto de perfil" /> : initials}
+                                    </div>
+                                    <input
+                                        ref={photoInput}
+                                        type="file"
+                                        accept="image/jpeg,image/png,.jpg,.jpeg,.png"
+                                        onChange={handlePhotoChange}
+                                        hidden
+                                    />
+                                    <button
+                                        type="button"
+                                        className="avatar-upload-btn"
+                                        aria-label="Cambiar foto de perfil"
+                                        title="Cambiar foto de perfil (JPG o PNG, hasta 5 MB)"
+                                        disabled={uploadingPhoto}
+                                        onClick={() => photoInput.current?.click()}
+                                    >
+                                        <Camera size={18} />
+                                    </button>
                                 </div>
                                 <div className="avatar-info">
                                     <h2 className="avatar-name">{userName}</h2>
                                     <span className="avatar-role-badge">{userRole}</span>
+                                    {uploadingPhoto && <span role="status">Subiendo foto…</span>}
                                 </div>
                             </section>
 

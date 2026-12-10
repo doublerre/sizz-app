@@ -196,7 +196,7 @@ export default function EventDetailModal({
                             <button type="button" className="event-modal-back" onClick={() => setStep("info")}>
                                 <ArrowLeft size={16} /> Volver al evento
                             </button>
-                            <EventRegistrationForm eventId={event.id} onDirtyChange={handleDirtyChange} />
+                            <EventRegistrationForm key={event.id} eventId={event.id} onDirtyChange={handleDirtyChange} />
                         </div>
                     )}
                 </div>

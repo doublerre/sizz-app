@@ -1,3 +1,4 @@
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { CATEGORY_THEMES, type CategoryKey } from "../../pages/public/ExperiencesPage.tsx";
@@ -303,17 +304,17 @@ export default function ExperienceForm({
 
     return (
         <form className="exf-page" onSubmit={handleSubmit} noValidate>
-            <header className="exf-head">
+            <AdminPageHeader>
                 <div>
-                    <h1 className="exf-head__title">{title}</h1>
-                    <p className="exf-head__subtitle">{subtitle}</p>
+                    <h1 className="admin-page-title">{title}</h1>
+                    <p className="admin-page-subtitle">{subtitle}</p>
                 </div>
-                <button type="submit" className="exf-btn exf-btn--blue" disabled={saving}>
+                <button type="submit" className="admin-page-action exf-btn exf-btn--blue" disabled={saving}>
                     {headerAction}
                 </button>
-            </header>
+            </AdminPageHeader>
 
-            <div className="exf-layout">
+            <div className="admin-page-body exf-layout">
                 {/* ── Columna principal ── */}
                 <div className="exf-col">
                     <h2 className="exf-section-label">Información general</h2>

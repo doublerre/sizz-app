@@ -4,9 +4,13 @@ import type { ReactNode } from "react";
 export default function TableActions({
   name,
   children,
+  triggerClassName = "sch-table-actions-trigger",
+  popoverClassName = "sch-table-actions-popover",
 }: {
   name: string;
   children: ReactNode;
+  triggerClassName?: string;
+  popoverClassName?: string;
 }) {
   const id = useId();
   const menu = useRef<HTMLElement>(null);
@@ -27,7 +31,7 @@ export default function TableActions({
       <button
         ref={trigger}
         popoverTarget={id}
-        className="sch-table-actions-trigger"
+        className={triggerClassName}
         type="button"
         aria-label={`Acciones de ${name}`}
         aria-expanded={open}
@@ -39,7 +43,7 @@ export default function TableActions({
         id={id}
         ref={menu}
         popover="auto"
-        className="sch-table-actions-popover"
+        className={popoverClassName}
         aria-label={`Acciones de ${name}`}
         onToggle={(event) => {
           const popup = event.currentTarget;

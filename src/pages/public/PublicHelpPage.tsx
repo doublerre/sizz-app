@@ -1,3 +1,4 @@
+import { usePortalContent } from "@/hooks/usePortalContent";
 import { useState } from "react";
 import { Search, Calendar, Ticket, CalendarDays, Building2, ChevronDown, ChevronUp } from "lucide-react";
 import "./PublicHelpPage.css";
@@ -9,11 +10,11 @@ const faqCategories = [
     subtitle: "Cambios, cancelaciones y folios",
     color: "#0868b7",
     questions: [
-      { q: "¿Cómo puedo reservar una visita para mi grupo?", a: "Crea una cuenta, inicia sesión y completa el formulario. Selecciona una actividad, consulta una fecha y horario disponibles y envía la solicitud; recibirás un folio para darle seguimiento." },
+      { q: "¿Cómo puedo reservar una visita para mi grupo?", a: "Crea una cuenta, inicia sesión y completa el formulario. Consulta una fecha y un horario disponibles para entrada general y envía la solicitud; recibirás un folio para darle seguimiento." },
       { q: "¿Con cuánta anticipación debo solicitar una reservación?", a: "El sistema permite elegir una fecha actual o futura y muestra los horarios disponibles. No se publica aquí un plazo mínimo; el aforo se vuelve a validar al enviar la solicitud." },
       { q: "¿Cuánto cuesta una visita grupal?", a: "La solicitud de reservación no calcula ni incluye precios. El desglose de visitantes sólo sirve para indicar cantidades por tipo de visitante." },
-      { q: "¿Puedo cancelar o modificar mi reservación?", a: "Desde tu cuenta puedes consultar la solicitud y su estado. La interfaz actual no ofrece una acción de autoservicio para cambiarla o cancelarla." },
-      { q: "¿Cuál es el tamaño máximo de grupo?", a: "Depende del cupo libre de cada horario. El formulario muestra lugares disponibles y el servidor vuelve a validar el aforo al registrar la solicitud." }
+      { q: "¿Puedo cancelar o modificar mi reservación?", a: "En Mis reservaciones, abre el detalle de tu solicitud. Si sigue pendiente y el horario aún no empieza, puedes corregir el contacto y las notas, reprogramar o cancelar." },
+      { q: "¿Cuál es el tamaño máximo de grupo?", a: "Depende del cupo libre de cada horario. Puedes consultar los lugares disponibles en el formulario. El cupo se confirma al enviar la solicitud." }
     ]
   },
   {
@@ -23,7 +24,7 @@ const faqCategories = [
     color: "#55b82c",
     questions: [
       { q: "¿Qué métodos de pago aceptan?", a: "El flujo de reservaciones no gestiona pagos ni incluye un importe. Consulta la información de taquilla para conocer las opciones vigentes." },
-      { q: "¿Ofrecen descuentos para grupos escolares?", a: "La API de reservaciones no calcula precios ni descuentos. Consulta la información oficial de taquilla para confirmar tarifas vigentes." },
+      { q: "¿Ofrecen descuentos para grupos escolares?", a: "Consulta en taquilla las tarifas vigentes y los descuentos disponibles para grupos escolares." },
       { q: "¿Puedo comprar entradas en línea?", a: "La solicitud de visita grupal no compra entradas ni registra pagos. Consulta las opciones de compra disponibles en la información de taquilla." }
     ]
   },
@@ -118,16 +119,20 @@ function FAQItem({ question, answer }: { question: string; answer: string }) {
 // }
 
 export default function PublicHelpPage() {
+  const content = usePortalContent("ayuda");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTopic, setSelectedTopic] = useState(0);
 
   const selectedCategory = faqCategories[selectedTopic];
 
+  const questions = content?.questions?.filter(item => item.topic === selectedTopic)
+    .map(item => ({ q: item.question, a: item.answer })) ?? selectedCategory.questions;
+
   // Filtrar preguntas de la categoría seleccionada según la búsqueda
   const filteredQuestions = (() => {
     const query = searchQuery.toLowerCase().trim();
-    if (!query) return selectedCategory.questions;
-    return selectedCategory.questions.filter(
+    if (!query) return questions;
+    return questions.filter(
       (item) => item.q.toLowerCase().includes(query) || item.a.toLowerCase().includes(query)
     );
   })();
@@ -140,9 +145,9 @@ export default function PublicHelpPage() {
           <div className="help-hero-circle help-hero-circle--teal" />
         </div>
         <div className="help-hero-content">
-          <h1 className="help-hero-title">¿Cómo podemos ayudarte?</h1>
+          <h1 className="help-hero-title">{content?.title ?? "¿Cómo podemos ayudarte?"}</h1>
           <p className="help-hero-subtitle">
-            Encuentra respuestas o consulta el estado de tu reservación.
+            {content?.description ?? "Encuentra respuestas o consulta el estado de tu reservación."}
           </p>
           <div className="help-hero-search">
             <input

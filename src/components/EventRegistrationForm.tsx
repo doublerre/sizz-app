@@ -31,6 +31,7 @@ type FormValues = z.infer<typeof baseSchema> & { answers: Record<string, string 
 const TEXT_MAX = { SHORT_TEXT: 300, LONG_TEXT: 2000 };
 const REQUIRED = "Este campo es obligatorio";
 const FILE_MAX_BYTES = 10 * 1024 * 1024;
+const FILE_TOTAL_MAX_BYTES = 30 * 1024 * 1024;
 const FILE_TYPES = ["application/pdf", "image/png", "image/jpeg", "image/webp"];
 const fileOf = (value: unknown) => (value instanceof FileList && value.length > 0 ? value[0] : null);
 
@@ -88,19 +89,6 @@ function toFiles(fields: EventFormField[], values: FormValues["answers"]): Recor
     return files;
 }
 
-// Un formulario por evento mientras la pag siga abierta
-const formCache = new Map<string, Promise<EventForm>>();
-
-function loadForm(eventId: string): Promise<EventForm> {
-    let promise = formCache.get(eventId);
-    if (!promise) {
-        promise = getEventForm(eventId);
-        promise.catch(() => formCache.delete(eventId));
-        formCache.set(eventId, promise);
-    }
-    return promise;
-}
-
 function errorMessage(err: unknown): string {
     return err instanceof Error ? err.message : "No pudimos completar tu inscripción. Intenta de nuevo.";
 }
@@ -117,7 +105,7 @@ export default function EventRegistrationForm({
 
     useEffect(() => {
         let active = true;
-        loadForm(eventId)
+        getEventForm(eventId)
             .then((data) => active && setForm(data))
             .catch((err) => active && setLoadError(errorMessage(err)));
         return () => {
@@ -172,6 +160,12 @@ function RegistrationFields({
 
     const onSubmit = async (values: FormValues) => {
         setApiError("");
+        const files = toFiles(form.fields, values.answers);
+        const totalBytes = Object.values(files).reduce((total, file) => total + file.size, 0);
+        if (totalBytes > FILE_TOTAL_MAX_BYTES) {
+            setApiError("Los documentos de la inscripción deben pesar como máximo 30 MB en total.");
+            return;
+        }
         try {
             setResult(
                 await registerToEvent(
@@ -183,12 +177,10 @@ function RegistrationFields({
                         privacyAccepted: values.privacyAccepted,
                         answers: toAnswers(form.fields, values.answers),
                     },
-                    toFiles(form.fields, values.answers),
+                    files,
                 ),
             );
         } catch (err) {
-            // Por si el formulario cambio: la siguiente vez se pide de nuevo
-            formCache.delete(eventId);
             setApiError(errorMessage(err));
         }
     };
@@ -230,6 +222,8 @@ function RegistrationFields({
                     <DynamicField key={field.id} field={field} error={error} register={register} control={control} />
                 );
             })}
+
+            {form.fields.some((field) => field.type === "FILE") && <p>Máximo 10 MB por documento y 30 MB en total.</p>}
 
             <label className="event-register-check">
                 <input type="checkbox" {...register("privacyAccepted")} />

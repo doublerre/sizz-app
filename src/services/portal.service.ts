@@ -2,7 +2,9 @@ import api from "./api";
 
 export interface PublicTariff {
   visitorTypeName: string;
-  /** Price in integer cents. */
+  id?: string;
+  ticketName?: string | null;
+  /** Price in integer pesos. */
   price: number;
 }
 

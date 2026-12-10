@@ -1,8 +1,8 @@
 export interface SaleDraftItem {
   tariffId: string;
-  visitorTypeId: string;
+  visitorTypeId: string | null;
   visitorTypeName: string;
-  activityId: string;
+  activityId: string | null;
   activityName: string;
   quantity: number;
   unitPrice: number;

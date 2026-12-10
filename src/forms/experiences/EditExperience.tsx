@@ -1,6 +1,7 @@
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import { AdminLoadingPage } from "@/components/admin/AdminSkeleton";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { Loader2 } from "lucide-react";
 import ExperienceForm, { type ExperienceFormValues } from "./ExperienceForm.tsx";
 import { EXPERIENCE_ROUTES, type AdminExperience } from "./experience.data.ts";
 import { experiencesService, toFormValues } from "../../services/experiences.service.ts";
@@ -51,21 +52,22 @@ function EditExperience() {
 
     if (loading) {
         return (
-            <div className="exf-page" style={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "50vh", gap: "0.75rem", color: "#64748B" }}>
-                <Loader2 className="animate-spin" size={24} />
-                <span>Cargando datos de la experiencia...</span>
-            </div>
+            <AdminLoadingPage title="Editar experiencia" variant="form" />
         );
     }
 
     if (notFound || !experience) {
         return (
-            <div className="exf-page exf-not-found">
-                <h1 className="exf-head__title">No encontramos esta experiencia</h1>
-                <p className="exf-head__subtitle">Puede que se haya eliminado o que el enlace sea incorrecto.</p>
-                <Link to={EXPERIENCE_ROUTES.list} className="exf-btn exf-btn--blue">
-                    Volver al catálogo
-                </Link>
+            <div className="admin-workspace">
+                <AdminPageHeader>
+                    <div>
+                        <h1 className="admin-page-title">No encontramos esta experiencia</h1>
+                        <p className="admin-page-subtitle">Puede que se haya eliminado o que el enlace sea incorrecto.</p>
+                    </div>
+                    <Link to={EXPERIENCE_ROUTES.list} className="admin-page-action exf-btn exf-btn--blue">
+                        Volver al catálogo
+                    </Link>
+                </AdminPageHeader>
             </div>
         );
     }

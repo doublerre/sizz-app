@@ -126,9 +126,9 @@ export const reservationFormsService = {
     await api.delete(`/admin/reservation-forms/${encodeURIComponent(id)}`);
   },
 
-  async getActive(activityId: string): Promise<ActiveReservationForm | null> {
+  async getActive(activityId?: string): Promise<ActiveReservationForm | null> {
     try {
-      const { data } = await api.get<ActiveReservationForm>("/reservation-forms/active", { params: { activityId } });
+      const { data } = await api.get<ActiveReservationForm>("/reservation-forms/active", { params: activityId ? { activityId } : undefined });
       return data;
     } catch (error) {
       if (typeof error === "object" && error !== null && "response" in error &&
