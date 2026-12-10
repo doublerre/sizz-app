@@ -55,18 +55,18 @@ export default function AccessValidation() {
   const location = useLocation();
   const navigationType = useNavigationType();
   const { user } = useAuth();
-  const isApp = location.pathname.startsWith("/app/");
+  const isGuideRoute = location.pathname.startsWith("/guide/");
   const fromGuideShift = location.state?.fromGuideShift === true;
-  const canRegisterAccess = isApp && navigationType === "PUSH" && fromGuideShift;
+  const canRegisterAccess = isGuideRoute && navigationType === "PUSH" && fromGuideShift;
 
-  if (isApp && (user?.role === "GUIDE" || fromGuideShift) && !canRegisterAccess) {
-    return <Navigate to="/app/guideshift" replace />;
+  if (isGuideRoute && (user?.role === "GUIDE" || fromGuideShift) && !canRegisterAccess) {
+    return <Navigate to="/guide/guideshift" replace />;
   }
 
-  return <AccessReader key={location.key} isApp={isApp} canRegisterAccess={canRegisterAccess} />;
+  return <AccessReader key={location.key} isGuideRoute={isGuideRoute} canRegisterAccess={canRegisterAccess} />;
 }
 
-function AccessReader({ isApp, canRegisterAccess }: { isApp: boolean; canRegisterAccess: boolean }) {
+function AccessReader({ isGuideRoute, canRegisterAccess }: { isGuideRoute: boolean; canRegisterAccess: boolean }) {
   const location = useLocation();
   const navigate = useNavigate();
   const [phase, setPhase] = useState<Phase>("idle");
@@ -198,7 +198,7 @@ function AccessReader({ isApp, canRegisterAccess }: { isApp: boolean; canRegiste
       const result = await publicTicketService.registerGuideScan(ticket.folio, visitorCount);
       if (!mountedRef.current) return;
       window.localStorage.setItem("guide-next-action", result.action === "ENTRY" ? "EXIT" : "ENTRY");
-      navigate("/app/guideshift", { replace: true, state: { guideAccessResult: result } });
+      navigate("/guide/guideshift", { replace: true, state: { guideAccessResult: result } });
     } catch (err) {
       if (!mountedRef.current) return;
       setError(err instanceof Error ? err.message : "No se pudo registrar el acceso.");
@@ -213,7 +213,7 @@ function AccessReader({ isApp, canRegisterAccess }: { isApp: boolean; canRegiste
   const projectedCapacity = capacity ? Math.max(0, capacity.current + (isExit ? -visitorCount : visitorCount)) : null;
 
   return (
-    <div className={`va${isApp ? " va--app" : ""}`}>
+    <div className={`va${isGuideRoute ? " va--app" : ""}`}>
       <header className="va__header">
         <h1>Validación de acceso</h1>
         <p>{canRegisterAccess ? "Escanea el QR o escribe el folio para registrar una entrada o salida." : "Escanea el QR y consulta la información del boleto."}</p>
@@ -269,7 +269,7 @@ function AccessReader({ isApp, canRegisterAccess }: { isApp: boolean; canRegiste
               <div><strong>{STATUS_LABEL[ticketState]}</strong><p>{STATUS_TEXT[ticketState]}</p></div>
             </div>
           )}
-          {canRegisterAccess && <button type="button" className="va__link-btn" onClick={() => navigate("/app/guideshift", { replace: true })}>Volver a inicio de guías</button>}
+          {canRegisterAccess && <button type="button" className="va__link-btn" onClick={() => navigate("/guide/guideshift", { replace: true })}>Volver a inicio de guías</button>}
         </section>
 
         <section className="va__card" aria-labelledby="va-data-title">

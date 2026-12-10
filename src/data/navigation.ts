@@ -20,9 +20,9 @@ const SECTIONS: NavSection[] = [
     {
         title: "Guías ZigZag",
         items: [
-            { label: "Inicio", to: "/app/guideshift", color: "var(--brand-blue)", roles: ["ADMIN", "GUIDE"] },
-            { label: "Historial de ingresos", to: "/app/history-income", color: "var(--brand-yellow)", roles: ["ADMIN", "GUIDE"] },
-            { label: "Aforo", to: "/app/aforo", color: "var(--brand-red)", roles: ["ADMIN", "GUIDE"] },
+            { label: "Inicio", to: "/guide/guideshift", color: "var(--brand-blue)", roles: ["ADMIN", "GUIDE"] },
+            { label: "Historial de ingresos", to: "/guide/history-income", color: "var(--brand-yellow)", roles: ["ADMIN", "GUIDE"] },
+            { label: "Aforo", to: "/guide/aforo", color: "var(--brand-red)", roles: ["ADMIN", "GUIDE"] },
         ],
     },
     {
@@ -53,7 +53,7 @@ export function sectionsFor(role: Role): NavSection[] {
 export function homeForRole(role: Role): string {
     switch (role) {
         case "ADMIN": return "/app";
-        case "GUIDE": return "/app/guideshift";
+        case "GUIDE": return "/guide/guideshift";
         case "CASHIER": return "/taquilla";
         case "SCHOLARSHIP_MANAGER": return "/app/becas";
         case "CONTROL": return "/app/eventos";

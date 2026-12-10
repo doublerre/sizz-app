@@ -1,7 +1,7 @@
 import PrivacyNoticePage from "@/pages/public/PrivacyNoticePage";
 import { lazy, Suspense } from "react";
 import { AdminLoadingPage } from "@/components/admin/AdminSkeleton";
-import { Routes, Route } from "react-router-dom";
+import { Navigate, Routes, Route } from "react-router-dom";
 import HomePage from "@/pages/public/HomePage";
 import ExperiencesPage from "@/pages/public/ExperiencesPage";
 import EventsPage from "@/pages/public/EventsPage";
@@ -137,6 +137,16 @@ export default function AppRouter() {
                 </Route>
             </Route>
 
+            <Route element={<PrivateRoute allowedRoles={["ADMIN", "GUIDE"]} />}>
+                <Route path="/guide" element={<AppLayout />}>
+                    <Route index element={<Navigate to="guideshift" replace />} />
+                    <Route path="guideshift" element={<GuideShift />} />
+                    <Route path="validar-acceso" element={<AccessValidation />} />
+                    <Route path="aforo" element={<Aforo />} />
+                    <Route path="history-income" element={<HistoryIncome />} />
+                </Route>
+            </Route>
+
             {/* Administración: ADMIN y SCHOLARSHIP_MANAGER */}
             <Route
                 element={
@@ -146,12 +156,6 @@ export default function AppRouter() {
                 }
             >
                 <Route path="/app" element={<AppLayout />}>
-                    <Route element={<PrivateRoute allowedRoles={["ADMIN", "GUIDE"]} />}>
-                        <Route path="guideshift" element={<GuideShift />} />
-                        <Route path="validar-acceso" element={<AccessValidation />} />
-                        <Route path="history-income" element={<HistoryIncome />} />
-                        <Route path="aforo" element={<Aforo />} />
-                    </Route>
                     {/* Módulos exclusivos de ADMIN */}
                     <Route element={<PrivateRoute allowedRoles={["ADMIN"]} />}>
                         <Route index element={<AdminDashboard />} />

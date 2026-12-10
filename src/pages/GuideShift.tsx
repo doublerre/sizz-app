@@ -43,7 +43,7 @@ export default function GuideShift() {
         <article className="guide-shift__card guide-shift__action-card" id="validar">
           <h2>Acción principal</h2>
           <div className="guide-shift__scan-banner"><small>CONTROL DE AFORO</small><strong>{nextAction === "EXIT" ? "Registrar salida de visitantes" : "Registrar entrada de visitantes"}</strong><p>{current} personas dentro · máximo {maximum} personas.</p></div>
-          <button type="button" className="guide-shift__scan-button" onClick={() => navigate("/app/validar-acceso?scan=1", { state: { fromGuideShift: true } })}>{actionLabel}<ArrowRight size={18} /></button>
+          <button type="button" className="guide-shift__scan-button" onClick={() => navigate("/guide/validar-acceso?scan=1", { state: { fromGuideShift: true } })}>{actionLabel}<ArrowRight size={18} /></button>
           {result && <p className="guide-shift__scan-feedback" role="status">{result.action === "ENTRY" ? "Entrada registrada" : "Salida registrada"}. Visitantes: {result.visitors}.</p>}
           {error && <p className="guide-shift__scan-feedback" role="alert">{error}</p>}
           <h2 className="guide-shift__subheading">Aforo del día</h2>

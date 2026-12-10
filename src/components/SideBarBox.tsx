@@ -32,7 +32,7 @@ const MENU = [
   {
     section: 'ADMINISTRACIÓN',
     links: [
-      { to: '/configuracion', label: 'Configuración', color: '#0868B7' },
+      { to: '/app/configuracion', label: 'Configuración', color: '#0868B7' },
     ],
   },
 ];

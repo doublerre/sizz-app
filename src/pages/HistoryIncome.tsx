@@ -5,12 +5,15 @@ import { publicTicketService } from "../services/public-ticket.service";
 import { formatMoney } from "../utils/money";
 import { exportSalesReport } from "../utils/sales-report";
 import ReservationCalendar from "../components/ReservationCalendar";
+import { useAuth } from "../context/useAuth";
 import "./HistoryIncome.css";
 
 const money = (amount: number) => formatMoney(amount);
 const pageSize = 8;
 
 export default function HistoryIncome() {
+  const { user } = useAuth();
+  const canSeeIncomeSummary = user?.role === "ADMIN";
   const [records, setRecords] = useState<SaleHistoryRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -63,10 +66,14 @@ export default function HistoryIncome() {
       <span className="history-income__date"><CalendarDays size={16} />{new Intl.DateTimeFormat("es-MX", { dateStyle: "long" }).format(new Date())}</span>
     </header>
     <main className="history-income__content">
-      <section className="history-income__stats" aria-label="Resumen de ingresos">
-        <Stat label="Ingresos totales" value={money(totalIncome)} detail={`${completed.length} operaciones completadas`} tone="blue" />
-        <Stat label="Ingresos en efectivo" value={money(cashIncome)} detail="Pagos recibidos en efectivo" tone="green" />
-        <Stat label="Ingresos con tarjeta" value={money(cardIncome)} detail="Pagos recibidos con tarjeta" tone="yellow" />
+      <section className="history-income__stats" aria-label="Resumen de movimientos">
+        {canSeeIncomeSummary && (
+          <>
+            <Stat label="Ingresos totales" value={money(totalIncome)} detail={`${completed.length} operaciones completadas`} tone="blue" />
+            <Stat label="Ingresos en efectivo" value={money(cashIncome)} detail="Pagos recibidos en efectivo" tone="green" />
+            <Stat label="Ingresos con tarjeta" value={money(cardIncome)} detail="Pagos recibidos con tarjeta" tone="yellow" />
+          </>
+        )}
         <Stat label="Operaciones registradas" value={String(records.length)} detail={`${records.filter(record => record.status === "Cancelado").length} cancelaciones`} tone="red" />
       </section>
 

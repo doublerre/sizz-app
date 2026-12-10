@@ -213,7 +213,7 @@ function AdminDashboard() {
                                 Nueva experiencia
                             </Link>
 
-                            <Link to="/app/validar-acceso?scan=1" className="adm-dashboard-action adm-dashboard-action--green" style={{ textDecoration: "none" }}>
+                            <Link to="/guide/validar-acceso?scan=1" className="adm-dashboard-action adm-dashboard-action--green" style={{ textDecoration: "none" }}>
                                 <span className="adm-dashboard-action__icon">
                                     <QrCode size={18} strokeWidth={2.6} />
                                 </span>
