@@ -191,3 +191,46 @@
         grid-template-columns: 1fr;
     }
 }
+
+.event-modal-confirm {
+    flex: 0 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 28px;
+    background-color: #fff3d1;
+}
+
+.event-modal-confirm p {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #a06c00;
+}
+
+.event-modal-confirm-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.event-modal-confirm-actions button {
+    padding: 8px 14px;
+    border: none;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.event-modal-confirm-keep {
+    background-color: #eaf4fc;
+    color: #0868b7;
+}
+
+.event-modal-confirm-close {
+    background-color: #fde8e8;
+    color: #c53030;
+}
