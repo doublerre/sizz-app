@@ -56,3 +56,18 @@
     font-weight: 600;
     color: var(--text-primary);
 }
+
+/* Opciones de una lista: un renglón por opción con su botón de quitar */
+.event-form-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.event-form-option input {
+    flex: 1;
+}
+
+.event-form-option-add {
+    align-self: flex-start;
+}

@@ -9,7 +9,29 @@ export interface UserItem {
   createdAt: string;
 }
 
+export interface AdminDashboard {
+  firstName: string;
+  activeExperiences: number;
+  newExperiencesThisMonth: number;
+  visitorsToday: number;
+  visitorsYesterday: number;
+  reservationsToday: number;
+  groupsToReceive: number;
+  week: { date: string; general: number; school: number }[];
+  recentActivity: {
+    type: "SALE" | "RESERVATION" | "REGISTRATION";
+    title: string;
+    responsible: string;
+    time: string;
+    status: string;
+  }[];
+}
+
 export const adminService = {
+  getDashboard: async (): Promise<AdminDashboard> => {
+    const { data } = await api.get<AdminDashboard>("/admin/dashboard");
+    return data;
+  },
   getUsers: async (page = 0, size = 10) => {
     const { data } = await api.get(`/admin/users?page=${page}&size=${size}`);
     return data;

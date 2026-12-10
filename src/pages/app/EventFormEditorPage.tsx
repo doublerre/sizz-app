@@ -28,14 +28,13 @@ const typeLabels: Record<EventFormFieldType, string> = {
 const isChoice = (type: EventFormFieldType) => type === "SELECT";
 const isText = (type: EventFormFieldType) => type === "SHORT_TEXT" || type === "LONG_TEXT";
 
-// En pantalla las opciones van una por rengln
 type DraftField = {
     key: string;
     id: string | null;
     label: string;
     type: EventFormFieldType;
     required: boolean;
-    options: string;
+    options: string[];
     helpText: string;
     maxLength: string;
 };
@@ -55,7 +54,7 @@ function toDraft(field: EventFormField): DraftField {
         label: field.label,
         type: field.type,
         required: field.required,
-        options: field.options.join("\n"),
+        options: field.options,
         helpText: field.helpText ?? "",
         maxLength: field.maxLength?.toString() ?? "",
     };
@@ -67,14 +66,10 @@ function toField(draft: DraftField): EventFormFieldInput {
         label: draft.label.trim(),
         type: draft.type,
         required: draft.required,
-        options: isChoice(draft.type) ? splitOptions(draft.options) : [],
+        options: isChoice(draft.type) ? draft.options.map((o) => o.trim()) : [],
         helpText: draft.helpText.trim() || null,
         maxLength: isText(draft.type) && draft.maxLength !== "" ? Number(draft.maxLength) : null,
     };
-}
-
-function splitOptions(text: string): string[] {
-    return text.split("\n").map((o) => o.trim()).filter((o) => o !== "");
 }
 
 
@@ -82,8 +77,9 @@ function validate(draft: DraftField): string | null {
     if (draft.label.trim() === "") return "Escribe la pregunta";
     if (draft.label.trim().length > 200) return "Máximo 200 caracteres en la pregunta";
     if (isChoice(draft.type)) {
-        const options = splitOptions(draft.options);
-        if (options.length === 0) return "Escribe al menos una opción";
+        const options = draft.options.map((o) => o.trim());
+        if (options.length === 0) return "Agrega al menos una opción";
+        if (options.some((o) => o === "")) return "Escribe todas las opciones o quita las vacías";
         if (options.length > MAX_OPTIONS) return `Máximo ${MAX_OPTIONS} opciones`;
         if (new Set(options).size !== options.length) return "Hay opciones repetidas";
         if (options.some((o) => o.length > 200)) return "Máximo 200 caracteres por opción";
@@ -165,10 +161,20 @@ export default function EventFormEditorPage() {
         const key = newKey();
         setFields((current) => [
             ...current,
-            { key, id: null, label: "", type: "SHORT_TEXT", required: false, options: "", helpText: "", maxLength: "" },
+            { key, id: null, label: "", type: "SHORT_TEXT", required: false, options: [], helpText: "", maxLength: "" },
         ]);
         //lleva a la pregunta nueva y deja el cursor listo para escribir
         requestAnimationFrame(() => document.getElementById(`label-${key}`)?.focus());
+    };
+
+    // Opciones de la lista: se agregan y quitan con botón, una por campo
+    const updateOptions = (index: number, change: (options: string[]) => string[]) => {
+        setFields((current) => current.map((f, i) => (i === index ? { ...f, options: change(f.options) } : f)));
+    };
+
+    const addOption = (index: number, key: string, count: number) => {
+        updateOptions(index, (options) => [...options, ""]);
+        requestAnimationFrame(() => document.getElementById(`option-${key}-${count}`)?.focus());
     };
 
     const remove = (index: number) => {
@@ -295,13 +301,38 @@ export default function EventFormEditorPage() {
 
                                             {isChoice(field.type) && (
                                                 <div className="admin-event-field admin-event-field--wide">
-                                                    <label htmlFor={`options-${field.key}`}>Opciones (una por renglón)</label>
-                                                    <textarea
-                                                        id={`options-${field.key}`}
-                                                        rows={4}
-                                                        value={field.options}
-                                                        onChange={(e) => update(index, { options: e.target.value })}
-                                                    />
+                                                    <label htmlFor={`option-${field.key}-0`}>Opciones</label>
+                                                    {field.options.map((option, optionIndex) => (
+                                                        <div className="event-form-option" key={optionIndex}>
+                                                            <input
+                                                                id={`option-${field.key}-${optionIndex}`}
+                                                                type="text"
+                                                                aria-label={`Opción ${optionIndex + 1}`}
+                                                                value={option}
+                                                                onChange={(e) =>
+                                                                    updateOptions(index, (options) =>
+                                                                        options.map((o, i) => (i === optionIndex ? e.target.value : o)),
+                                                                    )
+                                                                }
+                                                                className={error && option.trim() === "" ? "admin-event-input--error" : ""}
+                                                            />
+                                                            <button
+                                                                type="button"
+                                                                className="admin-event-btn admin-event-btn--small admin-event-btn--danger"
+                                                                onClick={() => updateOptions(index, (options) => options.filter((_, i) => i !== optionIndex))}
+                                                            >
+                                                                Quitar
+                                                            </button>
+                                                        </div>
+                                                    ))}
+                                                    <button
+                                                        type="button"
+                                                        className="admin-event-btn admin-event-btn--small admin-event-btn--ghost event-form-option-add"
+                                                        disabled={field.options.length >= MAX_OPTIONS}
+                                                        onClick={() => addOption(index, field.key, field.options.length)}
+                                                    >
+                                                        <Plus size={16} /> Agregar opción
+                                                    </button>
                                                 </div>
                                             )}
 
