@@ -153,7 +153,7 @@ export type FormAnswer = string | number | boolean;
 
 // Pública: solo eventos publicados
 export async function getEventForm(eventId: string): Promise<EventForm> {
-    const response = await fetch(`/api/events/${eventId}/form`);
+    const response = await fetch(`/api/events/${eventId}/form`, { cache: "no-store" });
     if (!response.ok) {
         throw new Error("No se pudo cargar el formulario de inscripción");
     }
