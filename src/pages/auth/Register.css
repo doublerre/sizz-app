@@ -378,3 +378,8 @@
         padding: 1.5rem 1rem;
     }
 }
+
+.register-terms a {
+    color: #0868b7;
+    text-decoration: underline;
+}

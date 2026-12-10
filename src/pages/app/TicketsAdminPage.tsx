@@ -1,6 +1,8 @@
+import AdminSkeleton from "@/components/admin/AdminSkeleton";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import { useState } from "react";
 import { Link, useMatch, useOutlet } from "react-router-dom";
-import { CalendarDays, ChevronLeft, ChevronRight, Clock3, DollarSign, Search, Star, Ticket } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, Clock3, DollarSign, Search, ArrowLeft, Ticket } from "lucide-react";
 import TableActions from "@/components/scholarships/TableActions";
 import { useToast } from "@/context/useToast";
 import { apiMessage, useApiResource } from "@/hooks/useApiResource";
@@ -62,7 +64,7 @@ function TariffCatalog() {
 
   return (
     <>
-      <section className="tickets-admin__stats" aria-label="Resumen de tarifas">
+      {loading && !data ? <div className="tickets-admin__stats-loading"><AdminSkeleton label="Cargando resumen de tarifas…" variant="stats" /></div> : <section className="tickets-admin__stats" aria-label="Resumen de tarifas">
         <article className="tickets-admin__stat">
           <span className="tickets-admin__stat-icon tickets-admin__stat-icon--blue"><Ticket size={23} /></span>
           <div><span>Vigentes</span><strong>{data ? currentTariffs.length : "—"}</strong></div>
@@ -79,7 +81,7 @@ function TariffCatalog() {
           <span className="tickets-admin__stat-icon tickets-admin__stat-icon--red"><Clock3 size={23} /></span>
           <div><span>Por vencer</span><strong>{data ? currentTariffs.filter((tariff) => tariff.validUntil && tariff.validUntil <= nextWeek).length : "—"}</strong><small>En los próximos 7 días</small></div>
         </article>
-      </section>
+      </section>}
 
       <section className="tickets-admin__catalog" aria-label="Catálogo de tarifas">
         <div className="tickets-admin__filters">
@@ -112,19 +114,11 @@ function TariffCatalog() {
           <Link className="tickets-admin__button tickets-admin__button--primary" to="/app/tickets/newticket">+ Nuevo boleto</Link>
         </div>
 
-        <aside className="tickets-admin__season-banner">
-          <span className="tickets-admin__season-icon"><Star size={24} fill="currentColor" aria-hidden="true" /></span>
-          <div className="tickets-admin__season-copy">
-            <strong>Boletos especiales por temporada</strong>
-            <small>Define precio, cupo, fechas de venta y vigencia de acceso.</small>
-          </div>
-          <Link className="tickets-admin__button tickets-admin__button--yellow" to="/app/tickets/newticket?tipo=temporada">Crear temporada</Link>
-        </aside>
 
-        {loading && <p className="tickets-admin__empty" role="status">Cargando tarifas…</p>}
+        {loading && <AdminSkeleton label="Cargando tarifas…" />}
         {error && <p className="tickets-admin__empty" role="alert">{error} <button type="button" onClick={() => reload()}>Reintentar</button></p>}
         {actionError && <p className="tickets-admin__empty" role="alert">{actionError}</p>}
-        {data && (
+        {data && !loading && (
           <>
             <div className="tickets-admin__table-scroll">
               <table className="tickets-admin__table">
@@ -179,16 +173,16 @@ export default function TicketsAdminPage() {
   const outlet = useOutlet();
   return (
     <div className="tickets-admin">
-      <header className="tickets-admin__header">
+      <AdminPageHeader>
         <div>
-          <h1>{outlet ? (isEditing ? "Editar boleto" : "Nuevo boleto") : "Boletos"}</h1>
-          <p>Catálogo, precios, vigencias y temporadas</p>
+          <h1 className="admin-page-title">{outlet ? (isEditing ? "Editar boleto" : "Nuevo boleto") : "Boletos"}</h1>
+          <p className="admin-page-subtitle">Catálogo, precios y vigencias</p>
         </div>
-        {outlet && <Link className="tickets-admin__button tickets-admin__button--text" to="/app/tickets">Volver a Boletos</Link>}
-      </header>
-      <main className="tickets-admin__content">
+        {outlet && <Link className="admin-page-action tickets-admin__button tickets-admin__button--back" to="/app/tickets"><ArrowLeft size={16} aria-hidden="true" /> Volver a Boletos</Link>}
+      </AdminPageHeader>
+      <div className="admin-page-body tickets-admin__content">
         {outlet ?? <TariffCatalog />}
-      </main>
+      </div>
     </div>
   );
 }

@@ -12,34 +12,7 @@
     box-sizing: border-box;
 }
 
-.tickets-admin__header {
-    min-height: 96px;
-    padding: 18px 30px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    background: #fff;
-    border-bottom: 1px solid #e8edf2;
-}
-
-.tickets-admin__header h1 {
-    color: #10243a;
-    font-size: 24px;
-    font-weight: 800;
-    line-height: 1.25;
-    margin: 0 0 5px;
-}
-
-.tickets-admin__header p {
-    color: #718096;
-    font-size: 12px;
-    margin: 0;
-}
-
 .tickets-admin__content {
-    padding: 20px 30px 36px;
     max-width: 100%;
     margin: 0 auto;
 }
@@ -409,9 +382,6 @@
 }
 
 @container (max-width: 620px) {
-    .tickets-admin__header { min-height: 80px; padding: 15px 18px; }
-    .tickets-admin__header h1 { font-size: 21px; }
-    .tickets-admin__content { padding: 15px 12px 28px; }
     .tickets-admin__stats { gap: 9px; }
     .tickets-admin__stat { min-height: 96px; padding: 13px; gap: 10px; }
     .tickets-admin__stat-icon { width: 42px; height: 42px; flex-basis: 42px; }
@@ -438,4 +408,13 @@
 .tickets-admin__button:disabled {
     opacity: 0.55;
     cursor: default;
+}
+
+.tickets-admin__stats-loading { margin-bottom: 18px; }
+
+.tickets-admin__button.tickets-admin__button--back {
+  background: #eaf3fc;
+  color: #0868b7;
+  border: 1px solid #0868b7;
+  gap: 0.5rem;
 }

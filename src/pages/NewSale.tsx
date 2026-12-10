@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Ticket } from 'lucide-react';
 import { Sidebar } from '../components/SideBarBox';
-import { TICKET_TYPES } from '../data/ticketTypes';
+import { getTicketType, TICKET_TYPES } from '../data/ticketTypes';
 import { useAuth } from '../context/AuthContext';
 import { catalogService, type Tariff } from '../services/catalog.service';
 import type { SaleDraft } from '../types/boxOffice';
@@ -17,29 +17,6 @@ function formatPrice(price: number) {
     style: 'currency',
     currency: 'MXN',
   }).format(price);
-}
-
-function getTicketType(visitorTypeName: string) {
-  const normalizedName = visitorTypeName
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[_-]/g, ' ');
-
-  if (normalizedName.includes('festival')) {
-    return TICKET_TYPES.find(({ key }) => key === 'festival');
-  }
-  if (normalizedName.includes('mayor') || normalizedName.includes('inapam')) {
-    return TICKET_TYPES.find(({ key }) => key === 'adultoMayor');
-  }
-  if (normalizedName.includes('infantil') || normalizedName.includes('nino')) {
-    return TICKET_TYPES.find(({ key }) => key === 'infantil');
-  }
-  if (normalizedName.includes('adulto')) {
-    return TICKET_TYPES.find(({ key }) => key === 'adulto');
-  }
-
-  return undefined;
 }
 
 //Datos de backend para las tarifas

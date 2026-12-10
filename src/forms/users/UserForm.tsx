@@ -1,3 +1,5 @@
+import { AdminLoadingPage } from "@/components/admin/AdminSkeleton";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import { useState, useEffect, type FormEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { adminUsersService, type AdminUser } from "@/services/admin.users.service.ts";
@@ -116,7 +118,7 @@ export default function UserForm({
     });
     const [originalUser, setOriginalUser] = useState<AdminUser | null>(null);
     const [loadError, setLoadError] = useState("");
-    const [loadingUser, setLoadingUser] = useState(false);
+    const [loadingUser, setLoadingUser] = useState(mode === "edit" && Boolean(id) && !initialValues);
 
     // Cargar datos del usuario en modo edición
     useEffect(() => {
@@ -279,20 +281,12 @@ export default function UserForm({
 
     const selectedRoleMeta = ROLE_DETAILS[values.role];
 
-    if (loadingUser) {
-        return (
-            <div className="usr-form-page">
-                <div style={{ padding: "3rem", textAlign: "center", color: "#708096" }}>
-                    Cargando datos del usuario...
-                </div>
-            </div>
-        );
-    }
+    if (loadingUser) return <AdminLoadingPage title="Editar usuario" variant="form" />;
 
     return (
         <form className="usr-form-page" onSubmit={handleSubmit} noValidate>
             {/* ── Encabezado ── */}
-            <header className="usr-form-head">
+            <AdminPageHeader>
                 <div className="usr-form-head__left">
                     <button
                         type="button"
@@ -303,10 +297,10 @@ export default function UserForm({
                         <ArrowLeft size={18} />
                     </button>
                     <div>
-                        <h1 className="usr-form-head__title">
+                        <h1 className="admin-page-title">
                             {isEdit ? "Editar usuario" : "Nuevo usuario"}
                         </h1>
-                        <p className="usr-form-head__subtitle">
+                        <p className="admin-page-subtitle">
                             {isEdit
                                 ? `Editando: ${values.email || "Usuario"}`
                                 : "Registra un nuevo usuario del sistema y define sus credenciales y permisos."}
@@ -317,7 +311,7 @@ export default function UserForm({
                 <div className="usr-form-head__actions">
                     <button
                         type="button"
-                        className="usr-form-link"
+                        className="admin-page-action usr-form-link"
                         onClick={handleCancel}
                         disabled={isSubmitting}
                     >
@@ -325,7 +319,7 @@ export default function UserForm({
                     </button>
                     <button
                         type="submit"
-                        className={`usr-form-btn ${isEdit ? "usr-form-btn--blue" : "usr-form-btn--green"}`}
+                        className={`admin-page-action usr-form-btn ${isEdit ? "usr-form-btn--blue" : "usr-form-btn--green"}`}
                         disabled={isSubmitting || submitSuccess || Boolean(loadError)}
                     >
                         {isSubmitting ? (
@@ -341,7 +335,7 @@ export default function UserForm({
                         )}
                     </button>
                 </div>
-            </header>
+            </AdminPageHeader>
 
             {loadError && <p role="alert">{loadError}</p>}
             {/* Mensajes de estado */}
@@ -360,7 +354,7 @@ export default function UserForm({
             )}
 
             {/* ── Grid Principal / Lateral ── */}
-            <div className="usr-form-layout">
+            <div className="admin-page-body usr-form-layout">
                 {/* ── Columna Principal ── */}
                 <div className="usr-form-col usr-form-col--main">
                     {/* Tarjeta 1: Información Personal */}

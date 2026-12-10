@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { isAxiosError } from "axios";
+import { administrativeDocuments } from "@/services/administrative-documents.service";
+import { useCallback, useMemo, useState, type FormEvent } from "react";
 import { useAuth } from "../../context/useAuth";
 import AccountNavBar from "../../components/AccountNavBar";
 import DateInput from "@/components/DateInput";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { ChevronRight, Info } from "lucide-react";
 import ReservationDynamicForm from "../../components/ReservationDynamicForm";
 import { useToast } from "../../context/useToast";
@@ -15,17 +17,16 @@ import {
 } from "../../services/reservation-forms.service";
 import {
     reservationsService,
-    type ActivityOption,
     type RequesterType,
-    type VisitorType,
 } from "../../services/reservations.service";
 import "./NewReservationPage.css";
 
 type ReservationDraft = {
     applicantName: string; institution: string; phone: string; email: string;
-    selectedActivity: string; visitDate: string; selectedTimeSlot: string;
+    visitDate: string; selectedTimeSlot: string;
     requesterType: RequesterType; visitorCount: number; visitorQuantities: Record<string, number>;
     notes: string; answers: ReservationAnswers;
+    selectedActivity?: string; // Borradores guardados antes del cambio a entrada general.
 };
 
 function readDraft(key: string): ReservationDraft | null {
@@ -41,19 +42,15 @@ function readDraft(key: string): ReservationDraft | null {
 export default function NewReservationPage() {
     const { user } = useAuth();
     const toast = useToast();
-    const [params] = useSearchParams();
-    const preferredActivity = params.get("actividad");
     const draftKey = user?.uid ? `sizz.reservation.draft.${user.uid}` : "";
-    const [draft, setDraft] = useState(() => readDraft(draftKey));
+    const [draft] = useState(() => readDraft(draftKey));
     const [step, setStep] = useState(0);
-    const [activities, setActivities] = useState<ActivityOption[]>([]);
-    const [visitorTypes, setVisitorTypes] = useState<VisitorType[]>([]);
-    const [selectedActivity, setSelectedActivity] = useState("");
+    const { data: loadedVisitorTypes, loading } = useApiResource(reservationsService.getVisitorTypes);
+    const visitorTypes = loadedVisitorTypes ?? [];
     const [selectedTimeSlot, setSelectedTimeSlot] = useState(draft?.selectedTimeSlot ?? "");
-    const [answers, setAnswers] = useState<ReservationAnswers>(draft?.answers ?? {});
+    const [answers, setAnswers] = useState<ReservationAnswers>(draft?.selectedActivity ? {} : draft?.answers ?? {});
     const [answerErrors, setAnswerErrors] = useState<Record<string, string>>({});
     const [createdFolio, setCreatedFolio] = useState("");
-    const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
     const [pageError, setPageError] = useState("");
     const [applicantName, setApplicantName] = useState(draft?.applicantName ?? [user?.given_name, user?.family_name].filter(Boolean).join(" "));
@@ -64,59 +61,27 @@ export default function NewReservationPage() {
     const [requesterType, setRequesterType] = useState<RequesterType>(draft?.requesterType ?? "SCHOOL");
     const [visitorCount, setVisitorCount] = useState(draft?.visitorCount ?? 1);
     const [visitorQuantities, setVisitorQuantities] = useState<Record<string, number>>(draft?.visitorQuantities ?? {});
-    const [privacyAccepted, setPrivacyAccepted] = useState(false);
+    const [acceptedNoticeVersion, setAcceptedNoticeVersion] = useState<string>();
+    const { data: notice, loading: noticeLoading, error: noticeError, reload: reloadNotice } =
+        useApiResource(administrativeDocuments.getPrivacyNotice);
+    const privacyAccepted = Boolean(notice && acceptedNoticeVersion === notice.version);
     const [notes, setNotes] = useState(draft?.notes ?? "");
 
-    const draftActivity = useState(draft?.selectedActivity)[0];
-    useEffect(() => {
-        let active = true;
-        Promise.all([reservationsService.getActivities(), reservationsService.getVisitorTypes()])
-            .then(([loadedActivities, loadedVisitorTypes]) => {
-                if (!active) return;
-                const reservableActivities = loadedActivities.filter((activity) => activity.active && activity.isReservable);
-                setActivities(reservableActivities);
-                setVisitorTypes(loadedVisitorTypes);
-                const preferred = reservableActivities.find(({ id }) => id === preferredActivity);
-                const saved = reservableActivities.find(({ id }) => id === draftActivity);
-                const activity = preferredActivity ? preferred : saved ?? reservableActivities[0];
-                if (preferredActivity && !preferred) {
-                    setPageError("La experiencia seleccionada no admite reservaciones. Elige otra actividad para continuar.");
-                }
-                setSelectedActivity(activity?.id ?? "");
-                if (draftActivity && activity?.id !== draftActivity) {
-                    setSelectedTimeSlot("");
-                    setVisitDate("");
-                    setAnswers({});
-                }
-                setLoading(false);
-            })
-            .catch((error: unknown) => {
-                if (!active) return;
-                setPageError(apiMessage(error));
-                setLoading(false);
-            });
-        return () => { active = false; };
-    }, [preferredActivity, draftActivity]);
-
-    const loadActiveForm = useCallback(
-        () => selectedActivity ? reservationFormsService.getActive(selectedActivity) : Promise.resolve(null),
-        [selectedActivity],
-    );
-    const { data: activeFormData, loading: formLoading, error: formError } = useApiResource(loadActiveForm);
+    const { data: activeFormData, loading: formLoading, error: formError, reload: reloadForm } = useApiResource(reservationFormsService.getActive);
     const reservationForm = useMemo<ReservationForm | null>(() => activeFormData ? {
         id: activeFormData.id,
         name: "Formulario de reservación",
-        activityId: selectedActivity,
+        activityId: null,
         active: true,
         sections: activeFormData.sections,
         updatedAt: activeFormData.publishedAt ?? activeFormData.createdAt,
-    } : null, [activeFormData, selectedActivity]);
+    } : null, [activeFormData]);
 
     const loadAvailability = useCallback(
-        () => selectedActivity && visitDate
-            ? reservationsService.getAvailability(selectedActivity, visitDate)
+        () => visitDate
+            ? reservationsService.getAvailability(visitDate)
             : Promise.resolve([]),
-        [selectedActivity, visitDate],
+        [visitDate],
     );
     const { data: availabilityData, loading: availabilityLoading, error: availabilityError } = useApiResource(loadAvailability);
     const availability = availabilityData ?? [];
@@ -131,11 +96,10 @@ export default function NewReservationPage() {
 
     function saveDraft() {
         if (!draftKey) return;
-        const saved = { applicantName, institution, phone, email, selectedActivity, visitDate,
+        const saved = { applicantName, institution, phone, email, visitDate,
             selectedTimeSlot, requesterType, visitorCount, visitorQuantities, notes, answers };
         try {
             sessionStorage.setItem(draftKey, JSON.stringify(saved));
-            setDraft(saved);
             toast.success("Borrador guardado en esta pestaña.");
         } catch {
             toast.error("No se pudo guardar el borrador.");
@@ -182,7 +146,7 @@ export default function NewReservationPage() {
             setPageError("Selecciona una franja disponible antes de continuar.");
             return;
         }
-        if (!privacyAccepted) {
+        if (!privacyAccepted || !notice || noticeLoading || noticeError) {
             setPageError("Debes aceptar el aviso de privacidad para enviar la reservación.");
             return;
         }
@@ -212,6 +176,7 @@ export default function NewReservationPage() {
                 visitorCount,
                 notes: notes.trim() || null,
                 privacyAccepted: true,
+                privacyNoticeVersion: notice.version,
                 ...(reservationForm ? {
                     formVersionId: reservationForm.id,
                     answers: Object.fromEntries(Object.entries(answers).filter(([, value]) =>
@@ -223,11 +188,11 @@ export default function NewReservationPage() {
                     .map(([visitorTypeId, quantity]) => ({ visitorTypeId, quantity })),
             });
             setCreatedFolio(created.folio);
-            setDraft(null);
             try { sessionStorage.removeItem(draftKey); } catch { /* The reservation has already been sent. */ }
             toast.success(`Reservación ${created.folio} enviada correctamente.`);
         } catch (error) {
             setPageError(apiMessage(error));
+            if (isAxiosError(error) && error.response?.status === 409) reloadNotice();
         } finally {
             setSubmitting(false);
         }
@@ -331,13 +296,6 @@ export default function NewReservationPage() {
 
                                 <div className="form-grid">
                                     <div className="form-field">
-                                        <label className="form-label" htmlFor="activity">Actividad</label>
-                                        <select id="activity" className="form-input" value={selectedActivity} required disabled={loading || activities.length === 0} onChange={(event) => { setSelectedActivity(event.target.value); setVisitDate(""); setSelectedTimeSlot(""); setAnswers({}); setAnswerErrors({}); }}>
-                                            <option value="">Selecciona una actividad</option>
-                                            {activities.map((activity) => <option key={activity.id} value={activity.id}>{activity.name}</option>)}
-                                        </select>
-                                    </div>
-                                    <div className="form-field">
                                         <label className="form-label" htmlFor="visit-date">Fecha de visita</label>
                                         <DateInput
                                             id="visit-date"
@@ -345,7 +303,6 @@ export default function NewReservationPage() {
                                             value={visitDate}
                                             min={today}
                                             required
-                                            disabled={!selectedActivity || loading}
                                             onChange={(e) => { setVisitDate(e.target.value); setSelectedTimeSlot(""); }}
                                         />
                                     </div>
@@ -439,14 +396,24 @@ export default function NewReservationPage() {
                                     <label className="form-label" htmlFor="reservation-notes">Notas adicionales</label>
                                     <textarea id="reservation-notes" className="form-input" rows={3} maxLength={1000} value={notes} onChange={(event) => setNotes(event.target.value)} />
                                 </div>
-                                <label className="reservation-privacy">
-                                    <input type="checkbox" checked={privacyAccepted} required onChange={(event) => setPrivacyAccepted(event.target.checked)} />
-                                    Acepto el aviso de privacidad y el uso de mis datos para gestionar esta solicitud.
-                                </label>
-                                <small>Las respuestas dinámicas se almacenan de forma estructurada y separada de las notas.</small>
+                                {noticeLoading ? <p role="status">Consultando el aviso de privacidad…</p> : noticeError || !notice ? (
+                                    <p role="alert">{noticeError ? "No se pudo consultar el aviso de privacidad." : "El aviso de privacidad todavía no está disponible."}
+                                        {" "}<button type="button" className="btn-draft" onClick={reloadNotice}>Reintentar</button>
+                                    </p>
+                                ) : (
+                                    <>
+                                        <label className="reservation-privacy">
+                                            <input type="checkbox" checked={privacyAccepted} required
+                                                onChange={(event) => setAcceptedNoticeVersion(event.target.checked ? notice.version : undefined)} />
+                                            <span>Acepto el <a href={administrativeDocuments.privacyNoticeUrl(notice.version)} target="_blank" rel="noopener">aviso de privacidad</a> y el uso de mis datos para gestionar esta solicitud.</span>
+                                        </label>
+                                    </>
+                                )}
                             </section>
 
                             </div>
+
+                            {formError && <p role="alert">No se pudo cargar el formulario de reservación. <button type="button" className="btn-draft" onClick={reloadForm}>Reintentar</button></p>}
 
                             {/* Action buttons */}
                             <div className="form-actions">
@@ -454,7 +421,7 @@ export default function NewReservationPage() {
                                 <button type="button" className="btn-draft" onClick={saveDraft} disabled={!draftKey || submitting || Boolean(createdFolio)}>Guardar borrador</button>
                                 <button type={step === 3 ? "submit" : "button"} className="btn-continue"
                                     onClick={step < 3 ? continueToNextStep : undefined}
-                                    disabled={loading || formLoading || Boolean(formError) || submitting || Boolean(createdFolio)}>
+                                    disabled={loading || formLoading || Boolean(formError) || submitting || Boolean(createdFolio) || (step === 3 && (!notice || noticeLoading || Boolean(noticeError)))}>
                                     {submitting ? "Enviando…" : step === 3 ? "Enviar reservación" : "Continuar"} <ChevronRight size={16} />
                                 </button>
                             </div>
@@ -470,8 +437,8 @@ export default function NewReservationPage() {
                                     <span className="summary-value verified">Sesión iniciada</span>
                                 </div>
                                 <div className="summary-item">
-                                    <span className="summary-label">Actividad</span>
-                                    <span className="summary-value">{activities.find((activity) => activity.id === selectedActivity)?.name ?? "Selecciona una actividad"}</span>
+                                    <span className="summary-label">Tipo de visita</span>
+                                    <span className="summary-value">Entrada general</span>
                                 </div>
                                 <div className="summary-item">
                                     <span className="summary-label">Fecha y horario</span>
@@ -493,7 +460,7 @@ export default function NewReservationPage() {
                                     <div className="contact-item">
                                         <Info size={14} />
                                         <div>
-                                            <p>Los horarios se muestran según la disponibilidad de la actividad seleccionada.</p>
+                                            <p>Los horarios se muestran según la disponibilidad general del museo.</p>
                                         </div>
                                     </div>
                                     <div className="contact-item">

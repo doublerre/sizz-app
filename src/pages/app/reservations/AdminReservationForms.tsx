@@ -1,3 +1,5 @@
+import AdminSkeleton from "@/components/admin/AdminSkeleton";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import { useCallback, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
@@ -530,7 +532,7 @@ function ReservationFormBuilder({
 
           <div className="res-config-group">
             <div className="res-config-group__label">Reglas de reservación</div>
-            <p>La API valida fechas futuras, disponibilidad, cupo y actividades reservables al enviar cada solicitud.</p>
+            <p>Al enviar una solicitud se confirma que la fecha sea futura y que la actividad acepte reservaciones y tenga cupo.</p>
           </div>
 
           <div className="res-config-meta">
@@ -603,31 +605,31 @@ export default function AdminReservationForms() {
 
   return (
     <div className="res-page">
-      <header className="res-head">
+      <AdminPageHeader>
         <div className="res-head__text">
-          <h1 className="res-head__title">Formulario de reservaciones</h1>
-          <p className="res-head__subtitle">
+          <h1 className="admin-page-title">Formulario de reservaciones</h1>
+          <p className="admin-page-subtitle">
             Editor dinámico · Formularios versionados y compartidos por actividad
           </p>
         </div>
         <div className="res-head__actions">
-          {formId && (isNew || existingForm) ? (
-            <Link className="res-btn-secondary" to="/app/reservaciones/formularios">
+          {formId ? (
+            <Link className="admin-page-action res-btn-secondary" to="/app/reservaciones/formularios">
               <ArrowLeft size={16} strokeWidth={2.6} />
               Volver
             </Link>
           ) : (
-            <Link className="res-btn-secondary" to="/app/reservaciones">
+            <Link className="admin-page-action res-btn-secondary" to="/app/reservaciones">
               <ArrowLeft size={16} strokeWidth={2.6} />
               Volver a reservaciones
             </Link>
           )}
         </div>
-      </header>
+      </AdminPageHeader>
 
-      <div className="res-content">
+      <div className="admin-page-body res-content">
         {loadError && <p className="res-empty" role="alert">{loadError} <button type="button" onClick={reload}>Reintentar</button></p>}
-        {formId && !isNew && loading && !existingForm ? <p className="res-empty">Cargando formulario…</p> : (isNew || existingForm) ? (
+        {formId && loading && !existingForm ? <AdminSkeleton label="Cargando formulario…" variant="form" /> : (isNew || existingForm) ? (
           <ReservationFormBuilder
             existing={existingForm}
             activities={activities}
@@ -648,7 +650,7 @@ export default function AdminReservationForms() {
               </Link>
             </div>
 
-            {loading ? <p className="res-empty">Cargando formularios…</p> : <div className="res-table-wrap">
+            {loading ? <AdminSkeleton label="Cargando formularios…" /> : <div className="res-table-wrap">
               <table className="res-table">
                 <thead>
                   <tr>

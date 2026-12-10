@@ -1,3 +1,4 @@
+import { usePortalContent } from "@/hooks/usePortalContent";
 import { useState, useEffect } from "react";
 import "./HomePage.css";
 import {
@@ -440,6 +441,7 @@ function StepCircle({
 
 
 export default function HomePage() {
+    const content = usePortalContent("inicio");
     return (
         <div className="sizz-page">
 
@@ -484,7 +486,7 @@ export default function HomePage() {
                             letterSpacing: "-0.5px",
                         }}
                     >
-                        Tu visita a Zigzag<br />empieza aquí.
+                        {content?.title ?? <>Tu visita a Zigzag<br />empieza aquí.</>}
                     </h1>
 
                     <p
@@ -497,7 +499,7 @@ export default function HomePage() {
                             maxWidth: "100%",
                         }}
                     >
-                        Descubre experiencias, consulta fechas disponibles y organiza<br className="sizz-hero-br" /> tu visita de forma sencilla, desde cualquier lugar.
+                        {content?.description ?? <>Descubre experiencias, consulta fechas disponibles y organiza<br className="sizz-hero-br" /> tu visita de forma sencilla, desde cualquier lugar.</>}
                     </p>
 
                     {/* Botones para reserva y eventos */}

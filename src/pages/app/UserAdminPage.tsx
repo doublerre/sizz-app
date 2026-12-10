@@ -1,3 +1,5 @@
+import { SkeletonBlock } from "@/components/admin/AdminSkeleton";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/context/useAuth";
@@ -161,10 +163,10 @@ export default function UserAdminPage() {
     return (
         <div className="user-admin">
             {/* Header */}
-            <header className="user-admin__header">
+            <AdminPageHeader>
                 <div className="user-admin__header-text">
-                    <h1 className="user-admin__title">Administración de usuarios</h1>
-                    <p className="user-admin__subtitle">
+                    <h1 className="admin-page-title">Administración de usuarios</h1>
+                    <p className="admin-page-subtitle">
                         Gestiona accesos, roles y estado de las cuentas del sistema.
                     </p>
                 </div>
@@ -191,24 +193,25 @@ export default function UserAdminPage() {
                     </button>
                     <button
                         type="button"
-                        className="user-admin__new-btn"
+                        className="admin-page-action user-admin__new-btn"
                         onClick={() => navigate("/app/users/new")}
                     >
                         + Nuevo usuario
                     </button>
                 </div>
-            </header>
+            </AdminPageHeader>
 
-            <main className="user-admin__content">
+            <div className="admin-page-body user-admin__content">
+            {loading && <span className="admin-loading-status" role="status">Cargando usuarios…</span>}
                 {/* Summary Cards */}
                 <section className="user-admin__summary" aria-label="Resumen de usuarios">
                     {loading
                         ? Array.from({ length: 4 }).map((_, i) => (
-                            <article key={i} className="user-admin__card user-admin__card--skeleton">
-                                <div className="user-admin__skeleton-icon user-admin__skeleton" />
+                            <article key={i} aria-hidden="true" className="user-admin__card user-admin__card--skeleton">
+                                <SkeletonBlock className="user-admin__skeleton-icon" />
                                 <div className="user-admin__skeleton-card-text">
-                                    <div className="user-admin__skeleton-label user-admin__skeleton" />
-                                    <div className="user-admin__skeleton-value user-admin__skeleton" />
+                                    <SkeletonBlock className="user-admin__skeleton-label" />
+                                    <SkeletonBlock className="user-admin__skeleton-value" />
                                 </div>
                             </article>
                         ))
@@ -323,19 +326,19 @@ export default function UserAdminPage() {
 
                         {loading ? (
                             Array.from({ length: 5 }).map((_, i) => (
-                                <div key={i} className="user-admin__row--skeleton">
+                                <div key={i} aria-hidden="true" className="user-admin__row--skeleton">
                                     <div className="user-admin__skeleton-user">
-                                        <div className="user-admin__skeleton-avatar user-admin__skeleton" />
+                                        <SkeletonBlock className="user-admin__skeleton-avatar" />
                                         <div className="user-admin__skeleton-user-text">
-                                            <div className="user-admin__skeleton-name user-admin__skeleton" />
-                                            <div className="user-admin__skeleton-email user-admin__skeleton" />
+                                            <SkeletonBlock className="user-admin__skeleton-name" />
+                                            <SkeletonBlock className="user-admin__skeleton-email" />
                                         </div>
                                     </div>
-                                    <div className="user-admin__skeleton-badge user-admin__skeleton" />
-                                    <div className="user-admin__skeleton-text user-admin__skeleton" />
-                                    <div className="user-admin__skeleton-badge user-admin__skeleton" />
-                                    <div className="user-admin__skeleton-text user-admin__skeleton" />
-                                    <div className="user-admin__skeleton-actions user-admin__skeleton" />
+                                    <SkeletonBlock className="user-admin__skeleton-badge" />
+                                    <SkeletonBlock className="user-admin__skeleton-text" />
+                                    <SkeletonBlock className="user-admin__skeleton-badge" />
+                                    <SkeletonBlock className="user-admin__skeleton-text" />
+                                    <SkeletonBlock className="user-admin__skeleton-actions" />
                                 </div>
                             ))
                         ) : paginatedUsers.length === 0 ? (
@@ -486,7 +489,7 @@ export default function UserAdminPage() {
                         </footer>
                     )}
                 </section>
-            </main>
+            </div>
         </div>
     );
 }

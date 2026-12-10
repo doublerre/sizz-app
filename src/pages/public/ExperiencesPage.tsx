@@ -1,5 +1,7 @@
+import { useApiResource } from "@/hooks/useApiResource";
+import { usePortalContent } from "@/hooks/usePortalContent";
 import { Link } from "react-router-dom";
-import { useEffect, useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import "./HomePage.css";
 import "./ExperiencesPage.css";
 import {
@@ -232,8 +234,9 @@ const DURATION_FILTERS = [
 ];
 
 export default function ExperiencesPage() {
-    const [activities, setActivities] = useState<PublicActivity[]>([]);
-    const [loading, setLoading] = useState(true);
+    const content = usePortalContent("experiencias");
+    const { data, loading, error, reload } = useApiResource(portalService.getActivities);
+    const activities = useMemo(() => data ?? [], [data]);
 
     const [searchQuery, setSearchQuery] = useState("");
     const [selectedTopic, setSelectedTopic] = useState("Todos los temas");
@@ -258,13 +261,6 @@ export default function ExperiencesPage() {
         setSelectedAge("Todas las edades");
         setSelectedDuration("Cualquier duración");
     };
-    useEffect(() => {
-        portalService.getActivities()
-            .then(setActivities)
-            .catch(console.error)
-            .finally(() => setLoading(false));
-    }, [])
-
     const filteredActivities = useMemo(() => {
         const q = normalize(searchQuery.trim());
         const ageF = AGE_FILTERS.find((f) => f.label === selectedAge)!;
@@ -308,12 +304,11 @@ export default function ExperiencesPage() {
                     </span>
 
                     <h1 className="exp-hero__title">
-                        Experiencias para vivir la ciencia
+                        {content?.title ?? "Experiencias para vivir la ciencia"}
                     </h1>
 
                     <p className="exp-hero__desc">
-                        Conoce las actividades incluidas con tu entrada general a Zigzag.<br />
-                        Elige cuáles quieres descubrir durante tu visita.
+                        {content?.description ?? <>Conoce las actividades incluidas con tu entrada general a Zigzag.<br />Elige cuáles quieres descubrir durante tu visita.</>}
                     </p>
 
                     <Link to="/reservaciones#horarios-para-grupos" className="exp-hero__btn-schedule">
@@ -505,12 +500,14 @@ export default function ExperiencesPage() {
                 <div className="exp-count-label">
                     {loading
                         ? "Cargando..."
-                        : `${filteredActivities.length} experiencia${filteredActivities.length !== 1 ? "s" : ""} disponible${filteredActivities.length !== 1 ? "s" : ""}`}
+                        : error ? "" : `${filteredActivities.length} experiencia${filteredActivities.length !== 1 ? "s" : ""} disponible${filteredActivities.length !== 1 ? "s" : ""}`}
                 </div>
 
                 <div className="exp-grid">
                     {loading ? (
                         <p className="exp-loading">Cargando experiencias...</p>
+                    ) : error ? (
+                        <p className="exp-empty" role="alert">No se pudo cargar el catálogo. <button type="button" onClick={reload}>Reintentar</button></p>
                     ) : activities.length === 0 ? (
                         <p className="exp-empty">No hay experiencias disponibles en este momento.</p>
                     ) : filteredActivities.length === 0 ? (
@@ -593,7 +590,7 @@ export default function ExperiencesPage() {
                                 </div>
 
                                 <div style={{ display: "flex", gap: "0.75rem" }}>
-                                    <Link to={`/cuenta/nueva-reservacion?actividad=${encodeURIComponent(selectedActivity.id)}`}
+                                    <Link to="/cuenta/nueva-reservacion"
                                         style={{ ...btnBase, backgroundColor: theme.color, color: "#fff",
                                             flex: 1, justifyContent: "center", textDecoration: "none" }}>
                                         Reservar visita

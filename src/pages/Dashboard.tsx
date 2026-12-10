@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Banknote, CreditCard, DollarSign, Ticket, Users } from 'lucide-react';
 import { Sidebar } from '../components/SideBarBox';
-import { TICKET_TYPES } from '../data/ticketTypes';
+import { getTicketType, TICKET_TYPES } from '../data/ticketTypes';
 import { useAuth } from '../context/AuthContext';
 import { catalogService, type Tariff } from '../services/catalog.service';
 import { ticketbootService, type TicketbootDashboard } from '../services/ticketboot.service';
@@ -19,29 +19,6 @@ const DASHBOARD_STATS = [
 //Fecha para las ventas
 function getCurrentDateString() {
   return new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Mexico_City" }).format();
-}
-
-function getTicketType(visitorTypeName: string) {
-  const normalizedName = visitorTypeName
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[_-]/g, ' ');
-
-  if (normalizedName.includes('festival')) {
-    return TICKET_TYPES.find(({ key }) => key === 'festival');
-  }
-  if (normalizedName.includes('mayor') || normalizedName.includes('inapam')) {
-    return TICKET_TYPES.find(({ key }) => key === 'adultoMayor');
-  }
-  if (normalizedName.includes('infantil') || normalizedName.includes('nino')) {
-    return TICKET_TYPES.find(({ key }) => key === 'infantil');
-  }
-  if (normalizedName.includes('adulto')) {
-    return TICKET_TYPES.find(({ key }) => key === 'adulto');
-  }
-
-  return undefined;
 }
 
 //Función para formato de pesos mexicanos (es opcional se puede quitar, a revisión)

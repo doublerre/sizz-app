@@ -174,10 +174,13 @@ export const experiencesService = {
             minAge: current.minAge,
             maxAge: current.maxAge,
             color: current.color,
-            catalogOrder: current.catalogOrder,
         };
         const res = await api.put<ActivityResponse>(`/catalog/activities/${id}`, payload);
         return toAdminExperience(res.data);
+    },
+
+    async reorderActivities(ids: string[]): Promise<void> {
+        await api.put("/catalog/activities/order", { ids });
     },
 
     async deleteActivity(id: string): Promise<void> {

@@ -5,6 +5,7 @@
 }
 
 .tickets-admin__preview {
+    align-self: start;
     display: grid;
     align-content: start;
     gap: 24px;
@@ -13,6 +14,8 @@
     background: #0d304f;
     color: #fff;
 }
+
+.tickets-admin__preview h2 { color: #fff; }
 
 .tickets-admin__preview h2,
 .tickets-admin__preview-ticket h3,
@@ -155,4 +158,8 @@
 .tickets-admin__form-card .date-input > input {
     width: 100%;
     padding-right: 44px;
+}
+
+.tickets-admin__form-grid > .tickets-admin__field--full {
+    grid-column: 1 / -1;
 }

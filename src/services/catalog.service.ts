@@ -60,8 +60,8 @@ export const catalogService = {
     const { data } = await api.get<CatalogOption[]>("/catalog/activities");
     return data;
   },
-  getVisitorTypes: async (): Promise<CatalogOption[]> => {
-    const { data } = await api.get<CatalogOption[]>("/catalog/visitor-types");
+  getVisitorTypes: async (): Promise<(CatalogOption & { code: string })[]> => {
+    const { data } = await api.get<(CatalogOption & { code: string })[]>("/catalog/visitor-types");
     return data;
   },
 };

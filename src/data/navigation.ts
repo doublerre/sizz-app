@@ -24,8 +24,8 @@ const SECTIONS: NavSection[] = [
             { label: "Visitantes", color: "var(--brand-yellow)", roles: ["ADMIN"] },
             { label: "Reservaciones", to: "/app/reservaciones", color: "var(--brand-red)", roles: ["ADMIN"] },
             { label: "Eventos", to: "/app/eventos", color: "var(--brand-purple)", roles: ["ADMIN", "CONTROL"] },
-            { label: "Contenidos", color: "var(--brand-blue)", roles: ["ADMIN"] },
-            { label: "Reportes", color: "var(--brand-green)", roles: ["ADMIN"] },
+            { label: "Contenidos", to: "/app/contenidos", color: "var(--brand-blue)", roles: ["ADMIN"] },
+            { label: "Reportes", to: "/app/reportes", color: "var(--brand-green)", roles: ["ADMIN"] },
         ],
     },
     {
@@ -41,10 +41,10 @@ const SECTIONS: NavSection[] = [
     {
         title: "Administración",
         items: [
-            { label: "Boletos", color: "var(--brand-blue)", roles: ["ADMIN"] },
+            { label: "Boletos", to: "/app/tickets", color: "var(--brand-blue)", roles: ["ADMIN"] },
             { label: "Becas y guías", to: "/app/becas", color: "var(--brand-yellow)", roles: ["ADMIN", "SCHOLARSHIP_MANAGER"] },
             { label: "Usuarios", to: "/app/users", color: "var(--brand-yellow)", roles: ["ADMIN"] },
-            { label: "Configuración", color: "var(--brand-red)", roles: ["ADMIN"] },
+            { label: "Configuración", to: "/app/configuracion", color: "var(--brand-red)", roles: ["ADMIN"] },
         ],
     },
 ];

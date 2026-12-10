@@ -1,8 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { SkeletonBlock } from "@/components/admin/AdminSkeleton";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import { useCallback, useEffect, useMemo, useState, type PointerEvent } from "react";
 import {
   BookOpen,
   Check,
   ChevronDown,
+  GripVertical,
   LayoutGrid,
   List,
   MoreHorizontal,
@@ -12,6 +15,8 @@ import {
   Search,
   X,
 } from "lucide-react";
+import { useToast } from "@/context/useToast";
+import { apiMessage } from "@/hooks/useApiResource";
 import { useNavigate } from "react-router-dom";
 import { CATEGORY_THEMES } from "../public/ExperiencesPage";
 import {
@@ -75,6 +80,11 @@ interface AdminExperienceCardProps {
   onEdit?: (experience: AdminExperience) => void;
   onToggleStatus?: (experience: AdminExperience) => void;
   onDelete?: (experience: AdminExperience) => void;
+  orderDisabled: boolean;
+  dropTarget: boolean;
+  onDragTarget: (id: string | null) => void;
+  onMove: (targetId: string) => void;
+  onMoveByKey: (direction: number) => void;
 }
 
 function AdminExperienceCard({
@@ -84,15 +94,60 @@ function AdminExperienceCard({
                                onEdit,
                                onToggleStatus,
                                onDelete,
+                               orderDisabled,
+                               dropTarget,
+                               onDragTarget,
+                               onMove,
+                               onMoveByKey,
                              }: AdminExperienceCardProps) {
   const theme = CATEGORY_THEMES[experience.topic] || CATEGORY_THEMES.fisica;
   const Icon = theme.Icon;
   const status = STATUS_META[experience.status] || STATUS_META.borrador;
 
+  const id = String(experience.id);
+
+  function targetAt(event: PointerEvent<HTMLButtonElement>) {
+    return document.elementFromPoint(event.clientX, event.clientY)
+      ?.closest<HTMLElement>("[data-experience-card]")?.dataset.experienceCard;
+  }
+
   return (
-      <article className={`adm-card${menuOpen ? " adm-card--menu-open" : ""}`}>
+      <article data-experience-card={id}
+          className={`adm-card${menuOpen ? " adm-card--menu-open" : ""}${dropTarget ? " adm-card--drop-target" : ""}`}>
         <div className="adm-card__banner" style={{ backgroundColor: theme.color }}>
-          <div className="adm-card__banner-circle" />
+          <button
+              type="button"
+              className="adm-card__grip"
+              aria-label={`Reordenar ${experience.name}`}
+              aria-keyshortcuts="ArrowUp ArrowDown"
+              title="Arrastra para reordenar o usa las flechas arriba y abajo"
+              aria-disabled={orderDisabled}
+              onPointerDown={(event) => {
+                if (orderDisabled || !event.isPrimary || event.button !== 0) return;
+                event.preventDefault();
+                event.currentTarget.focus({ preventScroll: true });
+                event.currentTarget.setPointerCapture(event.pointerId);
+              }}
+              onPointerMove={(event) => {
+                if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
+                const target = targetAt(event);
+                onDragTarget(target && target !== id ? target : null);
+              }}
+              onPointerUp={(event) => {
+                if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
+                const target = targetAt(event);
+                onDragTarget(null);
+                if (target && target !== id) onMove(target);
+              }}
+              onLostPointerCapture={() => onDragTarget(null)}
+              onKeyDown={(event) => {
+                if (orderDisabled || (event.key !== "ArrowUp" && event.key !== "ArrowDown")) return;
+                event.preventDefault();
+                onMoveByKey(event.key === "ArrowUp" ? -1 : 1);
+              }}
+          >
+            <GripVertical size={17} aria-hidden="true" />
+          </button>
           <span className="adm-card__tag" style={{ color: theme.badgeColor }}>
           {theme.label}
         </span>
@@ -168,10 +223,13 @@ function AdminExperienceCard({
 
 function ExperiencesAdministrationPage() {
   const navigate = useNavigate();
+  const toast = useToast();
 
   const [experiences, setExperiences] = useState<AdminExperience[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [orderSaving, setOrderSaving] = useState(false);
+  const [dropTarget, setDropTarget] = useState<string | null>(null);
 
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
@@ -259,6 +317,30 @@ function ExperiencesAdministrationPage() {
     });
   }, [experiences, search, category, audience, status]);
 
+  async function moveExperience(id: string, targetId: string) {
+    if (orderSaving || id === targetId) return;
+    const ids = experiences.map((experience) => String(experience.id));
+    const from = ids.indexOf(id);
+    const to = ids.indexOf(targetId);
+    if (from < 0 || to < 0) return;
+
+    ids.splice(from, 1);
+    ids.splice(to, 0, id);
+    setOrderSaving(true);
+    try {
+      await experiencesService.reorderActivities(ids);
+      const positions = new Map(ids.map((activityId, index) => [activityId, index + 1]));
+      setExperiences((current) => current
+        .map((experience) => ({ ...experience, order: positions.get(String(experience.id)) ?? experience.order }))
+        .sort((first, second) => (first.order ?? 0) - (second.order ?? 0)));
+      toast.success("Orden de experiencias actualizado.");
+    } catch (failure) {
+      toast.error(apiMessage(failure));
+    } finally {
+      setOrderSaving(false);
+    }
+  }
+
   const hasFilters = search !== "" || category !== "all" || audience !== "all" || status !== "all";
 
   const clearFilters = () => {
@@ -285,34 +367,35 @@ function ExperiencesAdministrationPage() {
 
   return (
       <div className="adm-page">
-        <header className="adm-head">
+        <AdminPageHeader>
           <div className="adm-head__text">
-            <h1 className="adm-head__title">Experiencias</h1>
-            <p className="adm-head__subtitle">
+            <h1 className="admin-page-title">Experiencias</h1>
+            <p className="admin-page-subtitle">
               Catálogo central para taquilla, reservaciones y portal público.
             </p>
           </div>
 
           <button
               type="button"
-              className="adm-btn-primary"
+              className="admin-page-action adm-btn-primary"
               onClick={() => navigate(EXPERIENCE_ROUTES.new)}
           >
             <Plus size={16} strokeWidth={2.6} />
             Nueva experiencia
           </button>
-        </header>
+        </AdminPageHeader>
 
-        <div className="adm-content">
+        <div className="admin-page-body adm-content">
+            {loading && <span className="admin-loading-status" role="status">Cargando experiencias…</span>}
           {/* Resumen */}
           <section className="adm-stats" aria-label="Resumen del catálogo">
             {loading
                 ? Array.from({ length: 4 }).map((_, i) => (
-                    <div key={i} className="adm-stat adm-stat--skeleton">
-                        <div className="adm-skeleton__icon adm-skeleton" />
+                    <div key={i} aria-hidden="true" className="adm-stat adm-stat--skeleton">
+                        <SkeletonBlock className="adm-skeleton__icon" />
                         <div className="adm-skeleton__stat-text">
-                            <div className="adm-skeleton__label adm-skeleton" />
-                            <div className="adm-skeleton__value adm-skeleton" />
+                            <SkeletonBlock className="adm-skeleton__label" />
+                            <SkeletonBlock className="adm-skeleton__value" />
                         </div>
                     </div>
                 ))
@@ -413,21 +496,21 @@ function ExperiencesAdministrationPage() {
             {loading ? (
                 <div className={`adm-grid${view === "list" ? " adm-grid--list" : ""}`}>
                   {Array.from({ length: 6 }).map((_, i) => (
-                      <article key={i} className="adm-card adm-card--skeleton">
-                        <div className="adm-skeleton__banner adm-skeleton" />
+                      <article key={i} aria-hidden="true" className="adm-card adm-card--skeleton">
+                        <SkeletonBlock className="adm-skeleton__banner" />
                         <div className="adm-skeleton__card-body">
-                          <div className="adm-skeleton__title adm-skeleton" />
-                          <div className="adm-skeleton__audience adm-skeleton" />
+                          <SkeletonBlock className="adm-skeleton__title" />
+                          <SkeletonBlock className="adm-skeleton__audience" />
                           <div className="adm-skeleton__meta-row">
-                            <div className="adm-skeleton__meta-item adm-skeleton" />
-                            <div className="adm-skeleton__meta-item adm-skeleton" />
-                            <div className="adm-skeleton__meta-item adm-skeleton" />
+                            <SkeletonBlock className="adm-skeleton__meta-item" />
+                            <SkeletonBlock className="adm-skeleton__meta-item" />
+                            <SkeletonBlock className="adm-skeleton__meta-item" />
                           </div>
                         </div>
                         <div className="adm-skeleton__card-footer">
-                          <div className="adm-skeleton__status adm-skeleton" />
+                          <SkeletonBlock className="adm-skeleton__status" />
                           <div className="adm-skeleton__actions">
-                            <div className="adm-skeleton__action-btn adm-skeleton" />
+                            <SkeletonBlock className="adm-skeleton__action-btn" />
                           </div>
                         </div>
                       </article>
@@ -451,10 +534,18 @@ function ExperiencesAdministrationPage() {
                 <p className="adm-empty">Ninguna experiencia coincide con los filtros. Prueba con otros o límpialos.</p>
             ) : (
                 <div className={`adm-grid${view === "list" ? " adm-grid--list" : ""}`}>
-                  {filtered.map((exp) => (
+                  {filtered.map((exp, index) => (
                       <AdminExperienceCard
                           key={exp.id}
                           experience={exp}
+                          orderDisabled={orderSaving || filtered.length < 2}
+                          dropTarget={dropTarget === String(exp.id)}
+                          onDragTarget={setDropTarget}
+                          onMove={(targetId) => void moveExperience(String(exp.id), targetId)}
+                          onMoveByKey={(direction) => {
+                            const target = filtered[index + direction];
+                            if (target) void moveExperience(String(exp.id), String(target.id));
+                          }}
                           menuOpen={openMenuId === exp.id}
                           onToggleMenu={() => setOpenMenuId((id) => (id === exp.id ? null : exp.id))}
                           onEdit={(e) => navigate(EXPERIENCE_ROUTES.edit(e.id))}

@@ -19,35 +19,9 @@
 }
 
 /* ── Encabezado ── */
-.res-head {
-  background-color: #ffffff;
-  border-bottom: 1px solid #e8ecf0;
-  padding: 1.5rem 2.2rem 1.4rem;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.25rem;
-}
-
 .res-head__text {
   flex: 1 1 250px;
   min-width: 0;
-}
-
-.res-head__title {
-  margin: 0 0 0.3rem;
-  font-size: 1.7rem;
-  font-weight: 800;
-  color: #10243a;
-  letter-spacing: -0.3px;
-  line-height: 1.2;
-}
-
-.res-head__subtitle {
-  margin: 0;
-  font-size: 0.82rem;
-  color: #718096;
 }
 
 .res-head__actions {
@@ -121,9 +95,6 @@
 }
 
 /* ── Contenido ── */
-.res-content {
-  padding: 1.5rem 2.2rem 3rem;
-}
 
 /* ── Tarjetas de resumen ── */
 .res-stats {
@@ -717,6 +688,49 @@
   padding: 0.75rem 1.2rem;
 }
 
+.res-cancellation-trigger {
+  justify-content: space-between;
+}
+
+.res-cancellation-trigger[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.res-cancellation {
+  margin-top: 0.75rem;
+  padding: 1rem;
+  background-color: #f7fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.res-cancellation textarea {
+  box-sizing: border-box;
+}
+
+.res-cancellation p {
+  margin: 0.35rem 0 0;
+  font-size: 0.8rem;
+  color: #52667a;
+}
+
+.res-cancellation__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+.res-cancellation__actions button {
+  white-space: normal;
+}
+
+.res-cancellation__actions button:disabled,
+.res-cancellation-trigger:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
 /* ── Formularios de reservación ── */
 .res-form-builder {
   container-type: inline-size;
@@ -1253,15 +1267,8 @@
 }
 
 @media (max-width: 900px) {
-  .res-head {
-    flex-wrap: wrap;
-    padding: 1.25rem;
-  }
   .res-head__text {
     flex-basis: 100%;
-  }
-  .res-content {
-    padding: 1.25rem;
   }
   .res-detail-meta {
     grid-template-columns: 1fr;
@@ -1296,7 +1303,7 @@
   font-weight: 800;
 }
 
-.res-detail-title-row .res-head__title {
+.res-detail-title-row .admin-page-title {
   margin: 0;
 }
 
@@ -1707,3 +1714,17 @@
 
 .res-verdict__notice h3 { margin: 0 0 0.45rem; font-size: 0.95rem; }
 .res-verdict__notice p { margin: 0; font-size: 0.8rem; line-height: 1.45; }
+
+.res-stats-loading { margin-bottom: 20px; }
+
+.res-letter-discount__fields:disabled,
+.res-letter-discount__form > button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.res-letter-discount__recovery {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}

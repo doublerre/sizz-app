@@ -64,7 +64,7 @@ export interface ReservationResponse {
 export interface ReservationLetterDiscount {
   letterNumber: string;
   percentage: number;
-  reason: string;
+  reason: string | null;
 }
 
 export interface ReservationRequest {
@@ -77,6 +77,7 @@ export interface ReservationRequest {
   visitorCount: number;
   notes?: string | null;
   privacyAccepted: true;
+  privacyNoticeVersion: string;
   details?: { visitorTypeId: string; quantity: number }[] | null;
   formVersionId?: string | null;
   answers?: ReservationAnswers | null;
@@ -170,7 +171,6 @@ export interface ScheduleTemplate {
 }
 
 export interface ScheduleTemplateRequest {
-  activityId: string;
   dayOfWeek: number;
   startTime: string;
   endTime: string;
@@ -184,7 +184,6 @@ export interface GenerateSlotsRequest {
 }
 
 export interface TimeSlotExceptionRequest {
-  activityId: string;
   slotDate: string;
   startTime: string;
   endTime: string;
@@ -199,7 +198,6 @@ export interface TimeSlotUpdateRequest {
 }
 
 export interface TimeSlotClosureRequest {
-  activityId: string;
   fromDate: string;
   toDate: string;
   reason: string;
@@ -235,9 +233,9 @@ export const reservationsService = {
     return data.filter((visitorType) => visitorType.active);
   },
 
-  async getAvailability(activityId: string, date: string): Promise<AvailabilityResponse[]> {
+  async getAvailability(date: string): Promise<AvailabilityResponse[]> {
     const { data } = await api.get<AvailabilityResponse[]>("/time-slots/availability", {
-      params: { activityId, date },
+      params: { date },
     });
     return data.filter((slot) => slot.status === "AVAILABLE" && slot.slotsLeft > 0);
   },
@@ -333,9 +331,9 @@ export const reservationsService = {
     return data || null;
   },
 
-  async authorizeLetterDiscount(id: string, discount: ReservationLetterDiscount): Promise<ReservationLetterDiscount> {
-    const { data } = await api.put<ReservationLetterDiscount>(`/reservations/${encodeURIComponent(id)}/letter-discount`, {
-      ...discount, letterVerified: true,
+  async authorizeLetterDiscount(id: string, discount: FormData): Promise<ReservationLetterDiscount> {
+    const { data } = await api.put<ReservationLetterDiscount>(`/reservations/${encodeURIComponent(id)}/letter-discount`, discount, {
+      headers: { "Content-Type": undefined },
     });
     return data;
   },

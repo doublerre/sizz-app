@@ -15,31 +15,8 @@
 }
 
 /* ── Header ── */
-.user-admin__header {
-  background-color: #ffffff;
-  border-bottom: 1px solid #e4ebf2;
-  padding: 1.3rem 2.2rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
 .user-admin__header-text {
   flex: 1 1 auto;
-}
-
-.user-admin__title {
-  margin: 0 0 0.4rem;
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: #10243a;
-  line-height: 1.2;
-}
-
-.user-admin__subtitle {
-  margin: 0;
-  font-size: 0.82rem;
-  color: #708096;
 }
 
 .user-admin__new-btn {
@@ -70,7 +47,6 @@
 
 /* ── Content ── */
 .user-admin__content {
-  padding: 1.55rem 2.2rem 3rem;
   max-width: 100%;
 }
 
@@ -433,23 +409,6 @@
 }
 
 /* ── Skeleton Loading ── */
-@keyframes user-admin-skeleton-shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-
-.user-admin__skeleton {
-  background: linear-gradient(
-    90deg,
-    #e9eff4 25%,
-    #f4f8fb 50%,
-    #e9eff4 75%
-  );
-  background-size: 200% 100%;
-  animation: user-admin-skeleton-shimmer 1.5s infinite;
-  border-radius: 6px;
-}
-
 /* Skeleton para tarjetas de resumen */
 .user-admin__card--skeleton {
   display: flex;
@@ -563,12 +522,6 @@
 @media (max-width: 768px) {
   .user-admin__summary {
     grid-template-columns: 1fr;
-  }
-
-  .user-admin__header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1rem;
   }
 
   .user-admin__new-btn {

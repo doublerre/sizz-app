@@ -1,3 +1,4 @@
+import { usePortalContent } from "@/hooks/usePortalContent";
 import "./EventsPage.css"
 import { useState, useEffect } from "react";
 import type { CSSProperties } from "react";
@@ -22,6 +23,7 @@ function formatCost(cost: number): string {
 }
 
 export default function EventsPage() {
+    const content = usePortalContent("eventos");
     const [events, setEvents] = useState<ApiEvent[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -70,8 +72,8 @@ export default function EventsPage() {
             <header className="events-header">
                 <div className="container">
                     <p className="events-eyebrow">AGENDA ZIGZAG</p>
-                    <h1>Eventos para descubrir juntos</h1>
-                    <p className="events-subtitle">Actividades especiales, talleres y noches temáticas para toda la familia</p>
+                    <h1>{content?.title ?? "Eventos para descubrir juntos"}</h1>
+                    <p className="events-subtitle">{content?.description ?? "Actividades especiales, talleres y noches temáticas para toda la familia"}</p>
                 </div>
 
             </header>

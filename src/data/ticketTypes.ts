@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { Accessibility, Sun, User, Users } from 'lucide-react';
+import { Accessibility, User, Users } from 'lucide-react';
 
 export interface TicketType {
   key: string;
@@ -10,34 +10,16 @@ export interface TicketType {
 }
 
 export const TICKET_TYPES: TicketType[] = [
-  {
-    key: 'adulto',
-    label: 'Entrada general adulto',
-    detail: 'Acceso general · 18+',
-    color: 'var(--color-primary)',
-    icon: User,
-  },
-  {
-    key: 'infantil',
-    label: 'Entrada general infantil',
-    detail: 'De 3 a 17 años',
-    color: 'var(--color-success)',
-    icon: Users,
-  },
-  {
-    key: 'adultoMayor',
-    label: 'Adulto mayor',
-    detail: 'Con identificación vigente',
-    color: 'var(--color-warning)',
-    icon: Accessibility,
-  },
-  {
-    key: 'festival',
-    label: 'Festival de verano',
-    detail: 'Especial de temporada',
-    color: 'var(--color-danger)',
-    icon: Sun,
-  },
+  { key: 'niño', label: 'Niño', detail: 'Entrada general', color: 'var(--color-success)', icon: Users },
+  { key: 'niña', label: 'Niña', detail: 'Entrada general', color: 'var(--color-success)', icon: Users },
+  { key: 'adolescente', label: 'Adolescente', detail: 'Entrada general', color: 'var(--color-primary)', icon: User },
+  { key: 'adulto', label: 'Adulto', detail: 'Entrada general', color: 'var(--color-primary)', icon: User },
+  { key: 'adultos mayores', label: 'Adultos mayores', detail: 'Entrada general', color: 'var(--color-warning)', icon: Accessibility },
 ];
+
+export function getTicketType(visitorTypeName: string) {
+  const name = visitorTypeName.trim().toLocaleLowerCase('es-MX');
+  return TICKET_TYPES.find(({ key }) => key === name || (key === 'adultos mayores' && name === 'adulto mayor'));
+}
 
 export const TICKET_KEYS = TICKET_TYPES.map(({ key }) => key);

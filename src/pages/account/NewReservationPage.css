@@ -700,3 +700,8 @@
   background: #0868b7;
   color: #fff;
 }
+
+.reservation-privacy a {
+    color: #0868b7;
+    text-decoration: underline;
+}

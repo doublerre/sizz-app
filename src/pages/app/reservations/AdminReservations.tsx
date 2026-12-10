@@ -1,3 +1,7 @@
+import { describeAnswers, escapeCsvCell } from "./reservation-export";
+import { reservationFormsService } from "@/services/reservation-forms.service";
+import AdminSkeleton from "@/components/admin/AdminSkeleton";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import DateInput from "@/components/DateInput";
@@ -350,13 +354,21 @@ export default function AdminReservations() {
       "Respuestas dinámicas",
     ];
     try {
-      const allReservations = await reservationsService.listAllReservations(filters);
-      const answersById = new Map<string, unknown>();
+      const [allReservations, forms] = await Promise.all([
+        reservationsService.listAllReservations(filters),
+        reservationFormsService.list(),
+      ]);
+      const labelsByVersion = new Map(forms.flatMap((form) => (form.versions ?? []).map((version) => [
+        version.id,
+        new Map(version.sections.flatMap((section) => section.fields.map((field) => [field.id, field.label] as const))),
+      ] as const)));
+      const answersById = new Map<string, string>();
       for (let offset = 0; offset < allReservations.length; offset += 10) {
         const batch = allReservations.slice(offset, offset + 10);
         const results = await Promise.all(batch.map(async (reservation) => {
           const answers = await reservationsService.getReservationAnswers(reservation.id);
-          return [reservation.id, answers.answers] as const;
+          const labels = answers.formVersionId ? labelsByVersion.get(answers.formVersionId) : undefined;
+          return [reservation.id, describeAnswers(answers.answers, labels ?? new Map())] as const;
         }));
         results.forEach(([id, answers]) => answersById.set(id, answers));
       }
@@ -370,10 +382,10 @@ export default function AdminReservations() {
         String(reservation.visitorCount),
         reservationStatusLabels[reservation.status],
         reservation.notes ?? "",
-        JSON.stringify(answersById.get(reservation.id) ?? {}),
+        answersById.get(reservation.id) ?? "",
       ]);
       const csv = [headers, ...rows]
-        .map((row) => row.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(","))
+        .map((row) => row.map(escapeCsvCell).join(","))
         .join("\n");
       const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
@@ -400,33 +412,33 @@ export default function AdminReservations() {
 
   return (
     <div className="res-page">
-      <header className="res-head">
+      <AdminPageHeader>
         <div className="res-head__text">
-          <h1 className="res-head__title">Solicitudes de reservación</h1>
-          <p className="res-head__subtitle">
+          <h1 className="admin-page-title">Solicitudes de reservación</h1>
+          <p className="admin-page-subtitle">
             Revisa respuestas y emite un dictamen.
           </p>
         </div>
         <div className="res-head__actions">
-          <Link className="res-btn-secondary" to="/app/reservaciones/agenda">
+          <Link className="admin-page-action res-btn-secondary" to="/app/reservaciones/agenda">
             Gestionar agenda
           </Link>
           <Link
-            className="res-btn-secondary"
+            className="admin-page-action res-btn-secondary"
             to="/app/reservaciones/formularios"
           >
             <FileText size={16} strokeWidth={2.6} />
             Gestionar formularios
           </Link>
-          <button className="res-btn-primary" onClick={() => void handleExport()} disabled={loading}>
+          <button className="admin-page-action res-btn-primary" onClick={() => void handleExport()} disabled={loading}>
             <Download size={16} strokeWidth={2.6} />
             Exportar respuestas
           </button>
         </div>
-      </header>
+      </AdminPageHeader>
 
-      <div className="res-content res-requests-content">
-        <SummaryCards counts={summary} />
+      <div className="admin-page-body res-content res-requests-content">
+        {loading ? <div className="res-stats-loading"><AdminSkeleton label="Cargando resumen de solicitudes…" variant="stats" /></div> : <SummaryCards counts={summary} />}
         <p className="res-section__count">Los indicadores y la exportación incluyen todos los resultados de los filtros.</p>
 
         {/* Filtros */}
@@ -495,14 +507,14 @@ export default function AdminReservations() {
           <h2 id="res-requests-title" className="res-section__title">
             Solicitudes
           </h2>
-          <p className="res-section__count">
+          {!loading && <p className="res-section__count">
             {response?.totalElements ?? 0} registro{response?.totalElements !== 1 ? "s" : ""} encontrado
             {response?.totalElements !== 1 ? "s" : ""}
-          </p>
-          {loading && <p className="res-empty">Cargando reservaciones…</p>}
+          </p>}
+          {loading && <AdminSkeleton label="Cargando reservaciones…" count={6} />}
           {error && <p className="res-empty" role="alert">{error} <button type="button" onClick={reload}>Reintentar</button></p>}
 
-          <div className="res-table-card">
+          {!loading && <div className="res-table-card">
             <div className="res-table-wrap">
               <table className="res-table">
                 <thead>
@@ -517,7 +529,7 @@ export default function AdminReservations() {
                   </tr>
                 </thead>
                 <tbody>
-                  {!loading && !error && paged.map((r) => (
+                  {!error && paged.map((r) => (
                     <tr key={r.id}>
                       <td>
                         <Link
@@ -550,7 +562,7 @@ export default function AdminReservations() {
               </table>
             </div>
 
-            {!loading && !error && paged.length === 0 && (
+            {!error && paged.length === 0 && (
               <p className="res-empty">
                 No hay solicitudes que coincidan con los filtros.
               </p>
@@ -563,7 +575,7 @@ export default function AdminReservations() {
               pageSize={pageSize}
               onPageChange={setPage}
             />
-          </div>
+          </div>}
         </section>
       </div>
     </div>

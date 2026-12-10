@@ -1,3 +1,6 @@
+import { adminParametersService } from "@/services/admin.parameters.service";
+import AdminSkeleton from "@/components/admin/AdminSkeleton";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, CalendarDays, CalendarPlus, CalendarRange, RefreshCw } from "lucide-react";
@@ -7,15 +10,10 @@ import { useToast } from "@/context/useToast";
 import { useApiResource } from "@/hooks/useApiResource";
 import { reservationsService, type ScheduleTemplateRequest, type TimeSlotStatus, type TimeSlotHistoryResponse } from "@/services/reservations.service";
 import { dateLabel } from "./reservations.data";
+import { describeSlotChanges, slotActionLabels, slotStatusLabels } from "./reservation-history";
 import "./reservations.css";
 
 const weekdayNames = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
-const slotStatusLabels: Record<TimeSlotStatus, string> = {
-  AVAILABLE: "Disponible",
-  CLOSED: "Cerrado",
-  FULL: "Sin cupo",
-};
-
 function localDate(date: Date): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
@@ -65,23 +63,18 @@ export default function AdminReservationSchedule() {
   const [generating, setGenerating] = useState(false);
   const [generateFrom, setGenerateFrom] = useState(() => dateOffset(0));
   const [generateTo, setGenerateTo] = useState(() => dateOffset(30));
-  const [activityFilter, setActivityFilter] = useState("");
   const [selectedTemplateId, setSelectedTemplateId] = useState("");
   const [fromDate, setFromDate] = useState(dateOffset(0));
   const [toDate, setToDate] = useState(dateOffset(30));
   const [templateId, setTemplateId] = useState("");
-  const [activityId, setActivityId] = useState("");
   const [dayOfWeek, setDayOfWeek] = useState(1);
   const [startTime, setStartTime] = useState("09:00");
   const [endTime, setEndTime] = useState("10:00");
-  const [maxCapacity, setMaxCapacity] = useState(30);
   const [saving, setSaving] = useState(false);
-  const [exceptionActivityId, setExceptionActivityId] = useState("");
   const [exceptionDate, setExceptionDate] = useState(dateOffset(1));
   const [exceptionStart, setExceptionStart] = useState("09:00");
   const [exceptionEnd, setExceptionEnd] = useState("10:00");
-  const [exceptionCapacity, setExceptionCapacity] = useState(30);
-  const [closureActivityId, setClosureActivityId] = useState("");
+  const [exceptionCapacity, setExceptionCapacity] = useState<number | undefined>();
   const [closureFrom, setClosureFrom] = useState(dateOffset(1));
   const [closureTo, setClosureTo] = useState(dateOffset(1));
   const [closureReason, setClosureReason] = useState("");
@@ -93,6 +86,7 @@ export default function AdminReservationSchedule() {
   const [historySlot, setHistorySlot] = useState("");
   const [slotHistory, setSlotHistory] = useState<TimeSlotHistoryResponse[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyError, setHistoryError] = useState(false);
   const historyRequest = useRef(0);
   const slotEditorHeading = useRef<HTMLHeadingElement>(null);
   const historyHeading = useRef<HTMLHeadingElement>(null);
@@ -110,34 +104,29 @@ export default function AdminReservationSchedule() {
     if (view === "templates" && templateId) templateHeading.current?.focus();
   }, [templateId, view]);
 
-  const loadActivities = useCallback(() => reservationsService.getActivities(), []);
-  const { data: activities } = useApiResource(loadActivities);
+  const { data: maxCapacity, error: capacityError, reload: reloadCapacity } = useApiResource(adminParametersService.museumCapacity);
   const loadTemplates = useCallback(() => reservationsService.getScheduleTemplates(), []);
   const { data: templates, loading: templatesLoading, error: templatesError, reload: reloadTemplates } = useApiResource(loadTemplates);
   const loadSlots = useCallback(() => {
     if (!fromDate || !toDate || fromDate > toDate) return Promise.resolve([]);
-    return reservationsService.getTimeSlots(fromDate, toDate, activityFilter || undefined);
-  }, [activityFilter, fromDate, toDate]);
+    return reservationsService.getTimeSlots(fromDate, toDate);
+  }, [fromDate, toDate]);
   const { data: slots, loading: slotsLoading, error: slotsError, reload: reloadSlots } = useApiResource(loadSlots);
 
   const resetTemplateForm = () => {
     setTemplateId("");
-    setActivityId("");
     setDayOfWeek(1);
     setStartTime("09:00");
     setEndTime("10:00");
-    setMaxCapacity(30);
   };
 
   const editTemplate = async (id: string) => {
     try {
       const template = await reservationsService.getScheduleTemplate(id);
       setTemplateId(template.id);
-      setActivityId(template.activityId ?? "");
       setDayOfWeek(template.dayOfWeek);
       setStartTime(template.startTime.slice(0, 5));
       setEndTime(template.endTime.slice(0, 5));
-      setMaxCapacity(template.maxCapacity);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "No se pudo cargar la plantilla.");
     }
@@ -145,17 +134,13 @@ export default function AdminReservationSchedule() {
 
   const saveTemplate = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!activityId) {
-      toast.error("Selecciona una actividad.");
-      return;
-    }
+    if (!maxCapacity) return;
     if (startTime >= endTime) {
       toast.error("La hora de fin debe ser posterior a la hora de inicio.");
       return;
     }
     setSaving(true);
     const request: ScheduleTemplateRequest = {
-      activityId,
       dayOfWeek,
       startTime: localTime(startTime),
       endTime: localTime(endTime),
@@ -201,11 +186,9 @@ export default function AdminReservationSchedule() {
     try {
       const generated = await reservationsService.generateSlots(selected.id, { fromDate: generateFrom, toDate: generateTo });
       toast.success(`Se generaron ${generated.length} franjas nuevas.`);
-      const nextActivityFilter = selected.activityId ?? "";
-      if (fromDate === generateFrom && toDate === generateTo && activityFilter === nextActivityFilter) reloadSlots();
+      if (fromDate === generateFrom && toDate === generateTo) reloadSlots();
       setFromDate(generateFrom);
       setToDate(generateTo);
-      setActivityFilter(nextActivityFilter);
       setView("slots");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "No se pudieron generar las franjas.");
@@ -228,18 +211,17 @@ export default function AdminReservationSchedule() {
 
   const createException = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!exceptionActivityId || exceptionStart >= exceptionEnd) {
-      toast.error("Selecciona una actividad y un horario válido.");
+    if (!maxCapacity || exceptionStart >= exceptionEnd) {
+      toast.error("Selecciona un horario válido.");
       return;
     }
     setSaving(true);
     try {
       await reservationsService.createTimeSlotException({
-        activityId: exceptionActivityId,
         slotDate: exceptionDate,
         startTime: localTime(exceptionStart),
         endTime: localTime(exceptionEnd),
-        maxCapacity: exceptionCapacity,
+        maxCapacity: exceptionCapacity ?? maxCapacity,
       });
       toast.success("Se creó la franja extraordinaria.");
       reloadSlots();
@@ -252,14 +234,13 @@ export default function AdminReservationSchedule() {
 
   const closeRange = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!closureActivityId || closureFrom > closureTo) {
-      toast.error("Selecciona una actividad y un rango de fechas válido.");
+    if (closureFrom > closureTo) {
+      toast.error("Selecciona un rango de fechas válido.");
       return;
     }
     setSaving(true);
     try {
       const closed = await reservationsService.closeTimeSlots({
-        activityId: closureActivityId,
         fromDate: closureFrom,
         toDate: closureTo,
         reason: closureReason.trim(),
@@ -317,12 +298,13 @@ export default function AdminReservationSchedule() {
     setSlotToEdit("");
     setHistorySlot(slotId);
     setSlotHistory([]);
+    setHistoryError(false);
     setHistoryLoading(true);
     try {
       const entries = await reservationsService.getTimeSlotHistory(slotId);
       if (request === historyRequest.current) setSlotHistory(entries);
-    } catch (error) {
-      if (request === historyRequest.current) toast.error(error instanceof Error ? error.message : "No se pudo cargar el historial de la franja.");
+    } catch {
+      if (request === historyRequest.current) setHistoryError(true);
     } finally {
       if (request === historyRequest.current) setHistoryLoading(false);
     }
@@ -331,17 +313,19 @@ export default function AdminReservationSchedule() {
 
   return (
     <div className="res-page">
-      <header className="res-head">
+      <AdminPageHeader>
         <div className="res-head__text">
-          <h1 className="res-head__title">Agenda de reservaciones</h1>
-          <p className="res-head__subtitle">Consulta horarios y cupos para las visitas.</p>
+          <h1 className="admin-page-title">Agenda de reservaciones</h1>
+          <p className="admin-page-subtitle">Consulta horarios y cupos para las visitas.</p>
         </div>
         <div className="res-head__actions">
-          <Link className="res-btn-secondary" to="/app/reservaciones"><ArrowLeft size={16} /> Reservaciones</Link>
+          <Link className="admin-page-action res-btn-secondary" to="/app/reservaciones"><ArrowLeft size={16} /> Reservaciones</Link>
         </div>
-      </header>
+      </AdminPageHeader>
 
-      <div className="res-content res-schedule-layout">
+      <div className="admin-page-body res-content res-schedule-layout">
+        {maxCapacity === 0 && <p role="alert">Define el aforo máximo del museo en <Link to="/app/configuracion">Configuración</Link>.</p>}
+        {capacityError && <p role="alert">{capacityError} <button type="button" onClick={reloadCapacity}>Reintentar</button></p>}
         <nav className="res-schedule-nav" aria-label="Secciones de la agenda">
           {scheduleViews.map(({ id, label, icon: Icon }) => (
             <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)}>
@@ -354,25 +338,19 @@ export default function AdminReservationSchedule() {
           <section className="res-card" aria-labelledby="agenda-slots-title">
             <h2 className="res-detail-section-title" id="agenda-slots-title">Franjas de reservación</h2>
             <div className="res-schedule-generation res-schedule-filters">
-              <label>Actividad
-                <select value={activityFilter} onChange={(event) => setActivityFilter(event.target.value)}>
-                  <option value="">Todas</option>
-                  {(activities ?? []).map((activity) => <option key={activity.id} value={activity.id}>{activity.name}</option>)}
-                </select>
-              </label>
               <ScheduleDate id="agenda-from" label="Desde" value={fromDate} onChange={setFromDate} max={toDate || undefined} />
               <ScheduleDate id="agenda-to" label="Hasta" value={toDate} onChange={setToDate} min={fromDate || undefined} />
               <button type="button" className="res-btn-secondary" onClick={reloadSlots}><RefreshCw size={14} /> Actualizar</button>
             </div>
 
             {(!fromDate || !toDate || fromDate > toDate) && <p className="res-empty" role="status">Selecciona un rango de fechas para consultar las franjas.</p>}
-            {slotsLoading && <p>Cargando franjas…</p>}
+            {slotsLoading && <AdminSkeleton label="Cargando franjas…" />}
             {slotsError && <p className="res-empty" role="alert">{slotsError}</p>}
             {slotToEdit && <form className="res-schedule-form res-slot-editor" onSubmit={saveSlot}>
               <h3 className="res-detail-section-title" ref={slotEditorHeading} tabIndex={-1}>Editar franja</h3>
               <label>Inicio<input type="time" required value={slotStart} onChange={(event) => setSlotStart(event.target.value)} /></label>
               <label>Fin<input type="time" required value={slotEnd} onChange={(event) => setSlotEnd(event.target.value)} /></label>
-              <label>Cupo<input type="number" min={slots?.find((slot) => slot.slotId === slotToEdit)?.reservedCount ?? 0} required value={slotCapacity} onChange={(event) => setSlotCapacity(Number(event.target.value))} /></label>
+              <label>Cupo<input type="number" min={Math.max(1, slots?.find((slot) => slot.slotId === slotToEdit)?.reservedCount ?? 0)} max={maxCapacity ?? undefined} required value={slotCapacity} onChange={(event) => setSlotCapacity(Number(event.target.value))} /></label>
               <label>Motivo<input maxLength={500} value={slotReason} onChange={(event) => setSlotReason(event.target.value)} /></label>
               <div className="res-schedule-actions">
                 <button type="submit" className="res-btn-primary" disabled={saving}>{saving ? "Guardando…" : "Guardar franja"}</button>
@@ -382,22 +360,23 @@ export default function AdminReservationSchedule() {
             {historySlot && <section className="res-history">
               <h3 ref={historyHeading} tabIndex={-1}>Historial de franja</h3>
               <button type="button" className="res-btn-secondary" onClick={() => setHistorySlot("")}>Cerrar historial</button>
-              {historyLoading ? <p>Cargando historial…</p> : slotHistory.length === 0 ? <p>Sin cambios registrados.</p> : <ul>{slotHistory.map((entry) => <li key={entry.id}>
-                <strong>{entry.action}</strong>
+              {historyLoading ? <AdminSkeleton label="Cargando historial…" count={2} /> : historyError ? (
+                <p role="alert">No se pudo cargar el historial de la franja.</p>
+              ) : slotHistory.length === 0 ? <p>Sin cambios registrados.</p> : <ul>{slotHistory.map((entry) => <li key={entry.id}>
+                <strong>{Object.hasOwn(slotActionLabels, entry.action) ? slotActionLabels[entry.action] : "Cambio en la franja"}</strong>
                 <span>{new Date(entry.createdAt).toLocaleString("es-MX")}</span>
                 {entry.reason && <small>{entry.reason}</small>}
-                {entry.changesJson && <small>{entry.changesJson}</small>}
+                {describeSlotChanges(entry.changesJson).map((change) => <small key={change}>{change}</small>)}
               </li>)}</ul>}
             </section>}
             {!slotsLoading && !slotsError && Boolean(slots?.length) && (
             <div className="res-table-wrap">
               <table className="res-table">
-                <thead><tr><th>Fecha</th><th>Horario</th><th>Actividad</th><th>Cupo</th><th>Estado</th><th>Acción</th></tr></thead>
+                <thead><tr><th>Fecha</th><th>Horario</th><th>Cupo</th><th>Estado</th><th>Acción</th></tr></thead>
                 <tbody>
                   {(slots ?? []).map((slot) => <tr key={slot.slotId}>
                     <td>{dateLabel(slot.slotDate)}</td>
                     <td>{slot.startTime.slice(0, 5)}–{slot.endTime.slice(0, 5)}</td>
-                    <td>{slot.activityName ?? "—"}</td>
                     <td>{slot.reservedCount}/{slot.maxCapacity} ({slot.slotsLeft} libres)</td>
                     <td><span className={`res-status ${slotStatusStyles[slot.status]}`}>{slotStatusLabels[slot.status]}</span></td>
                     <td>
@@ -433,12 +412,6 @@ export default function AdminReservationSchedule() {
             <h2 ref={templateHeading} tabIndex={-1} className="res-detail-section-title">Plantillas semanales</h2>
             <p className="res-schedule-intro">Define los horarios que se repiten cada semana.</p>
             <form className="res-schedule-form" onSubmit={saveTemplate}>
-              <label>Actividad
-                <select value={activityId} required onChange={(event) => setActivityId(event.target.value)}>
-                  <option value="">Selecciona actividad</option>
-                  {(activities ?? []).map((activity) => <option key={activity.id} value={activity.id}>{activity.name}</option>)}
-                </select>
-              </label>
               <label>Día de la semana
                 <select value={dayOfWeek} onChange={(event) => setDayOfWeek(Number(event.target.value))}>
                   {weekdayNames.map((day, index) => <option key={day} value={index + 1}>{day}</option>)}
@@ -446,9 +419,9 @@ export default function AdminReservationSchedule() {
               </label>
               <label>Hora de inicio<input type="time" required value={startTime} onChange={(event) => setStartTime(event.target.value)} /></label>
               <label>Hora de fin<input type="time" required value={endTime} onChange={(event) => setEndTime(event.target.value)} /></label>
-              <label>Cupo máximo<input type="number" min={1} step={1} required value={maxCapacity} onChange={(event) => setMaxCapacity(Number(event.target.value))} /></label>
+              <label>Cupo máximo<input type="number" readOnly value={maxCapacity ?? ""} /></label>
               <div className="res-schedule-actions">
-                <button className="res-btn-primary" type="submit" disabled={saving}>{saving ? "Guardando…" : templateId ? "Actualizar plantilla" : "Crear plantilla"}</button>
+                <button className="res-btn-primary" type="submit" disabled={saving || !maxCapacity}>{saving ? "Guardando…" : templateId ? "Actualizar plantilla" : "Crear plantilla"}</button>
                 {templateId && <button className="res-btn-secondary" type="button" onClick={resetTemplateForm}>Cancelar edición</button>}
               </div>
             </form>
@@ -457,11 +430,11 @@ export default function AdminReservationSchedule() {
               <h3>Plantillas activas</h3>
               <button type="button" className="res-btn-secondary" onClick={reloadTemplates} aria-label="Actualizar plantillas"><RefreshCw size={14} /></button>
             </div>
-            {templatesLoading && <p>Cargando plantillas…</p>}
+            {templatesLoading && <AdminSkeleton label="Cargando plantillas…" />}
             {templatesError && <p className="res-empty" role="alert">{templatesError}</p>}
-            {templates?.map((template) => (
+            {!templatesLoading && templates?.map((template) => (
               <article className="res-template-row" key={template.id}>
-                <div><strong>{template.activityName ?? "Actividad"} · {weekdayNames[template.dayOfWeek - 1] ?? `Día ${template.dayOfWeek}`}</strong><span>{template.startTime.slice(0, 5)}–{template.endTime.slice(0, 5)} · cupo {template.maxCapacity}</span></div>
+                <div><strong>{weekdayNames[template.dayOfWeek - 1] ?? `Día ${template.dayOfWeek}`}</strong><span>{template.startTime.slice(0, 5)}–{template.endTime.slice(0, 5)} · cupo {template.maxCapacity}</span></div>
                 <div className="res-template-actions">
                   <button type="button" className="res-btn-secondary" onClick={() => void editTemplate(template.id)}>Editar</button>
                   <button type="button" className="res-btn-secondary" onClick={() => void deactivateTemplate(template.id)}>Desactivar</button>
@@ -489,7 +462,7 @@ export default function AdminReservationSchedule() {
                 <label>Plantilla
                   <select value={selectedTemplateId} onChange={(event) => setSelectedTemplateId(event.target.value)}>
                     <option value="">Selecciona plantilla</option>
-                    {(templates ?? []).map((template) => <option key={template.id} value={template.id}>{template.activityName} · {weekdayNames[template.dayOfWeek - 1]}</option>)}
+                    {(templates ?? []).map((template) => <option key={template.id} value={template.id}>{weekdayNames[template.dayOfWeek - 1]} · {template.startTime.slice(0, 5)}–{template.endTime.slice(0, 5)}</option>)}
                   </select>
                 </label>
                 <ScheduleDate id="generate-from" label="Desde" value={generateFrom} onChange={setGenerateFrom} max={generateTo || undefined} />
@@ -499,23 +472,15 @@ export default function AdminReservationSchedule() {
             )}
             {adjustment === "exception" && (
               <form className="res-schedule-form" onSubmit={createException}>
-                <label>Actividad<select required value={exceptionActivityId} onChange={(event) => setExceptionActivityId(event.target.value)}>
-                  <option value="">Selecciona actividad</option>
-                  {(activities ?? []).filter((activity) => activity.active && activity.isReservable).map((activity) => <option key={activity.id} value={activity.id}>{activity.name}</option>)}
-                </select></label>
                 <ScheduleDate id="exception-date" label="Fecha" value={exceptionDate} onChange={setExceptionDate} min={dateOffset(1)} />
                 <label>Inicio<input type="time" required value={exceptionStart} onChange={(event) => setExceptionStart(event.target.value)} /></label>
                 <label>Fin<input type="time" required value={exceptionEnd} onChange={(event) => setExceptionEnd(event.target.value)} /></label>
-                <label>Cupo<input type="number" min={1} required value={exceptionCapacity} onChange={(event) => setExceptionCapacity(Number(event.target.value))} /></label>
-                <button type="submit" className="res-btn-primary" disabled={saving}>{saving ? "Guardando…" : "Añadir horario"}</button>
+                <label>Cupo<input type="number" min={1} max={maxCapacity ?? undefined} required value={exceptionCapacity ?? maxCapacity ?? ""} onChange={(event) => setExceptionCapacity(Number(event.target.value))} /></label>
+                <button type="submit" className="res-btn-primary" disabled={saving || !maxCapacity}>{saving ? "Guardando…" : "Añadir horario"}</button>
               </form>
             )}
             {adjustment === "close" && (
               <form className="res-schedule-form" onSubmit={closeRange}>
-                <label>Actividad<select required value={closureActivityId} onChange={(event) => setClosureActivityId(event.target.value)}>
-                  <option value="">Selecciona actividad</option>
-                  {(activities ?? []).map((activity) => <option key={activity.id} value={activity.id}>{activity.name}</option>)}
-                </select></label>
                 <ScheduleDate id="closure-from" label="Desde" value={closureFrom} onChange={setClosureFrom} max={closureTo || undefined} />
                 <ScheduleDate id="closure-to" label="Hasta" value={closureTo} onChange={setClosureTo} min={closureFrom || undefined} />
                 <label>Motivo<input required maxLength={500} value={closureReason} onChange={(event) => setClosureReason(event.target.value)} /></label>

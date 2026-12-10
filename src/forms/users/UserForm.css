@@ -16,16 +16,6 @@
 }
 
 /* ── Encabezado ── */
-.usr-form-head {
-  background-color: #ffffff;
-  border-bottom: 1px solid #e4ebf2;
-  padding: 1.3rem 2.2rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-}
-
 .usr-form-head__left {
   display: flex;
   align-items: center;
@@ -50,20 +40,6 @@
 .usr-form-back-btn:hover {
   background-color: #e2e8f0;
   color: #10243a;
-}
-
-.usr-form-head__title {
-  margin: 0 0 0.25rem;
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: #10243a;
-  line-height: 1.2;
-}
-
-.usr-form-head__subtitle {
-  margin: 0;
-  font-size: 0.82rem;
-  color: #708096;
 }
 
 .usr-form-head__actions {
@@ -159,7 +135,6 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 350px;
   gap: 1.8rem;
-  padding: 1.55rem 2.2rem 3rem;
   align-items: start;
 }
 
@@ -563,13 +538,6 @@
 @media (max-width: 992px) {
   .usr-form-layout {
     grid-template-columns: 1fr;
-    padding: 1.2rem 1.2rem 2.5rem;
-  }
-
-  .usr-form-head {
-    padding: 1.1rem 1.2rem;
-    flex-direction: column;
-    align-items: flex-start;
   }
 
   .usr-form-head__actions {

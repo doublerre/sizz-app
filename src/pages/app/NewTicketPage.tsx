@@ -1,5 +1,7 @@
+import { adminParametersService } from "@/services/admin.parameters.service";
+import AdminSkeleton from "@/components/admin/AdminSkeleton";
 import { useCallback, useState, type FormEvent } from "react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import DateInput from "@/components/DateInput";
 import { useToast } from "@/context/useToast";
 import { apiMessage, useApiResource } from "@/hooks/useApiResource";
@@ -29,21 +31,19 @@ function TariffOptions({ options, saved, generalLabel }: {
 const money = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" });
 const dateFormat = new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeZone: "UTC" });
 
-function NewTicketPage({ tariff, activities, visitorTypes, startSeasonal }: {
+function NewTicketPage({ tariff, visitorTypes, capacity }: {
   tariff: Tariff | null;
-  startSeasonal: boolean;
-  activities: CatalogOption[];
+  capacity: number;
   visitorTypes: CatalogOption[];
 }) {
   const navigate = useNavigate();
   const toast = useToast();
-  const [activityId, setActivityId] = useState(tariff ? tariff.activityId ?? generalScope : startSeasonal ? generalScope : "");
-  const [visitorTypeId, setVisitorTypeId] = useState(tariff ? tariff.visitorTypeId ?? generalScope : startSeasonal ? generalScope : "");
-  const [seasonSpecial, setSeasonSpecial] = useState(tariff?.seasonSpecial ?? startSeasonal);
+  const [visitorTypeId, setVisitorTypeId] = useState(tariff ? tariff.visitorTypeId ?? generalScope : "");
+  const seasonSpecial = tariff?.seasonSpecial ?? false;
   const [ticketName, setTicketName] = useState(tariff?.ticketName ?? "");
   const [internalCode, setInternalCode] = useState(tariff?.internalCode ?? "");
   const [description, setDescription] = useState(tariff?.description ?? "");
-  const [totalCapacity, setTotalCapacity] = useState(tariff?.totalCapacity?.toString() ?? "");
+  const totalCapacity = seasonSpecial ? tariff?.totalCapacity : capacity;
   const [maxPerSale, setMaxPerSale] = useState(tariff?.maxPerSale?.toString() ?? "");
   const [saleStartsOn, setSaleStartsOn] = useState(tariff?.saleStartsOn ?? "");
   const [saleEndsOn, setSaleEndsOn] = useState(tariff?.saleEndsOn ?? "");
@@ -73,7 +73,7 @@ function NewTicketPage({ tariff, activities, visitorTypes, startSeasonal }: {
     setSaving(true);
     try {
       const request = {
-        activityId: activityId === generalScope ? null : activityId,
+        activityId: tariff?.activityId ?? null,
         visitorTypeId: visitorTypeId === generalScope ? null : visitorTypeId,
         price: amount, validFrom, validUntil: validUntil || null,
         seasonSpecial, ticketName: ticketName.trim() || null,
@@ -110,35 +110,15 @@ function NewTicketPage({ tariff, activities, visitorTypes, startSeasonal }: {
               <span>Código interno</span>
               <input required={seasonSpecial} maxLength={40} value={internalCode} onChange={(event) => setInternalCode(event.target.value)} />
             </label>
-            <label className="tickets-admin__field">
-              <span>Categoría</span>
-              <select value={seasonSpecial ? "season" : "permanent"} onChange={(event) => {
-                  const seasonal = event.target.value === "season";
-                  setSeasonSpecial(seasonal);
-                  if (!seasonal && activityId === generalScope) setActivityId("");
-                  if (!seasonal && visitorTypeId === generalScope) setVisitorTypeId("");
-                }}>
-                <option value="permanent">Permanente</option>
-                <option value="season">Especial de temporada</option>
-              </select>
-            </label>
-            <label className="tickets-admin__field">
-              <span>Descripción</span>
-              <input maxLength={500} value={description} onChange={(event) => setDescription(event.target.value)} />
-            </label>
-          </div>
-          <div className="tickets-admin__form-grid tickets-admin__form-grid--audience">
-            <label className="tickets-admin__field">
-              <span>Actividad</span>
-              <select required value={activityId} onChange={(event) => setActivityId(event.target.value)}>
-                <TariffOptions options={activities} generalLabel={seasonSpecial ? "Actividad general" : undefined} saved={tariff?.activityId ? { id: tariff.activityId, name: tariff.activityName } : undefined} />
-              </select>
-            </label>
-            <label className="tickets-admin__field">
+            <label className="tickets-admin__field tickets-admin__field--full">
               <span>Tipo de visitante</span>
               <select required value={visitorTypeId} onChange={(event) => setVisitorTypeId(event.target.value)}>
                 <TariffOptions options={visitorTypes} generalLabel={seasonSpecial ? "Público general" : undefined} saved={tariff?.visitorTypeId ? { id: tariff.visitorTypeId, name: tariff.visitorTypeName } : undefined} />
               </select>
+            </label>
+            <label className="tickets-admin__field tickets-admin__field--full">
+              <span>Descripción</span>
+              <input maxLength={500} value={description} onChange={(event) => setDescription(event.target.value)} />
             </label>
           </div>
           <h3 className="tickets-admin__form-section-title">Precio y disponibilidad</h3>
@@ -149,7 +129,7 @@ function NewTicketPage({ tariff, activities, visitorTypes, startSeasonal }: {
             </label>
             <label className="tickets-admin__field">
               <span>Cupo total</span>
-              <input required={seasonSpecial} type="number" min={1} max={2147483647} step={1} value={totalCapacity} onChange={(event) => setTotalCapacity(event.target.value)} />
+              <input type="number" readOnly value={totalCapacity ?? ""} />
             </label>
             <label className="tickets-admin__field">
               <span>Máximo por venta</span>
@@ -200,7 +180,7 @@ function NewTicketPage({ tariff, activities, visitorTypes, startSeasonal }: {
           <span className={`tickets-admin__status tickets-admin__status--${seasonSpecial ? "season" : "active"}`}>
             {seasonSpecial ? "Temporada" : "Permanente"}
           </span>
-          <h3>{ticketName.trim() || activities.find(({ id }) => id === activityId)?.name || "Nombre del boleto"}</h3>
+          <h3>{ticketName.trim() || tariff?.activityName || "Entrada general"}</h3>
           <strong>{price && Number.isFinite(Number(price)) ? money.format(Number(price)) : "—"}</strong>
           {description.trim() && <p>{description}</p>}
           {validFrom && (
@@ -224,19 +204,18 @@ function NewTicketPage({ tariff, activities, visitorTypes, startSeasonal }: {
 
 export function NewTicketRoute() {
   const { tariffId } = useParams();
-  const [params] = useSearchParams();
-  const startSeasonal = !tariffId && params.get("tipo") === "temporada";
   const load = useCallback(async () => {
-    const [tariff, activities, visitorTypes] = await Promise.all([
+    const [tariff, visitorTypes, capacity] = await Promise.all([
       tariffId ? catalogService.getTariff(tariffId) : Promise.resolve(null),
-      catalogService.getTariffActivities(),
       catalogService.getVisitorTypes(),
+      adminParametersService.museumCapacity(),
     ]);
-    return { tariff, activities, visitorTypes };
+    return { tariff, capacity, visitorTypes: visitorTypes.filter(option => ["NINO", "NINA", "ADOLESCENTE", "ADULTO", "ADULTO_MAYOR"].includes(option.code)) };
   }, [tariffId]);
   const { data, loading, error, reload } = useApiResource(load);
 
-  if (loading) return <p role="status">Cargando tarifa y catálogos…</p>;
+  if (loading) return <AdminSkeleton label="Cargando tarifa y catálogos…" variant="form" />;
   if (error) return <div role="alert">{error} <button type="button" onClick={reload}>Reintentar</button></div>;
-  return data && <NewTicketPage key={tariffId ?? (startSeasonal ? "season" : "new")} {...data} startSeasonal={startSeasonal} />;
+  if (data && !data.capacity) return <p role="alert">Define el aforo máximo del museo en <Link to="/app/configuracion">Configuración</Link> para guardar boletos.</p>;
+  return data && <NewTicketPage key={tariffId ?? "new"} {...data} />;
 }
