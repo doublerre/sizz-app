@@ -1,4 +1,6 @@
-
+import PrivacyNoticePage from "@/pages/public/PrivacyNoticePage";
+import { lazy, Suspense } from "react";
+import { AdminLoadingPage } from "@/components/admin/AdminSkeleton";
 import { Routes, Route } from "react-router-dom";
 import HomePage from "@/pages/public/HomePage";
 import ExperiencesPage from "@/pages/public/ExperiencesPage";
@@ -17,7 +19,10 @@ import AdminReservationDetail from "@/pages/app/reservations/AdminReservationDet
 import AdminReservationForms from "@/pages/app/reservations/AdminReservationForms.tsx";
 import AdminReservationSchedule from "@/pages/app/reservations/AdminReservationSchedule.tsx";
 import EventsAdminPage from "@/pages/app/EventsAdminPage.tsx";
+import TicketsAdminPage from "@/pages/app/TicketsAdminPage.tsx";
+import { NewTicketRoute } from "@/pages/app/NewTicketPage.tsx";
 import EventParticipantsPage from "@/pages/app/EventParticipantsPage.tsx";
+import EventFormEditorPage from "@/pages/app/EventFormEditorPage";
 import MyReservationsPage from "@/pages/account/MyReservationsPage.tsx";
 import AccountReservationDetailPage from "@/pages/account/AccountReservationDetailPage.tsx";
 import NewReservationPage from "@/pages/account/NewReservationPage.tsx";
@@ -36,11 +41,9 @@ import StartShift from "@/pages/OpenShift";
 import PrivateRoute from "@/components/PrivateRoute";
 
 import ExperiencesAdministrationPage from "@/pages/app/ExperiencesAdministrationPage";
-import NewExperience from "@/forms/experiences/NewExperience";
 import EditExperience from "@/forms/experiences/EditExperience";
 import AdminDashboard from "@/pages/app/AdminDashboard";
 import UserAdminPage from "@/pages/app/UserAdminPage";
-import UserForm from "@/forms/users/UserForm";
 import ForgotPasswordPage from "@/pages/auth/ForgotPasswordPage";
 import ResetPasswordPage from "@/pages/auth/ResetPasswordPage";
 
@@ -68,6 +71,12 @@ import GuideShift from "@/pages/GuideShift";
 import Aforo from "@/pages/Aforo";
 import AccessValidation from "@/pages/AccessValidation";
 
+const ContentsPage = lazy(() => import("@/pages/app/ContentsPage"));
+const ReportsPage = lazy(() => import("@/pages/app/ReportsPage"));
+const SystemSettingsPage = lazy(() => import("@/pages/app/SystemSettingsPage"));
+const NewExperience = lazy(() => import("@/forms/experiences/NewExperience"));
+const UserForm = lazy(() => import("@/forms/users/UserForm"));
+
 export default function AppRouter() {
     return (
         <Routes>
@@ -79,6 +88,7 @@ export default function AppRouter() {
                 <Route path="/eventos/:id" element={<EventDetailPage />} />
                 <Route path="/reservaciones" element={<PublicReservationsPage />} />
                 <Route path="/ayuda" element={<PublicHelpPage />} />
+                <Route path="/aviso-de-privacidad" element={<PrivacyNoticePage />} />
             </Route>
             <Route path="/login" element={<LoginPage />} />
             <Route
@@ -151,20 +161,60 @@ export default function AppRouter() {
                         />
                         <Route
                             path="experiences/new"
-                            element={<NewExperience />}
+                            element={
+                                <Suspense fallback={<AdminLoadingPage title="Nueva experiencia" variant="form" />}>
+                                    <NewExperience />
+                                </Suspense>
+                            }
                         />
                         <Route
                             path="experiences/:id/edit"
                             element={<EditExperience />}
                         />
+                        <Route path="tickets" element={<TicketsAdminPage />}>
+                            <Route path="newticket" element={<NewTicketRoute />} />
+                            <Route path=":tariffId/edit" element={<NewTicketRoute />} />
+                        </Route>
                         <Route path="users" element={<UserAdminPage />} />
                         <Route
+                            path="contenidos/:sectionId?"
+                            element={
+                                <Suspense fallback={<AdminLoadingPage title="Contenidos" variant="cards" />}>
+                                    <ContentsPage />
+                                </Suspense>
+                            }
+                        />
+                        <Route
+                            path="reportes/:reportId?"
+                            element={
+                                <Suspense fallback={<AdminLoadingPage title="Reportes" variant="cards" />}>
+                                    <ReportsPage />
+                                </Suspense>
+                            }
+                        />
+                        <Route
+                            path="configuracion"
+                            element={
+                                <Suspense fallback={<AdminLoadingPage title="Configuración" variant="cards" />}>
+                                    <SystemSettingsPage />
+                                </Suspense>
+                            }
+                        />
+                        <Route
                             path="users/new"
-                            element={<UserForm mode="create" />}
+                            element={
+                                <Suspense fallback={<AdminLoadingPage title="Nuevo usuario" variant="form" />}>
+                                    <UserForm mode="create" />
+                                </Suspense>
+                            }
                         />
                         <Route
                             path="users/:id/edit"
-                            element={<UserForm mode="edit" />}
+                            element={
+                                <Suspense fallback={<AdminLoadingPage title="Editar usuario" variant="form" />}>
+                                    <UserForm mode="edit" />
+                                </Suspense>
+                            }
                         />
                         <Route
                             path="reservaciones"
@@ -188,6 +238,7 @@ export default function AppRouter() {
                     <Route element={<PrivateRoute allowedRoles={["ADMIN", "CONTROL"]} />}>
                         <Route path="eventos" element={<EventsAdminPage />} />
                         <Route path="eventos/:id/inscritos" element={<EventParticipantsPage />} />
+                        <Route path="eventos/:id/formulario" element={<EventFormEditorPage />} />
                     </Route>
 
                     {/* Becas admin: ADMIN y SCHOLARSHIP_MANAGER */}

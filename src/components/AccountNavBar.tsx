@@ -1,19 +1,46 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import logo from "../assets/logo_zigzag_main.svg";
 import { ChevronDown, ChevronUp, LogOut } from "lucide-react";
+import { useAuth } from "../context/useAuth";
+import { accountName, roleLabels } from "../layouts/accountIdentity";
+import { profileService } from "../services/profile.service";
+import { useProfilePhoto } from "../hooks/useProfilePhoto";
 import "./AccountNavBar.css";
 
 interface AccountNavBarProps {
-    userName: string;
-    userRole: string;
-    initials: string;
-    logout: () => void;
+    displayName?: string;
+    photoUrl?: string | null;
     activeNav: "reservaciones" | "nueva-reservacion" | "perfil";
 }
 
-export default function AccountNavBar({ userName, userRole, initials, logout, activeNav }: AccountNavBarProps) {
+export default function AccountNavBar({ displayName, photoUrl, activeNav }: AccountNavBarProps) {
     const [dropdownOpen, setDropdownOpen] = useState(false);
+
+    const { user, logout } = useAuth();
+    const userId = user?.uid;
+    const { photoUrl: fetchedPhotoUrl } = useProfilePhoto(photoUrl === undefined ? userId : undefined);
+    const avatarUrl = photoUrl === undefined ? fetchedPhotoUrl : photoUrl;
+    const [profileName, setProfileName] = useState<{ userId: string; name: string } | null>(null);
+
+    useEffect(() => {
+        if (!userId || displayName !== undefined) return;
+
+        let active = true;
+        profileService.getMyProfile()
+            .then(({ firstName, lastName }) => {
+                if (active) setProfileName({ userId, name: accountName(firstName, lastName) });
+            })
+            .catch(() => {
+                // The session claims can still supply a name if the profile is unavailable.
+            });
+        return () => { active = false; };
+    }, [userId, displayName]);
+
+    const savedName = profileName && profileName.userId === userId ? profileName.name : "";
+    const userName = displayName || savedName || accountName(user?.given_name, user?.family_name) || "Usuario";
+    const userRole = user ? roleLabels[user.role] ?? user.role : "";
+    const initials = userName.slice(0, 2).toUpperCase();
 
     return (
         <header className="account-header">
@@ -24,18 +51,21 @@ export default function AccountNavBar({ userName, userRole, initials, logout, ac
                 <Link
                     to="/cuenta/reservaciones"
                     className={activeNav === "reservaciones" ? "active" : ""}
+                    aria-current={activeNav === "reservaciones" ? "page" : undefined}
                 >
                     Mis reservaciones
                 </Link>
                 <Link
                     to="/cuenta/nueva-reservacion"
                     className={activeNav === "nueva-reservacion" ? "active" : ""}
+                    aria-current={activeNav === "nueva-reservacion" ? "page" : undefined}
                 >
                     Nueva reservación
                 </Link>
                 <Link
                     to="/cuenta/perfil"
                     className={activeNav === "perfil" ? "active" : ""}
+                    aria-current={activeNav === "perfil" ? "page" : undefined}
                 >
                     Mi perfil
                 </Link>
@@ -48,9 +78,11 @@ export default function AccountNavBar({ userName, userRole, initials, logout, ac
                     aria-expanded={dropdownOpen}
                     aria-label="Menú de usuario"
                 >
-                    <span className="account-avatar">{initials}</span>
+                    <span className="account-avatar">
+                        {avatarUrl ? <img src={avatarUrl} alt="" /> : initials}
+                    </span>
                     <span className="account-user-copy">
-                        <strong>{userName}</strong>
+                        <strong title={userName}>{userName}</strong>
                         <small>{userRole}</small>
                     </span>
                     {dropdownOpen ? (

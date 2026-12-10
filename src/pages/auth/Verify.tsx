@@ -4,7 +4,7 @@ import { useLocation, useNavigate } from "react-router-dom"
 import { isAxiosError } from "axios"
 import { AuthBanner } from "../../components/AuthBanner"
 import { authService } from "../../services/auth.service"
-import { useAuth } from "../../context/useAuth"
+import { useAuth, type AuthUser } from "../../context/useAuth"
 import { homeForRole } from "@/data/navigation";
 import "../../General.css"
 import "../auth/Register.css"
@@ -16,6 +16,11 @@ interface VerifyState {
 }
 
 const CODE_TTL_SECONDS = 600 // 10 minutos, igual que el backend
+
+const VERIFIED_ACCOUNT_DESTINATIONS: Partial<Record<AuthUser["role"], string>> = {
+    GUIDE: "/cuenta/becas/horas",
+    USER: "/cuenta/reservaciones",
+}
 
 export default function Verify() {
     const location = useLocation()
@@ -90,7 +95,7 @@ export default function Verify() {
                 code,
             })
             const claims = loginWithTokens(tokens)
-            navigate(homeForRole(claims.role), { replace: true })
+            navigate(VERIFIED_ACCOUNT_DESTINATIONS[claims.role] ?? homeForRole(claims.role), { replace: true })
         } catch (err) {
             if (isAxiosError(err)) {
                 const msg = err.response?.data?.message

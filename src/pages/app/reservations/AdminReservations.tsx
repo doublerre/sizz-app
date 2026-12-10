@@ -1,3 +1,7 @@
+import { describeAnswers, escapeCsvCell } from "./reservation-export";
+import { reservationFormsService } from "@/services/reservation-forms.service";
+import AdminSkeleton from "@/components/admin/AdminSkeleton";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import DateInput from "@/components/DateInput";
@@ -30,6 +34,7 @@ interface ReservationRequest {
   visitDate: string;
   visitTime: string;
   groupSize: number;
+  responsible: string | null;
   status: ReservationStatus;
   contactEmail: string;
   contactPhone: string | null;
@@ -46,6 +51,7 @@ const toReservationRequest = (reservation: ReservationResponse): ReservationRequ
   visitDate: reservation.slotDate ?? "",
   visitTime: reservation.startTime ?? "",
   groupSize: reservation.visitorCount,
+  responsible: reservation.responsibleName ?? null,
   status: reservation.status,
   contactEmail: reservation.contactEmail,
   contactPhone: reservation.contactPhone,
@@ -146,17 +152,27 @@ function ActionsMenu({ id, folio }: { id: string; folio: string }) {
 }
 
 /* Tarjetas de resumen */
-function SummaryCards({ data }: { data: ReservationRequest[] }) {
-  const counts = useMemo(
-    () => ({
-      pending: data.filter((r) => r.status === "PENDING").length,
-      inReview: data.filter((r) => r.status === "PENDING_VALIDATION").length,
-      approved: data.filter((r) => r.status === "CONFIRMED" || r.status === "ATTENDED").length,
-      rejected: data.filter((r) => r.status === "CANCELLED" || r.status === "NO_SHOW").length,
-    }),
-    [data],
-  );
+const summaryStatuses = {
+  pending: ["PENDING"],
+  inReview: ["PENDING_VALIDATION"],
+  approved: ["CONFIRMED", "ATTENDED"],
+  rejected: ["CANCELLED", "NO_SHOW"],
+} as const;
 
+type SummaryCounts = Record<keyof typeof summaryStatuses, number>;
+
+async function loadSummary(filters: ReservationFilters): Promise<SummaryCounts> {
+  const totals = await Promise.all(Object.entries(summaryStatuses).map(async ([key, statuses]) => {
+    const matching: ReservationStatus[] = [...statuses];
+    const results = await Promise.all(matching
+      .filter((status) => !filters.status || filters.status === status)
+      .map((status) => reservationsService.listReservations(0, 1, { ...filters, status })));
+    return [key, results.reduce((total, result) => total + result.totalElements, 0)] as const;
+  }));
+  return Object.fromEntries(totals) as SummaryCounts;
+}
+
+function SummaryCards({ counts }: { counts: SummaryCounts | null }) {
   return (
     <section className="res-stats" aria-label="Resumen de solicitudes">
       <div className="res-stat">
@@ -165,7 +181,7 @@ function SummaryCards({ data }: { data: ReservationRequest[] }) {
         </div>
         <div>
           <span className="res-stat__label">Pendientes</span>
-          <div className="res-stat__value">{counts.pending}</div>
+          <div className="res-stat__value">{counts?.pending ?? "—"}</div>
         </div>
       </div>
       <div className="res-stat">
@@ -174,7 +190,7 @@ function SummaryCards({ data }: { data: ReservationRequest[] }) {
         </div>
         <div>
           <span className="res-stat__label">Pendientes de validación</span>
-          <div className="res-stat__value">{counts.inReview}</div>
+          <div className="res-stat__value">{counts?.inReview ?? "—"}</div>
         </div>
       </div>
       <div className="res-stat">
@@ -183,7 +199,7 @@ function SummaryCards({ data }: { data: ReservationRequest[] }) {
         </div>
         <div>
           <span className="res-stat__label">Confirmadas / asistidas</span>
-          <div className="res-stat__value">{counts.approved}</div>
+          <div className="res-stat__value">{counts?.approved ?? "—"}</div>
         </div>
       </div>
       <div className="res-stat">
@@ -192,7 +208,7 @@ function SummaryCards({ data }: { data: ReservationRequest[] }) {
         </div>
         <div>
           <span className="res-stat__label">Canceladas / no presentadas</span>
-          <div className="res-stat__value">{counts.rejected}</div>
+          <div className="res-stat__value">{counts?.rejected ?? "—"}</div>
         </div>
       </div>
     </section>
@@ -302,6 +318,8 @@ export default function AdminReservations() {
   }), [statusFilter, dateFrom, dateTo, activityFilter, requesterTypeFilter, search]);
   const loadReservations = useCallback(() => reservationsService.listReservations(page - 1, pageSize, filters), [page, pageSize, filters]);
   const { data: response, loading, error, reload } = useApiResource(loadReservations);
+  const fetchSummary = useCallback(() => loadSummary(filters), [filters]);
+  const { data: summary } = useApiResource(fetchSummary);
   const reservations = useMemo(() => (response?.content ?? []).map(toReservationRequest), [response]);
   const filtered = reservations;
   const totalPages = Math.max(1, response?.totalPages ?? 0);
@@ -336,13 +354,21 @@ export default function AdminReservations() {
       "Respuestas dinámicas",
     ];
     try {
-      const allReservations = await reservationsService.listAllReservations(filters);
-      const answersById = new Map<string, unknown>();
+      const [allReservations, forms] = await Promise.all([
+        reservationsService.listAllReservations(filters),
+        reservationFormsService.list(),
+      ]);
+      const labelsByVersion = new Map(forms.flatMap((form) => (form.versions ?? []).map((version) => [
+        version.id,
+        new Map(version.sections.flatMap((section) => section.fields.map((field) => [field.id, field.label] as const))),
+      ] as const)));
+      const answersById = new Map<string, string>();
       for (let offset = 0; offset < allReservations.length; offset += 10) {
         const batch = allReservations.slice(offset, offset + 10);
         const results = await Promise.all(batch.map(async (reservation) => {
           const answers = await reservationsService.getReservationAnswers(reservation.id);
-          return [reservation.id, answers.answers] as const;
+          const labels = answers.formVersionId ? labelsByVersion.get(answers.formVersionId) : undefined;
+          return [reservation.id, describeAnswers(answers.answers, labels ?? new Map())] as const;
         }));
         results.forEach(([id, answers]) => answersById.set(id, answers));
       }
@@ -356,10 +382,10 @@ export default function AdminReservations() {
         String(reservation.visitorCount),
         reservationStatusLabels[reservation.status],
         reservation.notes ?? "",
-        JSON.stringify(answersById.get(reservation.id) ?? {}),
+        answersById.get(reservation.id) ?? "",
       ]);
       const csv = [headers, ...rows]
-        .map((row) => row.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(","))
+        .map((row) => row.map(escapeCsvCell).join(","))
         .join("\n");
       const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
@@ -386,47 +412,50 @@ export default function AdminReservations() {
 
   return (
     <div className="res-page">
-      <header className="res-head">
+      <AdminPageHeader>
         <div className="res-head__text">
-          <h1 className="res-head__title">Solicitudes de reservación</h1>
-          <p className="res-head__subtitle">
+          <h1 className="admin-page-title">Solicitudes de reservación</h1>
+          <p className="admin-page-subtitle">
             Revisa respuestas y emite un dictamen.
           </p>
         </div>
         <div className="res-head__actions">
-          <Link className="res-btn-secondary" to="/app/reservaciones/agenda">
+          <Link className="admin-page-action res-btn-secondary" to="/app/reservaciones/agenda">
             Gestionar agenda
           </Link>
           <Link
-            className="res-btn-secondary"
+            className="admin-page-action res-btn-secondary"
             to="/app/reservaciones/formularios"
           >
             <FileText size={16} strokeWidth={2.6} />
             Gestionar formularios
           </Link>
-          <button className="res-btn-primary" onClick={() => void handleExport()} disabled={loading}>
+          <button className="admin-page-action res-btn-primary" onClick={() => void handleExport()} disabled={loading}>
             <Download size={16} strokeWidth={2.6} />
             Exportar respuestas
           </button>
         </div>
-      </header>
+      </AdminPageHeader>
 
-      <div className="res-content">
-        <SummaryCards data={reservations} />
-        <p className="res-section__count">Los indicadores resumen esta página; la exportación considera todos los resultados de los filtros.</p>
+      <div className="admin-page-body res-content res-requests-content">
+        {loading ? <div className="res-stats-loading"><AdminSkeleton label="Cargando resumen de solicitudes…" variant="stats" /></div> : <SummaryCards counts={summary} />}
+        <p className="res-section__count">Los indicadores y la exportación incluyen todos los resultados de los filtros.</p>
 
         {/* Filtros */}
         <section className="res-filters" aria-label="Filtros">
-          <div className="res-search">
-            <Search size={18} color="#64748B" aria-hidden="true" />
-            <input
-              type="text"
-              className="res-search__input"
-              placeholder="Buscar folio, institución o contacto"
-              value={search}
-              onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-              aria-label="Buscar solicitud"
-            />
+          <div className="res-search-field">
+            <label htmlFor="reservation-search">Buscar reservaciones</label>
+            <div className="res-search">
+              <Search size={18} color="#64748B" aria-hidden="true" />
+              <input
+                id="reservation-search"
+                type="search"
+                className="res-search__input"
+                placeholder="Folio, institución, nombre o correo"
+                value={search}
+                onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+              />
+            </div>
           </div>
 
           <FilterSelect
@@ -478,14 +507,14 @@ export default function AdminReservations() {
           <h2 id="res-requests-title" className="res-section__title">
             Solicitudes
           </h2>
-          <p className="res-section__count">
+          {!loading && <p className="res-section__count">
             {response?.totalElements ?? 0} registro{response?.totalElements !== 1 ? "s" : ""} encontrado
             {response?.totalElements !== 1 ? "s" : ""}
-          </p>
-          {loading && <p className="res-empty">Cargando reservaciones…</p>}
+          </p>}
+          {loading && <AdminSkeleton label="Cargando reservaciones…" count={6} />}
           {error && <p className="res-empty" role="alert">{error} <button type="button" onClick={reload}>Reintentar</button></p>}
 
-          <div className="res-table-card">
+          {!loading && <div className="res-table-card">
             <div className="res-table-wrap">
               <table className="res-table">
                 <thead>
@@ -495,11 +524,12 @@ export default function AdminReservations() {
                     <th>Fecha de visita</th>
                     <th>Grupo</th>
                     <th>Estado</th>
+                    <th>Responsable</th>
                     <th>Acciones</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {!loading && !error && paged.map((r) => (
+                  {!error && paged.map((r) => (
                     <tr key={r.id}>
                       <td>
                         <Link
@@ -518,6 +548,9 @@ export default function AdminReservations() {
                         <StatusBadge status={r.status} />
                       </td>
                       <td>
+                        {r.responsible ?? "Sin asignar"}
+                      </td>
+                      <td>
                         <ActionsMenu
                           id={r.id}
                           folio={r.folio}
@@ -529,7 +562,7 @@ export default function AdminReservations() {
               </table>
             </div>
 
-            {!loading && !error && paged.length === 0 && (
+            {!error && paged.length === 0 && (
               <p className="res-empty">
                 No hay solicitudes que coincidan con los filtros.
               </p>
@@ -542,7 +575,7 @@ export default function AdminReservations() {
               pageSize={pageSize}
               onPageChange={setPage}
             />
-          </div>
+          </div>}
         </section>
       </div>
     </div>

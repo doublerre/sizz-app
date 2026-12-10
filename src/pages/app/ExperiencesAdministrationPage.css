@@ -1,23 +1,6 @@
 /* ── Página de administración de experiencias ── */
 
 /* ── Skeleton Loading ── */
-@keyframes adm-skeleton-shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-
-.adm-skeleton {
-  background: linear-gradient(
-    90deg,
-    #e8ecf0 25%,
-    #f4f6f9 50%,
-    #e8ecf0 75%
-  );
-  background-size: 200% 100%;
-  animation: adm-skeleton-shimmer 1.5s infinite;
-  border-radius: 8px;
-}
-
 /* Skeleton para tarjetas de resumen */
 .adm-stat--skeleton {
   display: flex;
@@ -134,33 +117,9 @@
 }
 
 /* ── Encabezado ── */
-.adm-head {
-  background-color: #ffffff;
-  border-bottom: 1px solid #e8ecf0;
-  padding: 1.5rem 2.2rem 1.4rem;
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
-}
-
 .adm-head__text {
   flex: 1 1 auto;
   min-width: 0;
-}
-
-.adm-head__title {
-  margin: 0 0 0.3rem;
-  font-size: 1.7rem;
-  font-weight: 800;
-  color: #10243a;
-  letter-spacing: -0.3px;
-  line-height: 1.2;
-}
-
-.adm-head__subtitle {
-  margin: 0;
-  font-size: 0.82rem;
-  color: #718096;
 }
 
 .adm-head__badge {
@@ -214,9 +173,6 @@
 }
 
 /* ── Contenido ── */
-.adm-content {
-  padding: 1.5rem 2.2rem 3rem;
-}
 
 /* ── Tarjetas de resumen ── */
 .adm-stats {
@@ -464,27 +420,57 @@
   position: relative;
   overflow: hidden;
   height: 82px;
-  padding: 0.7rem 1rem;
+  padding: 0.7rem 1rem 0.7rem 2rem;
   border-radius: 15px 15px 0 0;
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
   justify-content: space-between;
 }
 
-.adm-card__banner-circle {
+.adm-card__grip {
   position: absolute;
-  right: -22px;
-  top: -6px;
-  width: 84px;
-  height: 84px;
-  border-radius: 50%;
-  background-color: rgba(255, 255, 255, 0.2);
+  inset-inline-start: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 0 8px 8px 0;
+  background: rgb(255 255 255 / 12%);
+  color: rgb(255 255 255 / 85%);
+  cursor: grab;
+  touch-action: none;
+}
+
+.adm-card__grip svg {
   pointer-events: none;
+}
+
+.adm-card__grip:hover,
+.adm-card__grip:focus-visible {
+  background: rgb(255 255 255 / 25%);
+  color: #fff;
+}
+
+.adm-card__grip:active {
+  cursor: grabbing;
+}
+
+.adm-card__grip[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.adm-card--drop-target {
+  outline: 2px solid #0868b7;
+  outline-offset: 2px;
 }
 
 .adm-card__tag {
   position: relative;
-  align-self: flex-start;
   background-color: #ffffff;
   border-radius: 999px;
   padding: 0.18rem 0.7rem;
@@ -498,9 +484,10 @@
   position: relative;
   width: 38px;
   height: 38px;
-  margin-bottom: -2px;
+  flex-shrink: 0;
   border-radius: 50%;
-  background-color: rgba(0, 0, 0, 0.12);
+  background-color: rgb(0 0 0 / 12%);
+  box-shadow: 0 0 0 23px rgb(255 255 255 / 20%);
   color: #ffffff;
   display: flex;
   align-items: center;
@@ -672,7 +659,7 @@
 }
 
 .adm-grid--list .adm-card__banner {
-  width: 150px;
+  width: 190px;
   height: auto;
   flex-shrink: 0;
   border-radius: 15px 0 0 15px;
@@ -708,15 +695,8 @@
 }
 
 @media (max-width: 900px) {
-  .adm-head {
-    flex-wrap: wrap;
-    padding: 1.25rem 1.25rem;
-  }
   .adm-head__text {
     flex-basis: 100%;
-  }
-  .adm-content {
-    padding: 1.25rem 1.25rem 2.5rem;
   }
   .adm-filters {
     flex-wrap: wrap;

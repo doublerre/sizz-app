@@ -1,3 +1,5 @@
+import AdminSkeleton from "@/components/admin/AdminSkeleton";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import { useCallback, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
@@ -8,6 +10,7 @@ import {
   Eye,
 } from "lucide-react";
 import ReservationDynamicForm from "@/components/ReservationDynamicForm";
+import TableActions from "@/components/scholarships/TableActions";
 import { useToast } from "@/context/useToast";
 import { apiMessage, useApiResource } from "@/hooks/useApiResource";
 import {
@@ -251,7 +254,7 @@ function ReservationFormBuilder({
 
 
   return (
-    <div>
+    <div className="res-form-builder">
       {/* Top bar */}
       <div className="res-form-topbar">
         <div className="res-form-topbar__left">
@@ -261,7 +264,7 @@ function ReservationFormBuilder({
         <div className="res-form-topbar__right">
           <span className="res-form-topbar__saved">Los cambios se guardan al publicar</span>
           <button className="res-form-topbar__preview" type="button" onClick={() => { setPreview((value) => !value); setPreviewAnswers({}); }}>
-            <Eye size={14} style={{ marginRight: 4 }} />
+            <Eye size={14} aria-hidden="true" />
             {preview ? "Volver al editor" : "Vista previa"}
           </button>
           <button className="res-btn-primary" type="button" onClick={() => void handleSave()} disabled={saving}>{saving ? "Guardando…" : "Guardar cambios"}</button>
@@ -367,7 +370,7 @@ function ReservationFormBuilder({
                 />
               </div>
 
-              <div className="res-field-row">
+              <div className="res-field-row res-field-row--action">
                 <div className="res-field-group">
                   <label htmlFor="field-type">Tipo de respuesta</label>
                   <FilterSelect
@@ -506,11 +509,17 @@ function ReservationFormBuilder({
           <h3 className="res-forms-config__title">Configuración</h3>
 
           <div className="res-config-group">
-            <div className="res-config-group__label">Aplicación</div>
-            <select aria-label="Actividad del formulario" value={activityId} onChange={(event) => setActivityId(event.target.value)}>
-              <option value="">Formulario global</option>
-              {activities.map((activity) => <option key={activity.id} value={activity.id}>{activity.name}</option>)}
-            </select>
+            <label className="res-config-group__label" htmlFor="form-activity">Aplicación</label>
+            <FilterSelect
+              id="form-activity"
+              ariaLabel="Aplicación"
+              value={activityId}
+              onChange={setActivityId}
+              options={[
+                { value: "", label: "Formulario global" },
+                ...activities.map((activity) => ({ value: activity.id, label: activity.name })),
+              ]}
+            />
           </div>
 
           <div className="res-config-group">
@@ -523,7 +532,7 @@ function ReservationFormBuilder({
 
           <div className="res-config-group">
             <div className="res-config-group__label">Reglas de reservación</div>
-            <p>La API valida fechas futuras, disponibilidad, cupo y actividades reservables al enviar cada solicitud.</p>
+            <p>Al enviar una solicitud se confirma que la fecha sea futura y que la actividad acepte reservaciones y tenga cupo.</p>
           </div>
 
           <div className="res-config-meta">
@@ -546,7 +555,7 @@ export default function AdminReservationForms() {
   const { formId } = useParams();
   const navigate = useNavigate();
   const toast = useToast();
-  const [saving, setSaving] = useState(false);
+  const [updating, setUpdating] = useState(false);
 
   const isNew = formId === "nuevo" || formId === "new";
   const loadPageData = useCallback(async () => {
@@ -569,23 +578,19 @@ export default function AdminReservationForms() {
   const existingForm = forms.find((f) => f.id === formId);
 
   const handleSave = async (request: ReservationFormRequest, publish: boolean) => {
-    setSaving(true);
-    try {
-      const form = existingForm
-        ? await reservationFormsService.update(existingForm.id, request)
-        : await reservationFormsService.create(request);
-      if (!existingForm) {
-        navigate(`/app/reservaciones/formularios/${form.id}`, { replace: true });
-      }
-      if (publish) await reservationFormsService.publish(form.id);
-      toast.success(publish ? "El formulario se publicó correctamente." : "El borrador se guardó correctamente.");
-      navigate(publish ? "/app/reservaciones/formularios" : `/app/reservaciones/formularios/${form.id}`);
-    } finally {
-      setSaving(false);
+    const form = existingForm
+      ? await reservationFormsService.update(existingForm.id, request)
+      : await reservationFormsService.create(request);
+    if (!existingForm) {
+      navigate(`/app/reservaciones/formularios/${form.id}`, { replace: true });
     }
+    if (publish) await reservationFormsService.publish(form.id);
+    toast.success(publish ? "El formulario se publicó correctamente." : "El borrador se guardó correctamente.");
+    navigate(publish ? "/app/reservaciones/formularios" : `/app/reservaciones/formularios/${form.id}`);
   };
 
   const handleToggleActive = async (form: ReservationForm) => {
+    setUpdating(true);
     try {
       if (form.active) await reservationFormsService.deactivate(form.id);
       else await reservationFormsService.publish(form.id);
@@ -593,31 +598,38 @@ export default function AdminReservationForms() {
       reload();
     } catch (error) {
       toast.error(apiMessage(error));
+    } finally {
+      setUpdating(false);
     }
   };
 
   return (
     <div className="res-page">
-      <header className="res-head">
+      <AdminPageHeader>
         <div className="res-head__text">
-          <h1 className="res-head__title">Formulario de reservaciones</h1>
-          <p className="res-head__subtitle">
+          <h1 className="admin-page-title">Formulario de reservaciones</h1>
+          <p className="admin-page-subtitle">
             Editor dinámico · Formularios versionados y compartidos por actividad
           </p>
         </div>
         <div className="res-head__actions">
-          {formId && (isNew || existingForm) && (
-            <Link className="res-btn-secondary" to="/app/reservaciones/formularios">
+          {formId ? (
+            <Link className="admin-page-action res-btn-secondary" to="/app/reservaciones/formularios">
               <ArrowLeft size={16} strokeWidth={2.6} />
               Volver
             </Link>
+          ) : (
+            <Link className="admin-page-action res-btn-secondary" to="/app/reservaciones">
+              <ArrowLeft size={16} strokeWidth={2.6} />
+              Volver a reservaciones
+            </Link>
           )}
         </div>
-      </header>
+      </AdminPageHeader>
 
-      <div className="res-content">
+      <div className="admin-page-body res-content">
         {loadError && <p className="res-empty" role="alert">{loadError} <button type="button" onClick={reload}>Reintentar</button></p>}
-        {formId && !isNew && loading && !existingForm ? <p className="res-empty">Cargando formulario…</p> : (isNew || existingForm) ? (
+        {formId && loading && !existingForm ? <AdminSkeleton label="Cargando formulario…" variant="form" /> : (isNew || existingForm) ? (
           <ReservationFormBuilder
             existing={existingForm}
             activities={activities}
@@ -638,7 +650,7 @@ export default function AdminReservationForms() {
               </Link>
             </div>
 
-            {loading ? <p className="res-empty">Cargando formularios…</p> : <div className="res-table-wrap">
+            {loading ? <AdminSkeleton label="Cargando formularios…" /> : <div className="res-table-wrap">
               <table className="res-table">
                 <thead>
                   <tr>
@@ -684,12 +696,16 @@ export default function AdminReservationForms() {
                         }) : "—"}
                       </td>
                       <td>
-                        <div className="res-more res-form-actions">
-                          <Link className="res-folio-link" to={`/app/reservaciones/formularios/${form.id}`}>Editar</Link>
-                          <button type="button" className="res-btn-secondary" disabled={saving} onClick={() => void handleToggleActive(form)}>
+                        <TableActions
+                          name={form.name}
+                          triggerClassName="res-more__btn"
+                          popoverClassName="res-more__menu res-form-actions"
+                        >
+                          <Link className="res-more__item" to={`/app/reservaciones/formularios/${form.id}`}>Editar</Link>
+                          <button type="button" className="res-more__item" disabled={updating} onClick={() => void handleToggleActive(form)}>
                             {form.active ? "Desactivar" : "Publicar"}
                           </button>
-                        </div>
+                        </TableActions>
                       </td>
                     </tr>
                   ))}

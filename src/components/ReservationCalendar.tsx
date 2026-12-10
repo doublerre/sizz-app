@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { CalendarDays } from "lucide-react";
 import "./ReservationCalendar.css";
 
@@ -68,6 +68,39 @@ export default function ReservationCalendar({
   });
   const ref = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const popover = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const panel = popover.current;
+    const button = trigger.current;
+    if (!open || disabled || !panel || !button) return;
+    panel.showPopover();
+    const position = () => {
+      const anchor = button.getBoundingClientRect();
+      const viewportWidth = document.documentElement.clientWidth;
+      const { offsetHeight: height, offsetWidth: width } = panel;
+      const gap = 8;
+      const below = window.innerHeight - anchor.bottom;
+      const above = anchor.top;
+      const preferredTop = below < height + gap && above > below
+        ? anchor.top - height - gap
+        : anchor.bottom + gap;
+      panel.style.top = `${Math.max(gap, Math.min(preferredTop, window.innerHeight - height - gap))}px`;
+      panel.style.left = `${Math.max(gap, Math.min(anchor.right - width, viewportWidth - width - gap))}px`;
+    };
+
+    position();
+    const resize = new ResizeObserver(position);
+    resize.observe(panel);
+    window.addEventListener("resize", position);
+    window.addEventListener("scroll", position, true);
+    return () => {
+      resize.disconnect();
+      window.removeEventListener("resize", position);
+      window.removeEventListener("scroll", position, true);
+      if (panel.matches(":popover-open")) panel.hidePopover();
+    };
+  }, [open, disabled]);
 
   // Cerrar al hacer clic fuera
   useEffect(() => {
@@ -104,8 +137,9 @@ export default function ReservationCalendar({
       className={`calendar-filter calendar-filter--${variant}`}
       ref={ref}
       onKeyDown={(event) => {
-        if (event.key === "Escape") {
+        if (open && event.key === "Escape") {
           event.preventDefault();
+          event.stopPropagation();
           setOpen(false);
           trigger.current?.focus();
         }
@@ -131,7 +165,7 @@ export default function ReservationCalendar({
       </button>
 
       {open && !disabled && (
-        <div className="calendar-popover" role="dialog" aria-label="Calendario">
+        <div ref={popover} popover="manual" className="calendar-popover" role="dialog" aria-label="Calendario">
           <div className="calendar-head">
             <button
               type="button"

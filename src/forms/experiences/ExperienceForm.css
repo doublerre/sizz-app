@@ -15,31 +15,6 @@
 }
 
 /* Encabezado */
-.exf-head {
-  background-color: #ffffff;
-  border-bottom: 1px solid #e8ecf0;
-  padding: 1.5rem 2.2rem 1.4rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.25rem;
-}
-
-.exf-head__title {
-  margin: 0 0 0.3rem;
-  font-size: 1.7rem;
-  font-weight: 800;
-  color: #10243a;
-  letter-spacing: -0.3px;
-  line-height: 1.2;
-}
-
-.exf-head__subtitle {
-  margin: 0;
-  font-size: 0.82rem;
-  color: #718096;
-}
-
 /* Botones */
 .exf-btn {
   display: inline-flex;
@@ -96,7 +71,6 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 340px;
   gap: 1.8rem;
-  padding: 1.4rem 2.2rem 3rem;
   align-items: start;
 }
 
@@ -418,19 +392,6 @@
   flex: 0 0 52%;
 }
 
-/* Estado: no encontrada */
-.exf-not-found {
-  padding: 3rem 2.2rem;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.75rem;
-}
-
-.exf-not-found .exf-btn {
-  margin-top: 0.75rem;
-}
-
 /* Responsivo */
 @media (max-width: 1000px) {
   .exf-layout {
@@ -439,13 +400,6 @@
 }
 
 @media (max-width: 700px) {
-  .exf-head {
-    padding: 1.25rem;
-    flex-wrap: wrap;
-  }
-  .exf-layout {
-    padding: 1.25rem 1.25rem 2.5rem;
-  }
   .exf-row--2,
   .exf-row--3 {
     grid-template-columns: 1fr;

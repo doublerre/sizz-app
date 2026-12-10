@@ -18,7 +18,10 @@
 }
 
 .event-register input[type="text"],
-.event-register input[type="email"] {
+.event-register input[type="email"],
+.event-register input[type="date"],
+.event-register select,
+.event-register textarea {
     padding: 11px 12px;
     border: 1px solid var(--border-default);
     border-radius: 8px;
@@ -28,12 +31,77 @@
     font-size: 14px;
 }
 
-.event-register input:focus {
+.event-register textarea {
+    resize: vertical;
+}
+
+.event-register .date-input>input {
+    width: 100%;
+    padding-right: 48px;
+}
+
+.event-register-file {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px;
+    border: 1px solid var(--border-default);
+    border-radius: 8px;
+    background-color: var(--bg-surface);
+    cursor: pointer;
+}
+
+.event-register-file input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.event-register-file:focus-within {
+    outline: 2px solid var(--bg-brand-default);
+}
+
+.event-register-file-button {
+    flex-shrink: 0;
+    padding: 6px 12px;
+    border-radius: 6px;
+    background-color: #eaf4fc;
+    color: #0868b7;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.event-register-file-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.event-register input:focus,
+.event-register select:focus,
+.event-register textarea:focus {
     outline: 2px solid var(--bg-brand-default);
 }
 
 .event-register-input--error {
     border-color: var(--brand-red);
+}
+
+
+
+
+.event-register-help {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.event-register-loading {
+    font-size: 13px;
+    color: var(--text-muted);
 }
 
 .event-register-error {

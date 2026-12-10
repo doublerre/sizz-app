@@ -1,4 +1,5 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { useEffect, useRef } from "react";
 import { Check } from "lucide-react";
 import { useAuth } from "@/context/useAuth";
 import "./PublicReservationsPage.css";
@@ -44,6 +45,11 @@ const checklistItems = [
 
 export default function PublicReservationsPage() {
   const { isAuthenticated } = useAuth();
+  const { hash } = useLocation();
+  const schedules = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (hash === "#horarios-para-grupos") schedules.current?.scrollIntoView();
+  }, [hash]);
 
   return (
     <div className="reservations-page">
@@ -111,15 +117,15 @@ export default function PublicReservationsPage() {
       <section className="reservations-details">
         <div className="container">
           {/* Left - Schedules */}
-          <div className="reservations-schedules">
+          <div className="reservations-schedules" id="horarios-para-grupos" ref={schedules}>
             <h3 className="reservations-schedules-title">Horarios disponibles para grupos</h3>
             <p className="reservations-schedules-subtitle">
-              Los horarios se consultan al seleccionar actividad y fecha dentro de una cuenta autenticada.
+              Los horarios se consultan al seleccionar la fecha de visita dentro de una cuenta autenticada.
             </p>
             <div className="reservations-schedules-grid">
               <div className="reservations-schedule-card reservations-schedule-card--weekday">
                 <span className="reservations-schedule-label">DISPONIBILIDAD</span>
-                <span className="reservations-schedule-time">Por actividad y fecha</span>
+                <span className="reservations-schedule-time">Por fecha y horario</span>
               </div>
               <div className="reservations-schedule-card reservations-schedule-card--weekend">
                 <span className="reservations-schedule-label">CUPO</span>
@@ -127,7 +133,7 @@ export default function PublicReservationsPage() {
               </div>
             </div>
             <p className="reservations-schedules-note">
-              La API vuelve a validar el aforo al enviar cada solicitud.
+              El cupo disponible se confirma al enviar la solicitud.
             </p>
           </div>
 

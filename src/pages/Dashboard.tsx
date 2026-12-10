@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Banknote, CreditCard, DollarSign, Ticket, Users } from 'lucide-react';
 import { Sidebar } from '../components/SideBarBox';
-import { TICKET_TYPES } from '../data/ticketTypes';
+import { getTicketType, TICKET_TYPES } from '../data/ticketTypes';
 import { useAuth } from '../context/AuthContext';
 import { catalogService, type Tariff } from '../services/catalog.service';
 import { ticketbootService, type TicketbootDashboard } from '../services/ticketboot.service';
@@ -19,33 +19,7 @@ const DASHBOARD_STATS = [
 
 //Fecha para las ventas
 function getCurrentDateString() {
-  const today = new Date();
-  const month = String(today.getMonth() + 1).padStart(2, '0');
-  const day = String(today.getDate()).padStart(2, '0');
-  return `${today.getFullYear()}-${month}-${day}`;
-}
-
-function getTicketType(visitorTypeName: string) {
-  const normalizedName = visitorTypeName
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[_-]/g, ' ');
-
-  if (normalizedName.includes('festival')) {
-    return TICKET_TYPES.find(({ key }) => key === 'festival');
-  }
-  if (normalizedName.includes('mayor') || normalizedName.includes('inapam')) {
-    return TICKET_TYPES.find(({ key }) => key === 'adultoMayor');
-  }
-  if (normalizedName.includes('infantil') || normalizedName.includes('nino')) {
-    return TICKET_TYPES.find(({ key }) => key === 'infantil');
-  }
-  if (normalizedName.includes('adulto')) {
-    return TICKET_TYPES.find(({ key }) => key === 'adulto');
-  }
-
-  return undefined;
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Mexico_City" }).format();
 }
 
 //Función para formato de pesos mexicanos (es opcional se puede quitar, a revisión)
@@ -136,8 +110,9 @@ export const Dashboard: React.FC = () => {
 
   const currentDate = getCurrentDateString();
   const currentTariffs = tariffs.filter(
-    ({ active, validFrom, validUntil }) =>
-      active && validFrom <= currentDate && (!validUntil || validUntil >= currentDate),
+    ({ active, validFrom, validUntil, saleStartsOn, saleEndsOn }) =>
+      active && validFrom <= currentDate && (!validUntil || validUntil >= currentDate)
+      && (!saleStartsOn || saleStartsOn <= currentDate) && (!saleEndsOn || saleEndsOn >= currentDate),
   );
   const ticketTypesWithTariffs = TICKET_TYPES.map((ticketType) => ({
     ticketType,
@@ -239,7 +214,7 @@ export const Dashboard: React.FC = () => {
                             <span className="d-ticket-price" style={{ color: ticketType.color }}>
                               {formatPrice(tariff.price)}
                             </span>
-                            <span className="d-ticket-detail">{tariff.activityName}</span>
+                            <span className="d-ticket-detail">{tariff.ticketName || tariff.activityName}</span>
                           </div>
                         ))
                       ) : (
@@ -265,7 +240,7 @@ export const Dashboard: React.FC = () => {
                     <span className="d-ticket-price">
                       {formatPrice(tariff.price)}
                     </span>
-                    <span className="d-ticket-detail">{tariff.activityName}</span>
+                    <span className="d-ticket-detail">{tariff.ticketName || tariff.activityName}</span>
                   </div>
                 </article>
               ))}

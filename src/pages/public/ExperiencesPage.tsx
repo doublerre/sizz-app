@@ -1,4 +1,7 @@
-import { useEffect, useState, useMemo } from "react";
+import { useApiResource } from "@/hooks/useApiResource";
+import { usePortalContent } from "@/hooks/usePortalContent";
+import { Link } from "react-router-dom";
+import { useState, useMemo } from "react";
 import "./HomePage.css";
 import "./ExperiencesPage.css";
 import {
@@ -231,8 +234,9 @@ const DURATION_FILTERS = [
 ];
 
 export default function ExperiencesPage() {
-    const [activities, setActivities] = useState<PublicActivity[]>([]);
-    const [loading, setLoading] = useState(true);
+    const content = usePortalContent("experiencias");
+    const { data, loading, error, reload } = useApiResource(portalService.getActivities);
+    const activities = useMemo(() => data ?? [], [data]);
 
     const [searchQuery, setSearchQuery] = useState("");
     const [selectedTopic, setSelectedTopic] = useState("Todos los temas");
@@ -257,13 +261,6 @@ export default function ExperiencesPage() {
         setSelectedAge("Todas las edades");
         setSelectedDuration("Cualquier duración");
     };
-    useEffect(() => {
-        portalService.getActivities()
-            .then(setActivities)
-            .catch(console.error)
-            .finally(() => setLoading(false));
-    }, [])
-
     const filteredActivities = useMemo(() => {
         const q = normalize(searchQuery.trim());
         const ageF = AGE_FILTERS.find((f) => f.label === selectedAge)!;
@@ -307,22 +304,16 @@ export default function ExperiencesPage() {
                     </span>
 
                     <h1 className="exp-hero__title">
-                        Experiencias para vivir la ciencia
+                        {content?.title ?? "Experiencias para vivir la ciencia"}
                     </h1>
 
                     <p className="exp-hero__desc">
-                        Conoce las actividades incluidas con tu entrada general a Zigzag.<br />
-                        Elige cuáles quieres descubrir durante tu visita.
+                        {content?.description ?? <>Conoce las actividades incluidas con tu entrada general a Zigzag.<br />Elige cuáles quieres descubrir durante tu visita.</>}
                     </p>
 
-                    {/* /reservaciones no existe como ruta pública — CTA deshabilitado */}
-                    <span
-                        className="exp-hero__btn-schedule"
-                        style={{ opacity: 0.45, cursor: "not-allowed", pointerEvents: "none" }}
-                        title="Próximamente"
-                    >
+                    <Link to="/reservaciones#horarios-para-grupos" className="exp-hero__btn-schedule">
                         Consultar horarios de visita
-                    </span>
+                    </Link>
                 </div>
 
                 <div className="exp-hero__col-card">
@@ -509,12 +500,14 @@ export default function ExperiencesPage() {
                 <div className="exp-count-label">
                     {loading
                         ? "Cargando..."
-                        : `${filteredActivities.length} experiencia${filteredActivities.length !== 1 ? "s" : ""} disponible${filteredActivities.length !== 1 ? "s" : ""}`}
+                        : error ? "" : `${filteredActivities.length} experiencia${filteredActivities.length !== 1 ? "s" : ""} disponible${filteredActivities.length !== 1 ? "s" : ""}`}
                 </div>
 
                 <div className="exp-grid">
                     {loading ? (
                         <p className="exp-loading">Cargando experiencias...</p>
+                    ) : error ? (
+                        <p className="exp-empty" role="alert">No se pudo cargar el catálogo. <button type="button" onClick={reload}>Reintentar</button></p>
                     ) : activities.length === 0 ? (
                         <p className="exp-empty">No hay experiencias disponibles en este momento.</p>
                     ) : filteredActivities.length === 0 ? (
@@ -553,14 +546,7 @@ export default function ExperiencesPage() {
                             </p>
                         </div>
                     </div>
-                    {/* /reservaciones no existe como ruta pública — botón deshabilitado */}
-                    <span
-                        className="exp-cta-banner__btn"
-                        style={{ opacity: 0.45, cursor: "not-allowed", pointerEvents: "none" }}
-                        title="Próximamente"
-                    >
-                        Planear mi visita
-                    </span>
+                    <Link to="/reservaciones" className="exp-cta-banner__btn">Planear mi visita</Link>
                 </div>
             </section>
 
@@ -583,8 +569,8 @@ export default function ExperiencesPage() {
                                         <h4 className="exp-modal__section-title">Tarifas vigentes</h4>
                                         <ul className="exp-modal__tariffs">
                                             {selectedActivity.tariffs.map((t) => (
-                                                <li key={t.visitorTypeName}>
-                                                    <span>{t.visitorTypeName}</span>
+                                                <li key={t.id ?? t.visitorTypeName}>
+                                                    <span>{t.ticketName || t.visitorTypeName}</span>
                                                     <strong>{formatPrice(t.price)}</strong>
                                                 </li>
                                             ))}
@@ -604,15 +590,11 @@ export default function ExperiencesPage() {
                                 </div>
 
                                 <div style={{ display: "flex", gap: "0.75rem" }}>
-                                    {/* /reservaciones no existe como ruta pública */}
-                                    <span
-                                        style={{ opacity: 0.4, cursor: "not-allowed", pointerEvents: "none",
-                                            ...btnBase, backgroundColor: theme.color, color: "#fff",
-                                            flex: 1, justifyContent: "center", textDecoration: "none" }}
-                                        title="Próximamente"
-                                    >
+                                    <Link to="/cuenta/nueva-reservacion"
+                                        style={{ ...btnBase, backgroundColor: theme.color, color: "#fff",
+                                            flex: 1, justifyContent: "center", textDecoration: "none" }}>
                                         Reservar visita
-                                    </span>
+                                    </Link>
                                     <button
                                         style={{ ...btnBase, border: "1px solid #E2E8F0", backgroundColor: "#fff", color: C.textMid }}
                                         onClick={() => setDetailModalOpen(false)}>

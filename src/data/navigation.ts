@@ -5,33 +5,45 @@ export type NavItem = { label: string; to?: string; color: string; roles: Role[]
 export type NavSection = { title: string; items: NavItem[] };
 
 const SECTIONS: NavSection[] = [
-    { title: "Menú principal", items: [
-        { label: "Inicio", to: "/app", color: "var(--brand-blue)", roles: ["ADMIN"], end: true },
-        { label: "Experiencias", to: "/app/experiences", color: "var(--brand-green)", roles: ["ADMIN"] },
-        { label: "Visitantes", color: "var(--brand-yellow)", roles: ["ADMIN"] },
-        { label: "Reservaciones", to: "/app/reservaciones", color: "var(--brand-red)", roles: ["ADMIN"] },
-        { label: "Eventos", to: "/app/eventos", color: "var(--brand-purple)", roles: ["ADMIN", "CONTROL"] },
-        { label: "Contenidos", color: "var(--brand-blue)", roles: ["ADMIN"] },
-        { label: "Reportes", color: "var(--brand-green)", roles: ["ADMIN"] },
-    ] },
-    { title: "Guías ZigZag", items: [
-        { label: "Inicio", to: "/app/guideshift", color: "var(--brand-blue)", roles: ["ADMIN", "GUIDE"] },
-        { label: "Historial de ingresos", to: "/app/history-income", color: "var(--brand-yellow)", roles: ["ADMIN", "GUIDE"] },
-        { label: "Aforo", to: "/app/aforo", color: "var(--brand-red)", roles: ["ADMIN", "GUIDE"] },
-    ] },
-    { title: "Taquilla", items: [
-        { label: "Inicio de turno", to: "/taquilla/inicio-turno", color: "var(--brand-blue)", roles: ["ADMIN", "CASHIER"], startsShift: true },
-        { label: "Inicio", to: "/taquilla/dashboard", color: "var(--brand-blue)", roles: ["ADMIN", "CASHIER"] },
-        { label: "Nueva venta", to: "/taquilla/newsale", color: "var(--brand-green)", roles: ["ADMIN", "CASHIER"] },
-        { label: "Historial", to: "/taquilla/historial", color: "var(--brand-yellow)", roles: ["ADMIN", "CASHIER"] },
-        { label: "Corte de caja", to: "/taquilla/corte", color: "var(--brand-red-light)", roles: ["ADMIN", "CASHIER"] },
-    ] },
-    { title: "Administración", items: [
-        { label: "Boletos", color: "var(--brand-blue)", roles: ["ADMIN"] },
-        { label: "Becas y guías", to: "/app/becas", color: "var(--brand-yellow)", roles: ["ADMIN", "SCHOLARSHIP_MANAGER"] },
-        { label: "Usuarios", to: "/app/users", color: "var(--brand-yellow)", roles: ["ADMIN"] },
-        { label: "Configuración", color: "var(--brand-red)", roles: ["ADMIN"] },
-    ] },
+    {
+        title: "Menú principal",
+        items: [
+            { label: "Inicio", to: "/app", color: "var(--brand-blue)", roles: ["ADMIN"], end: true },
+            { label: "Experiencias", to: "/app/experiences", color: "var(--brand-green)", roles: ["ADMIN"] },
+            { label: "Visitantes", color: "var(--brand-yellow)", roles: ["ADMIN"] },
+            { label: "Reservaciones", to: "/app/reservaciones", color: "var(--brand-red)", roles: ["ADMIN"] },
+            { label: "Eventos", to: "/app/eventos", color: "var(--brand-purple)", roles: ["ADMIN", "CONTROL"] },
+            { label: "Contenidos", to: "/app/contenidos", color: "var(--brand-blue)", roles: ["ADMIN"] },
+            { label: "Reportes", to: "/app/reportes", color: "var(--brand-green)", roles: ["ADMIN"] },
+        ],
+    },
+    {
+        title: "Guías ZigZag",
+        items: [
+            { label: "Inicio", to: "/app/guideshift", color: "var(--brand-blue)", roles: ["ADMIN", "GUIDE"] },
+            { label: "Historial de ingresos", to: "/app/history-income", color: "var(--brand-yellow)", roles: ["ADMIN", "GUIDE"] },
+            { label: "Aforo", to: "/app/aforo", color: "var(--brand-red)", roles: ["ADMIN", "GUIDE"] },
+        ],
+    },
+    {
+        title: "Taquilla",
+        items: [
+            { label: "Inicio de turno", to: "/taquilla/inicio-turno", color: "var(--brand-blue)", roles: ["ADMIN", "CASHIER"], startsShift: true },
+            { label: "Inicio", to: "/taquilla/dashboard", color: "var(--brand-blue)", roles: ["ADMIN", "CASHIER"] },
+            { label: "Nueva venta", to: "/taquilla/newsale", color: "var(--brand-green)", roles: ["ADMIN", "CASHIER"] },
+            { label: "Historial", to: "/taquilla/historial", color: "var(--brand-yellow)", roles: ["ADMIN", "CASHIER"] },
+            { label: "Corte de caja", to: "/taquilla/corte", color: "var(--brand-red-light)", roles: ["ADMIN", "CASHIER"] },
+        ],
+    },
+    {
+        title: "Administración",
+        items: [
+            { label: "Boletos", to: "/app/tickets", color: "var(--brand-blue)", roles: ["ADMIN"] },
+            { label: "Becas y guías", to: "/app/becas", color: "var(--brand-yellow)", roles: ["ADMIN", "SCHOLARSHIP_MANAGER"] },
+            { label: "Usuarios", to: "/app/users", color: "var(--brand-yellow)", roles: ["ADMIN"] },
+            { label: "Configuración", to: "/app/configuracion", color: "var(--brand-red)", roles: ["ADMIN"] },
+        ],
+    },
 ];
 
 export function sectionsFor(role: Role): NavSection[] {
