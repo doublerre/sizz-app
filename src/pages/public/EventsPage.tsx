@@ -140,7 +140,7 @@ export default function EventsPage() {
                                         )}
                                         <div className="event-tags">
                                             {event.audience && (
-                                                <span className="event-tag event-tag-audience">{event.audience}</span>
+                                                <span className="event-tag event-tag-audience">Edad recomendada: {event.audience}</span>
                                             )}
                                             <span className="event-tag">{formatDate(event.startDate)}</span>
                                         </div>
