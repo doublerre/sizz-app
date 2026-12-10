@@ -113,6 +113,265 @@
   box-sizing: border-box;
 }
 
+html,
+body,
+#root {
+  background: var(--color-bg-app);
+}
+
+/* Taquilla: las páginas y sus componentes ocupan el alto disponible. */
+#root .d-wrapper,
+#root .layout-container,
+#root .start-shift-page,
+#root .cash-closing-page,
+#root .history-layout {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+#root .d-main,
+#root .main-content,
+#root .main-container,
+#root .start-shift-main,
+#root .cash-closing-main,
+#root .history-main {
+  display: flex;
+  flex-direction: column;
+}
+
+#root .d-content,
+#root .sale-grid,
+#root .checkout-grid,
+#root .start-shift-grid,
+#root .cash-closing-layout,
+#root .history-body,
+#root .complete-wrapper {
+  flex: 1;
+  align-items: stretch;
+}
+
+#root .d-stats {
+  flex: 0 0 auto;
+}
+
+#root .box-office-stat-card {
+  min-width: 0;
+  min-height: 7.5rem;
+  box-sizing: border-box;
+  align-items: center;
+}
+
+#root .box-office-stat-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+#root .box-office-stat-label {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+#root .box-office-stat-value {
+  color: var(--color-text-dark);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+#root .box-office-stat-detail {
+  color: var(--color-text-muted);
+  font-size: 0.7rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+#root .d-quick-sale,
+#root .d-shift-panel,
+#root .form-card,
+#root .checkout-grid .summary-card,
+#root .sale-grid .summary-card,
+#root .shift-form-card,
+#root .shift-summary-card,
+#root .shift-checklist-card,
+#root .cash-closing-panel,
+#root .cash-closing-sidebar-card,
+#root .history-panel,
+#root .complete-card {
+  height: 100%;
+  box-sizing: border-box;
+}
+
+#root .cash-closing-body,
+#root .start-shift-content,
+#root .history-body,
+#root .complete-wrapper {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+#root .history-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+#root .history-table-wrap {
+  flex: 1;
+}
+
+#root .sidebar {
+  height: 100vh;
+  height: 100svh;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+/* Taquilla: adapta el espaciado cuando el viewport es bajo, no solo cuando es estrecho. */
+@media (max-height: 760px) {
+  #root .layout-container,
+  #root .d-wrapper,
+  #root .start-shift-page,
+  #root .cash-closing-page,
+  #root .history-layout {
+    min-height: 100svh;
+  }
+
+  #root .header-title,
+  #root .d-header,
+  #root .start-shift-header,
+  #root .cash-closing-header,
+  #root .history-header {
+    padding-top: 0.8rem;
+    padding-bottom: 0.8rem;
+  }
+
+  #root .header-title {
+    margin-bottom: 0.8rem;
+  }
+
+  #root .sale-grid,
+  #root .checkout-grid {
+    padding-bottom: 1.5rem;
+  }
+
+  #root .form-card {
+    padding: 1.25rem;
+  }
+
+  #root .summary-card {
+    top: 0.75rem;
+    padding: 1.25rem;
+  }
+
+  #root .d-main {
+    gap: 0.75rem;
+  }
+
+  #root .d-content {
+    padding-bottom: 1.25rem;
+  }
+
+  #root .start-shift-content {
+    padding-top: 1.25rem;
+    padding-bottom: 1.5rem;
+  }
+
+  #root .start-shift-grid {
+    margin-top: 1.1rem;
+  }
+
+  #root .cash-closing-body,
+  #root .history-body {
+    padding-top: 1rem;
+    padding-bottom: 1.25rem;
+  }
+
+  #root .cash-closing-main {
+    min-height: 100svh;
+  }
+
+  #root .cash-closing-body,
+  #root .cash-closing-layout {
+    flex: 1;
+  }
+
+  #root .cash-closing-body {
+    display: flex;
+  }
+
+  #root .cash-closing-panel {
+    height: 100%;
+  }
+
+  #root .cash-closing-panel {
+    padding-top: 1.25rem;
+    padding-bottom: 1.25rem;
+  }
+
+  #root .cash-closing-sidebar-card {
+    min-height: 0;
+  }
+
+  #root .history-filters {
+    min-height: 0;
+    padding-top: 0.9rem;
+    padding-bottom: 0.9rem;
+  }
+
+  #root .history-table-wrap {
+    min-height: 0;
+  }
+
+  #root .complete-wrapper {
+    padding-bottom: 1.5rem;
+  }
+
+  #root .sidebar {
+    padding: 1rem;
+    overflow-y: auto;
+  }
+
+  #root .sidebar-logo img {
+    margin-bottom: 1rem;
+  }
+
+  #root .sidebar-section-title {
+    margin-top: 1rem;
+    margin-bottom: 0.5rem;
+  }
+
+  #root .sidebar-nav ul {
+    gap: 0.25rem;
+  }
+
+  #root .sidebar-link {
+    padding-top: 0.55rem;
+    padding-bottom: 0.55rem;
+  }
+}
+
+@media (max-height: 760px) and (max-width: 1080px) {
+  #root .header-title,
+  #root .d-header,
+  #root .start-shift-header,
+  #root .cash-closing-header,
+  #root .history-header {
+    padding-top: 1.25rem;
+  }
+}
+
+@media (max-width: 1080px) {
+  #root .sidebar {
+    height: 100dvh;
+    min-height: 100dvh;
+  }
+}
+
 body {
   margin: 0;
   font-family: 'Montserrat', sans-serif;

@@ -26,6 +26,7 @@ import Register from "@/pages/auth/Register.tsx";
 import Verify from "@/pages/auth/Verify.tsx";
 import Dashboard from "@/pages/Dashboard";
 import SalesHistory from "@/pages/SalesHistory";
+import HistoryIncome from "@/pages/HistoryIncome";
 import Checkout from "@/pages/Checkout";
 import NewSale from "@/pages/NewSale";
 import SaleComplete from "@/pages/SaleComplete";
@@ -63,6 +64,9 @@ import CatalogsPage from "@/pages/app/scholarships/CatalogsPage";
 import ApplicationsAdminPage from "@/pages/app/scholarships/ApplicationsAdminPage";
 import EvaluationAdminPage from "@/pages/app/scholarships/EvaluationAdminPage";
 import HoursAdminPage from "@/pages/app/scholarships/HoursAdminPage";
+import GuideShift from "@/pages/GuideShift";
+import Aforo from "@/pages/Aforo";
+import AccessValidation from "@/pages/AccessValidation";
 
 export default function AppRouter() {
     return (
@@ -87,6 +91,7 @@ export default function AppRouter() {
             />
             <Route path="/register" element={<Register />} />
             <Route path="/register/verify-account" element={<Verify />} />
+            <Route path="/validar-ticket" element={<AccessValidation />} />
 
             {/* Becas públicas */}
             <Route element={<ScholarshipPublicLayout />}>
@@ -126,11 +131,17 @@ export default function AppRouter() {
             <Route
                 element={
                     <PrivateRoute
-                        allowedRoles={["ADMIN", "SCHOLARSHIP_MANAGER", "CONTROL"]}
+                        allowedRoles={["ADMIN", "GUIDE", "SCHOLARSHIP_MANAGER", "CONTROL"]}
                     />
                 }
             >
                 <Route path="/app" element={<AppLayout />}>
+                    <Route element={<PrivateRoute allowedRoles={["ADMIN", "GUIDE"]} />}>
+                        <Route path="guideshift" element={<GuideShift />} />
+                        <Route path="validar-acceso" element={<AccessValidation />} />
+                        <Route path="history-income" element={<HistoryIncome />} />
+                        <Route path="aforo" element={<Aforo />} />
+                    </Route>
                     {/* Módulos exclusivos de ADMIN */}
                     <Route element={<PrivateRoute allowedRoles={["ADMIN"]} />}>
                         <Route index element={<AdminDashboard />} />

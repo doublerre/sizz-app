@@ -67,6 +67,16 @@
 .checkout-receipt {
   display: none;
 }
+/*Implementación del ticket termico*/
+.thermal-ticket__logo,
+.thermal-ticket__subtitle,
+.thermal-ticket__separator,
+.thermal-ticket__data,
+.thermal-ticket__qr-placeholder,
+.thermal-ticket__note,
+.thermal-ticket__terms {
+  display: block;
+}
 
 .section-block {
   margin-bottom: 1.5rem;
@@ -229,7 +239,7 @@
   border-radius: 12px;
   padding: 1.5rem;
   width: 100%;
-  height: fit-content;
+  height: 100%;
   min-width: 0;
   box-sizing: border-box;
   display: flex;
@@ -389,6 +399,7 @@
 
 @media print {
   @page {
+    size: 80mm 190mm;
     margin: 0;
   }
 
@@ -397,7 +408,7 @@
   #root {
     width: 80mm;
     min-width: 0;
-    height: auto;
+    height: 190mm;
     margin: 0 !important;
     padding: 0 !important;
   }
@@ -412,19 +423,23 @@
   .main-container {
     display: block !important;
     min-height: 0 !important;
-    height: auto;
+    height: 190mm;
   }
-
+/*Se cambiaron algunos componentes para el ticket t*/
   .checkout-receipt {
     display: block !important;
     position: static;
     top: 0;
     left: 0;
     width: 80mm;
-    padding: 4mm;
+    height: auto;
+    min-height: 0;
+    padding: 4mm 5mm;
     box-sizing: border-box;
     color: #000000;
-    font: 12px monospace;
+    background: #ffffff;
+    text-align: center;
+    font: 14px Arial, sans-serif;
     break-inside: avoid;
     page-break-inside: avoid;
   }
@@ -434,19 +449,124 @@
   }
 
   .checkout-receipt h1 {
-    font-size: 16px;
-    text-align: center;
+    margin: 34px 0;
+    font-size: 25px;
+    letter-spacing: 1px;
   }
 
   .checkout-receipt p {
-    margin: 0 0 3mm;
+    margin: 6px 0;
+  }
+
+  .thermal-ticket__logo {
+    width: 56mm;
+    max-height: 22mm;
+    object-fit: contain;
+    margin: 0 auto 4px;
+    filter: grayscale(1) contrast(1.2);
+  }
+
+  .thermal-ticket__subtitle {
+    font-size: 10px;
+    margin-bottom: 4px !important;
+  }
+
+  .thermal-ticket__separator {
+    width: 100%;
+    margin: 12px 0;
+    border-top: 2px dashed #000;
+  }
+
+  .thermal-ticket__separator--light {
+    border-top-color: #888;
+    border-top-width: 2px;
+  }
+
+  .thermal-ticket__data {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto;
+    width: 100%;
+    gap: 11px 8px;
+    margin: 14px 0;
+    text-align: left;
+    font-size: 11px;
+  }
+
+  .thermal-ticket__data strong {
+    text-align: right;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .thermal-ticket__qr-placeholder {
+    position: relative;
+    width: 42mm;
+    height: 42mm;
+    margin: 14px auto 10px;
+    overflow: hidden;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    border: none;
+    box-sizing: border-box;
+  }
+
+  .thermal-ticket__qr-placeholder svg,
+  .thermal-ticket__qr-placeholder svg * {
+    display: revert !important;
+  }
+
+  .thermal-ticket__qr-finder {
+    position: absolute;
+    width: 45px;
+    height: 45px;
+    border: 9px solid #000;
+    background: #fff;
+    box-shadow: inset 0 0 0 9px #fff;
+  }
+
+  .thermal-ticket__qr-finder::after {
+    content: '';
+    position: absolute;
+    inset: 9px;
+    background: #000;
+  }
+
+  .thermal-ticket__qr-finder--top-left { top: 8px; left: 8px; }
+  .thermal-ticket__qr-finder--top-right { top: 8px; right: 8px; }
+  .thermal-ticket__qr-finder--bottom-left { bottom: 8px; left: 8px; }
+
+  .thermal-ticket__qr-noise {
+    position: absolute;
+    inset: 62px 20px 20px 62px;
+    background: repeating-linear-gradient(45deg, #000 0 8px, #fff 8px 16px);
+    opacity: .9;
+  }
+
+  .thermal-ticket__note {
+    font-size: 9px;
+    color: #555;
+    margin-top: 4px !important;
+  }
+
+  .thermal-ticket__terms {
+    width: 100%;
+    text-align: left;
+    font-size: 10px;
+    line-height: 1.25;
+    margin: 12px 0;
+  }
+
+  .thermal-ticket__terms p {
+    margin: 6px 0;
   }
 }
 
 /*responsivo*/
 @media (max-width: 1080px) {
   .header-title {
-    padding: 4rem 1.5rem 1rem 4.5rem;
+    padding: 1.25rem 1.5rem 1rem 4.5rem;
     box-sizing: border-box;
   }
 }
@@ -470,7 +590,7 @@
   }
 
   .header-title {
-    padding: 4rem 1.5rem 1rem 4.5rem;
+    padding: 1.25rem 1.5rem 1rem 4.5rem;
   }
 
   .checkout-grid {

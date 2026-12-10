@@ -1,4 +1,4 @@
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import logo from '@/assets/logo_zigzag_main.png';
 import './SideBarBox.css';
 import { useEffect, useState } from 'react';
@@ -7,8 +7,8 @@ import {
   subscribeToBoxOfficeShiftFlag,
 } from '@/utils/boxOfficeShiftFlag';
 import { ticketbootService } from '@/services/ticketboot.service';
-import type { FC } from "react";
-import AppSidebar from "@/components/AppSidebar";
+import { useAuth } from '@/context/useAuth';
+import { LogOut } from 'lucide-react';
 
 
 interface SidebarProps {
@@ -39,8 +39,13 @@ const MENU = [
 
 
 //Bloque para iniciales del usuario en la parte de abajo
-export const Sidebar = ({ userName, userRole }: SidebarProps) => {
+export const Sidebar = ({
+  userName = 'Usuario',
+  userRole = 'Usuario',
+}: SidebarProps) => {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const { logout } = useAuth();
   const isBoxOfficeRoute = pathname.startsWith('/taquilla');
   const[isOpen, setIsOpen] = useState(false);
   const [isShiftOpen, setIsShiftOpen] = useState<boolean | null>(
@@ -84,6 +89,17 @@ export const Sidebar = ({ userName, userRole }: SidebarProps) => {
     };
   }, [isBoxOfficeRoute]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const previousBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+      document.body.style.overflow = previousBodyOverflow;
+    };
+  }, [isOpen]);
+
   const canShowStartShift = isBoxOfficeRoute
     ? isShiftOpen === false
     : cachedShiftOpen !== true;
@@ -93,6 +109,10 @@ export const Sidebar = ({ userName, userRole }: SidebarProps) => {
 
   // Iniciales del nombre
   const initials = userName.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+  const handleLogout = () => {
+    logout();
+    navigate('/login', { replace: true });
+  };
 
   return (
     <>
@@ -168,6 +188,9 @@ export const Sidebar = ({ userName, userRole }: SidebarProps) => {
           <span className="sidebar-user-name">{userName}</span>
           <span className="sidebar-user-role">{userRole}</span>
         </div>
+        <button type="button" className="sidebar-logout" onClick={handleLogout} aria-label="Cerrar sesión" title="Cerrar sesión">
+          <LogOut size={17} />
+        </button>
       </div>
 
       <button
@@ -181,4 +204,3 @@ export const Sidebar = ({ userName, userRole }: SidebarProps) => {
     </>
   );
 };
-export const Sidebar: FC<SidebarProps> = () => <AppSidebar />;

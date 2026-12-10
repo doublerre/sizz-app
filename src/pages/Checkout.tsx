@@ -3,10 +3,12 @@ import { isAxiosError } from 'axios';
 import { Banknote, CreditCard, Wallet } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Sidebar } from '../components/SideBarBox';
+import Ticket, { type TicketReceipt } from '../components/Ticket';
 import { useAuth } from '../context/AuthContext';
 import type { SaleDraft } from '../types/boxOffice';
 import { salesHistoryService } from '../services/sales-history.service';
 import type { SaleResponse } from '../services/sales-history.service';
+import { formatMoney, isMoneyInput, toCents } from '../utils/money';
 import './Checkout.css';
 
 interface PaymentMethod {
@@ -19,17 +21,7 @@ interface PaymentMethod {
 
 //Información del ticket al finalizar el cobro, se trae la fecha,
 //el total de la compra y también el cambio en dado caso de que se haya pagado demás.
-interface SavedReceipt {
-  date: string;
-  ticketTypes: { name: string; quantity: number }[];
-  quantity: number;
-  change: number;
-  folio: string;
-  total: number;
-  cashAmount: number;
-  cardAmount: number;
-  visitDate: string;
-}
+type SavedReceipt = TicketReceipt;
 
 const PAYMENT_METHODS: PaymentMethod[] = [
   { key: 'efectivo', label: 'Efectivo', detail: 'Cambio automático', icon: Banknote, color: 'var(--color-success)' },
@@ -37,16 +29,15 @@ const PAYMENT_METHODS: PaymentMethod[] = [
   { key: 'mixto', label: 'Pago mixto', detail: 'Combina formas de pago', icon: Wallet, color: 'var(--color-warning)' },
 ];
 
+const blockNonIntegerInput = (event: React.KeyboardEvent<HTMLInputElement>) => {
+  if (['e', 'E', '+', '-'].includes(event.key)) {
+    event.preventDefault();
+  }
+};
+
 //Validación de formato es opcional c:
 function formatPrice(price: number) {
-  return new Intl.NumberFormat('es-MX', {
-    style: 'currency',
-    currency: 'MXN',
-  }).format(price);
-}
-
-function roundToCents(amount: number) {
-  return Math.round(amount * 100) / 100;
+  return formatMoney(price);
 }
 
 function getSaleErrorMessage(error: unknown) {
@@ -65,6 +56,7 @@ export const Checkout = () => {
   const [selectedMethod, setSelectedMethod] = useState<string | null>(null);
   const [receivedAmount, setReceivedAmount] = useState('');
   const [mixedCashAmount, setMixedCashAmount] = useState('');
+  const [email, setEmail] = useState('');
   //Constantes para el ticket y error al generar el ticket.
   const [receipt, setReceipt] = useState<SavedReceipt | null>(null);
   const [chargeError, setChargeError] = useState<string | null>(null);
@@ -85,10 +77,11 @@ export const Checkout = () => {
           ticketType: receipt.ticketTypes
             .map(({ name, quantity }) => `${name} (${quantity})`)
             .join(', '),
-          totalPaid: receipt.total.toFixed(2),
+          totalPaid: String(receipt.total),
           visitDate: receipt.visitDate,
           status: 'Pagada',
           receipt,
+          email: receipt.email,
         },
       });
     };
@@ -125,39 +118,39 @@ export const Checkout = () => {
 
   const saleItems = draft.items;
   const ticketCount = saleItems.reduce((sum, item) => sum + item.quantity, 0);
-  const total = roundToCents(saleItems.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0));
+  const total = saleItems.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
 
   //Si receivedAmount está vacío, asigna NaN, que significa que el valor no es un número válido para el cálculo.
  //Si tiene un valor, lo convierte a número mediante Number(). Hace la operación del cambio
-  const received = receivedAmount === '' ? Number.NaN : Number(receivedAmount);
-  const mixedCash = mixedCashAmount === '' ? Number.NaN : Number(mixedCashAmount);
-  const roundedMixedCash = Number.isFinite(mixedCash) ? roundToCents(mixedCash) : Number.NaN;
-  const mixedCard = Number.isFinite(roundedMixedCash)
-    ? roundToCents(total - roundedMixedCash)
+  const received = toCents(receivedAmount);
+  const mixedCash = toCents(mixedCashAmount);
+  const mixedCard = mixedCash !== null
+    ? total - mixedCash
     : Number.NaN;
   const isSaleAmountValid = saleItems.every(
     (item) =>
-      Number.isInteger(item.quantity) &&
+      Number.isSafeInteger(item.quantity) &&
       item.quantity > 0 &&
-      Number.isFinite(item.unitPrice) &&
+      Number.isSafeInteger(item.unitPrice) &&
       item.unitPrice >= 0,
-  ) && Number.isFinite(total) && total >= 0;
+  ) && Number.isSafeInteger(total) && total >= 0 && total <= 99_999_999;
   const isReceivedAmountValid = selectedMethod === 'efectivo'
-    ? Number.isFinite(received) && received >= total
+    ? received !== null && received >= total
     : selectedMethod === 'tarjeta'
       ? true
       : selectedMethod === 'mixto'
-      ? Number.isFinite(roundedMixedCash)
-        && roundedMixedCash > 0
-        && roundToCents(total - roundedMixedCash) > 0
+      ? mixedCash !== null
+        && mixedCash > 0
+        && mixedCash < total
       : false;
   const cashAmount = selectedMethod === 'efectivo'
     ? total
-    : selectedMethod === 'mixto' && Number.isFinite(roundedMixedCash) ? roundedMixedCash : 0;
+    : selectedMethod === 'mixto' && mixedCash !== null ? mixedCash : 0;
   const cardAmount = selectedMethod === 'tarjeta'
     ? total
     : selectedMethod === 'mixto' && Number.isFinite(mixedCard) ? mixedCard : 0;
-  const calculatedChange = selectedMethod === 'efectivo' && Number.isFinite(received)
+  const calculatedChange = selectedMethod === 'efectivo'
+    && received !== null
     ? Math.max(received - total, 0)
     : 0;
   const visitDate = new Date(`${draft.visitDate}T00:00:00`).toLocaleDateString('es-MX', {
@@ -165,10 +158,12 @@ export const Checkout = () => {
     month: 'long',
     day: 'numeric',
   });
+  const normalizedEmail = email.trim();
+  const isEmailValid = normalizedEmail === '' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail);
 
   //Validación del cobro de venta y guarda un recibo y lo imprime.
   // También verifica que la venta sea válida antes de continuar y muestra un error si no logra guardar el recibo.
-  const canCharge = isSaleAmountValid && selectedMethod !== null && isReceivedAmountValid;
+  const canCharge = isSaleAmountValid && selectedMethod !== null && isReceivedAmountValid && isEmailValid;
 
   const handleChargeAndPrint = async () => {
     if (!canCharge) return;
@@ -199,6 +194,10 @@ export const Checkout = () => {
         items: saleItems.map(({ tariffId, quantity }) => ({ tariffId, quantity })),
       });
       const createdAt = new Date(savedSale.createdAt);
+      const visitTime = createdAt.toLocaleTimeString('es-MX', {
+        hour: '2-digit',
+        minute: '2-digit',
+      });
       const savedReceipt: SavedReceipt = {
         date: createdAt.toLocaleDateString('es-MX'),
         ticketTypes,
@@ -209,6 +208,8 @@ export const Checkout = () => {
         cashAmount: savedSale.cashAmount,
         cardAmount: savedSale.cardAmount,
         visitDate,
+        visitTime,
+        email: normalizedEmail || undefined,
       };
       setChargeError(null);
       setReceipt(savedReceipt);
@@ -262,8 +263,21 @@ export const Checkout = () => {
                   </div>
 
                   <div className="input-group">
-                    <label>Correo</label>
-                    <input type="email" placeholder="correo@ejemplo.com" />
+                    <label htmlFor="visitor-email">Correo (opcional)</label>
+                    <input
+                      id="visitor-email"
+                      type="email"
+                      placeholder="correo@ejemplo.com"
+                      value={email}
+                      disabled={receipt !== null || isSaving}
+                      onChange={(event) => setEmail(event.target.value)}
+                      aria-invalid={normalizedEmail !== '' && !isEmailValid}
+                    />
+                    {normalizedEmail !== '' && !isEmailValid && (
+                      <small className="payment-validation-message">
+                        Ingresa un correo válido, por ejemplo nombre@dominio.com.
+                      </small>
+                    )}
                   </div>
                 </div>
 
@@ -326,12 +340,18 @@ export const Checkout = () => {
                     <label htmlFor="received-amount">Cantidad recibida</label>
                     <input
                       id="received-amount"
-                      type="number"
-                      min="0"
-                      step="0.01"
+                      type="text"
+                      inputMode="decimal"
+                      pattern="[0-9]*[.,]?[0-9]{0,2}"
                       value={receivedAmount}
                       disabled={receipt !== null || isSaving}
-                      onChange={(event) => setReceivedAmount(event.target.value)}
+                      onKeyDown={blockNonIntegerInput}
+                      onPaste={(event) => {
+                        if (!isMoneyInput(event.clipboardData.getData('text'))) event.preventDefault();
+                      }}
+                      onChange={(event) => {
+                        if (isMoneyInput(event.target.value)) setReceivedAmount(event.target.value);
+                      }}
                       placeholder="$0.00"
                       aria-invalid={receivedAmount !== '' && !isReceivedAmountValid}
                     />
@@ -347,12 +367,18 @@ export const Checkout = () => {
                       <label htmlFor="mixed-cash-amount">Pago en efectivo</label>
                       <input
                         id="mixed-cash-amount"
-                        type="number"
-                        min="0.01"
-                        step="0.01"
+                        type="text"
+                        inputMode="decimal"
+                        pattern="[0-9]*[.,]?[0-9]{0,2}"
                         value={mixedCashAmount}
                         disabled={receipt !== null || isSaving}
-                        onChange={(event) => setMixedCashAmount(event.target.value)}
+                        onKeyDown={blockNonIntegerInput}
+                        onPaste={(event) => {
+                        if (!isMoneyInput(event.clipboardData.getData('text'))) event.preventDefault();
+                        }}
+                        onChange={(event) => {
+                        if (isMoneyInput(event.target.value)) setMixedCashAmount(event.target.value);
+                        }}
                         placeholder="$0.00"
                         aria-invalid={mixedCashAmount !== '' && !isReceivedAmountValid}
                       />
@@ -362,7 +388,7 @@ export const Checkout = () => {
                       <input
                         id="mixed-card-amount"
                         type="number"
-                        value={Number.isFinite(mixedCard) && mixedCard > 0 ? mixedCard.toFixed(2) : ''}
+                        value={Number.isInteger(mixedCard) && mixedCard > 0 ? String(mixedCard) : ''}
                         disabled
                         readOnly
                         aria-label="Importe restante que se cobrará a tarjeta"
@@ -400,18 +426,7 @@ export const Checkout = () => {
         </div>
         {/*Se muestra el recibo de venta si se ha generado un recibo, con la fecha, tipo de entradas, cantidad y cambio.*/}
         {receipt && (
-          <section className="checkout-receipt" aria-label="Recibo de la venta">
-            <h1>Recibo de venta</h1>
-            <p><strong>Fecha:</strong> {receipt.date}</p>
-            <div>
-              <strong>Tipo de entradas:</strong>
-              {receipt.ticketTypes.map(({ name, quantity }) => (
-                <p key={name}>{name}: {quantity}</p>
-              ))}
-            </div>
-            <p><strong>Cantidad:</strong> {receipt.quantity}</p>
-            <p><strong>Cambio:</strong> {formatPrice(receipt.change)}</p>
-          </section>
+          <Ticket receipt={receipt} formatPrice={formatPrice} />
         )}
       </main>
     </div>

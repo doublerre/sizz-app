@@ -12,6 +12,7 @@
     align-self: flex-start;
     position: sticky;
     top: 0;
+    overscroll-behavior: contain;
     transition: transform 0.3s ease;
     z-index: 100;
 }
@@ -89,6 +90,25 @@
     border-radius: 16px;
     background-color: #f9fafb;
     margin-top: auto;
+}
+
+.sidebar-logout {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    margin-left: auto;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #8594A6;
+    cursor: pointer;
+}
+
+.sidebar-logout:hover {
+    background: #fff1f2;
+    color: #c92d3a;
 }
 
 .sidebar-close-menu {
@@ -201,6 +221,8 @@
     position: fixed;
     inset: 0;
     background-color: rgba(0, 0, 0, 0.4);
+    overscroll-behavior: none;
+    touch-action: none;
     z-index: 99;
 }
 
@@ -221,6 +243,10 @@
         top: 0;
         left: 0;
         bottom: 0;
+        height: 100dvh;
+        min-height: 100dvh;
+        overflow-y: auto;
+        touch-action: pan-y;
         transform: translateX(-100%);
         box-shadow: 4px 0 12px rgba(0, 0, 0, 0.1);
     }
@@ -231,11 +257,13 @@
 
     .sidebar-overlay {
         display: block;
+        height: 100dvh;
     }
 }
 
-@media (min-width: 768px) and (max-width: 1080px) {
+@media (max-width: 1080px) {
     .sidebar-close-menu {
         display: block;
+        flex-shrink: 0;
     }
 }

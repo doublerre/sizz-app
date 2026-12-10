@@ -42,6 +42,18 @@ export default function AppSidebar() {
         return () => document.removeEventListener("mousedown", closeOnOutsideClick);
     }, [userMenuOpen]);
 
+    // Evita que el contenido de la página se desplace detrás del menú móvil.
+    useEffect(() => {
+        if (!open) return;
+
+        const previousBodyOverflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+
+        return () => {
+            document.body.style.overflow = previousBodyOverflow;
+        };
+    }, [open]);
+
 
     if (!role || !user || pathname.startsWith("/cuenta")) return null;
     const sections = sectionsFor(role);

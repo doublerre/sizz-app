@@ -4,7 +4,7 @@ import type { Refund } from './ticketboot.service';
 
 
 //Valores de estados de venta
-export type SaleStatus = 'Activo' | 'Cancelado';
+export type SaleStatus = 'Activo' | 'Finalizado' | 'Cancelado';
 export type SalePaymentMethod = 'CASH' | 'CARD' | 'MIXED';
 
 export interface SaleHistoryRecord {
@@ -17,6 +17,7 @@ export interface SaleHistoryRecord {
   cashAmount: number;
   cardAmount: number;
   refund: Refund | null;
+  entryRegistered?: boolean;
   status: SaleStatus;
 }
 
@@ -51,6 +52,7 @@ export interface SaleResponse {
   paymentMethod: SalePaymentMethod | 'NONE';
   status: 'COMPLETED' | 'CANCELLED';
   refund: Refund | null;
+  entryRegistered?: boolean;
 }
 
 const paymentLabels: Record<SalePaymentMethod | 'NONE', string> = {
@@ -83,6 +85,7 @@ const mapSale = (sale: SaleResponse): SaleHistoryRecord => {
     cashAmount: sale.cashAmount,
     cardAmount: sale.cardAmount,
     refund: sale.refund,
+    entryRegistered: sale.entryRegistered === true,
     status: sale.status === 'CANCELLED' ? 'Cancelado' : 'Activo', //Status de la venta
   };
 };

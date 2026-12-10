@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type KeyboardEvent } from "react";
 import { isAxiosError } from "axios";
 import { Navigate, useNavigate } from "react-router-dom";
 import { Sidebar } from "../components/SideBarBox";
 import { useAuth } from "../context/AuthContext";
 import { isBoxOfficeShiftOpen, setBoxOfficeShiftOpen } from "../utils/boxOfficeShiftFlag";
 import { ticketbootService, type ActiveShift } from "../services/ticketboot.service";
+import { formatMoney, isMoneyInput, toCents } from "../utils/money";
 import "./OpenShift.css";
 
 const checklist = [
@@ -13,10 +14,7 @@ const checklist = [
 	"Confirma que el importe coincida con lo contado.",
 ];
 
-const formatCurrency = (value: number) => `$${value.toLocaleString("en-US", {
-	minimumFractionDigits: 2,
-	maximumFractionDigits: 2,
-})}`;
+const formatCurrency = (value: number) => formatMoney(value);
 
 const formatLongDate = (date: Date) => {
 	const text = date.toLocaleDateString("es-MX", {
@@ -27,6 +25,12 @@ const formatLongDate = (date: Date) => {
 	});
 	// "viernes, 23 de octubre de 2026" -> "Viernes 23 de octubre de 2026"
 	return text.charAt(0).toUpperCase() + text.slice(1).replace(",", "");
+};
+
+const blockNonIntegerInput = (event: KeyboardEvent<HTMLInputElement>) => {
+	if (["e", "E", "+", "-"].includes(event.key)) {
+		event.preventDefault();
+	}
 };
 
 export default function StartShift() {
@@ -63,23 +67,24 @@ export default function StartShift() {
 		};
 	}, []);
 
-	const fund = Number(initialFund);
+	const fund = toCents(initialFund);
 	const hasCashRegisterError = touched.cashRegister && !cashRegister;
-	const hasInitialFundError = touched.initialFund && (!Number.isFinite(fund) || fund <= 0);
-	const hasValidationErrors = !cashRegister || !Number.isFinite(fund) || fund <= 0;
+	const isFundValid = fund !== null && fund > 0 && fund <= 99_999_999;
+	const hasInitialFundError = touched.initialFund && !isFundValid;
+	const hasValidationErrors = !cashRegister || !isFundValid;
 	const canOpen = !isCheckingShift && !activeShift && !error && !isOpeningShift && !hasValidationErrors;
-	const displayedFund = activeShift?.openingAmount ?? (Number.isFinite(fund) ? fund : 0);
+	const displayedFund = activeShift?.openingAmount ?? (fund ?? 0);
 
 	const handleOpenShift = async () => {
 		setTouched({ cashRegister: true, initialFund: true });
-		if (!cashRegister || !Number.isFinite(fund) || fund <= 0) {
+		if (!cashRegister || !isFundValid) {
 			return;
 		}
 
 		setError(null);
 		setIsOpeningShift(true);
 		try {
-			await ticketbootService.openShift({ openingAmount: fund, notes: notes.trim() || null });
+			await ticketbootService.openShift({ openingAmount: fund!, notes: notes.trim() || null });
 			setBoxOfficeShiftOpen(true);
 			navigate("/taquilla/dashboard", { replace: true });
 		} catch (requestError) {
@@ -153,12 +158,16 @@ export default function StartShift() {
 									<span>$</span>
 									<input
 										id="initial-fund"
-										type="number"
-										min="0.01"
-										step="0.01"
+										type="text"
+										inputMode="decimal"
+										pattern="[0-9]*[.,]?[0-9]{0,2}"
 										value={initialFund}
+										onKeyDown={blockNonIntegerInput}
+										onPaste={(event) => {
+							if (!isMoneyInput(event.clipboardData.getData("text"))) event.preventDefault();
+										}}
 										onChange={(event) => {
-											setInitialFund(event.target.value);
+							if (isMoneyInput(event.target.value)) setInitialFund(event.target.value);
 											setTouched((current) => ({ ...current, initialFund: true }));
 										}}
 										disabled={Boolean(activeShift) || isOpeningShift}

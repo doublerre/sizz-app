@@ -5,7 +5,7 @@
   "packageManager": "pnpm@10.15.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --host",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
@@ -20,6 +20,7 @@
     "react-dom": "^19.2.8",
     "react-hook-form": "^7.87.0",
     "react-router-dom": "^7.18.3",
+    "qrcode.react": "^4.2.0",
     "zod": "^4.5.4"
   },
   "devDependencies": {

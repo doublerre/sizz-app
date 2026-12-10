@@ -47,7 +47,6 @@
   box-shadow: 0 1px 3px rgba(35, 61, 82, 0.04);
   padding: 3rem;
   width: 100%;
-  max-width: 1000px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -135,6 +134,11 @@
   align-items: center;
   gap: 1.75rem;
   margin-bottom: 1.5rem;
+}
+
+.complete-actions.without-email {
+  grid-template-columns: repeat(2, max-content);
+  justify-content: center;
 }
 
 .btn-primary {
@@ -266,7 +270,7 @@
 
 @media (max-width: 1080px) {
   .header-title {
-    padding: 4rem 1.5rem 1rem 4.5rem;
+    padding: 1.25rem 1.5rem 1rem 4.5rem;
     box-sizing: border-box;
   }
 }
@@ -285,7 +289,7 @@
   }
 
   .header-title {
-    padding: 4rem 1.5rem 1rem 4.5rem;
+    padding: 1.25rem 1.5rem 1rem 4.5rem;
   }
 
   .complete-wrapper {

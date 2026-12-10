@@ -94,6 +94,23 @@
   outline: none;
 }
 
+.input-group input:disabled {
+  background-color: #f3f4f6;
+  color: var(--color-text-dark);
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+#visit-date:disabled {
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+#visit-date:disabled::-webkit-calendar-picker-indicator {
+  display: none;
+  -webkit-appearance: none;
+}
+
 /*Boletos*/
 .tickets-list {
   display: flex;
@@ -406,7 +423,7 @@
 /*Bloque responsivo*/
 @media (max-width: 1080px) {
   .header-title {
-    padding: 4rem 1.5rem 1rem 4.5rem;
+    padding: 1.25rem 1.5rem 1rem 4.5rem;
     box-sizing: border-box;
   }
 }
@@ -434,7 +451,7 @@
   }
 
   .header-title {
-    padding: 4rem 1.5rem 1rem 4.5rem;
+    padding: 1.25rem 1.5rem 1rem 4.5rem;
   }
 
   .sale-grid {
@@ -472,3 +489,4 @@
   }
 }
 }
+
