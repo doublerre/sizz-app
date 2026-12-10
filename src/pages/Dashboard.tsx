@@ -6,6 +6,7 @@ import { getTicketType, TICKET_TYPES } from '../data/ticketTypes';
 import { useAuth } from '../context/AuthContext';
 import { catalogService, type Tariff } from '../services/catalog.service';
 import { ticketbootService, type TicketbootDashboard } from '../services/ticketboot.service';
+import { formatMoney } from '../utils/money';
 import './Dashboard.css';
 
 //Ser trae la información del backend y se remplazan los mocks.
@@ -23,10 +24,7 @@ function getCurrentDateString() {
 
 //Función para formato de pesos mexicanos (es opcional se puede quitar, a revisión)
 function formatPrice(price: number) {
-  return new Intl.NumberFormat('es-MX', {
-    style: 'currency',
-    currency: 'MXN',
-  }).format(price);
+  return formatMoney(price);
 }
 
 //Se remplazan los mocks de sale item para el conteo de ventas, caja, efectivo, etc
@@ -163,16 +161,16 @@ export const Dashboard: React.FC = () => {
             const value = dashboardData?.[key] ?? 0;
 
             return (
-              <article className="d-stat-card" key={key}>
+              <article className="d-stat-card box-office-stat-card" key={key}>
                 <div className="d-stat-icon" style={{ backgroundColor: color }}>
                   <Icon size={20} color="#ffffff" />
                 </div>
-                <div className="d-stat-info">
-                  <span className="d-stat-label">{label}</span>
-                  <span className="d-stat-value">
+                <div className="d-stat-info box-office-stat-content">
+                  <span className="d-stat-label box-office-stat-label">{label}</span>
+                  <span className="d-stat-value box-office-stat-value">
                     {isLoadingDashboard ? 'Cargando…' : dashboardError ? '—' : format(value)}
                   </span>
-                  <span className="d-stat-detail">
+                  <span className="d-stat-detail box-office-stat-detail">
                     {dashboardData && !dashboardError ? detail(dashboardData) : dashboardError ? 'Datos no disponibles' : 'Consultando backend'}
                   </span>
                 </div>

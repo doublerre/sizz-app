@@ -1,14 +1,15 @@
 ﻿import { useEffect, useMemo, useState } from "react";
 import { isAxiosError } from "axios";
 import { Banknote, CreditCard, Printer, Ticket, Wallet } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 import { Sidebar } from "../components/SideBarBox";
 import { useAuth } from "../context/AuthContext";
+import { setBoxOfficeShiftOpen } from "../utils/boxOfficeShiftFlag";
 import { ticketbootService, type ShiftSummary } from "../services/ticketboot.service";
+import { centsToInput, formatMoney, isMoneyInput, toCents } from "../utils/money";
 import "./CashClosing.css";
 
-const money = (value: number) =>
-  `$${Number(value ?? 0).toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const money = (value: number) => formatMoney(value);
 
 const dateTime = (value: string | null) =>
   value ? new Date(value).toLocaleString("es-MX") : "—";
@@ -143,7 +144,7 @@ export default function CashClosing() {
         if (!isActive) return;
 
         setSummary(loadedSummary);
-        setCounted(String(loadedSummary.countedCash ?? loadedSummary.expectedCash));
+        setCounted(centsToInput(loadedSummary.countedCash ?? loadedSummary.expectedCash));
         setNotes(loadedSummary.closingNotes ?? "");
       } catch (requestError) {
         if (!isActive) return;
@@ -160,18 +161,18 @@ export default function CashClosing() {
     };
   }, [loadAttempt]);
 
-  const countedAmount = Number(counted);
+  const countedAmount = toCents(counted);
   const isCountedValid =
-    counted.trim() !== "" && Number.isFinite(countedAmount) && countedAmount >= 0;
-  const difference = summary && isCountedValid ? countedAmount - summary.expectedCash : null;
+    countedAmount !== null && countedAmount >= 0 && countedAmount <= 99_999_999;
+  const difference = summary && isCountedValid ? countedAmount! - summary.expectedCash : null;
   const isClosed = Boolean(summary?.closedAt);
 
   const displayedCards = useMemo(() => {
     if (!summary) {
       return [
-        { label: "Ventas del turno", value: "$ 0.00", meta: "Sin turno activo", icon: Banknote, iconClass: "cash-icon--green" },
-        { label: "Efectivo en caja", value: "$ 0.00", meta: "Sin movimiento", icon: Wallet, iconClass: "cash-icon--blue" },
-        { label: "Pagos con tarjeta", value: "$ 0.00", meta: "Sin operaciones", icon: CreditCard, iconClass: "cash-icon--yellow" },
+        { label: "Ventas del turno", value: "$ 0", meta: "Sin turno activo", icon: Banknote, iconClass: "cash-icon--green" },
+        { label: "Efectivo en caja", value: "$ 0", meta: "Sin movimiento", icon: Wallet, iconClass: "cash-icon--blue" },
+        { label: "Pagos con tarjeta", value: "$ 0", meta: "Sin operaciones", icon: CreditCard, iconClass: "cash-icon--yellow" },
       ];
     }
 
@@ -193,12 +194,12 @@ export default function CashClosing() {
 
     try {
       const closedSummary = await ticketbootService.closeShift(summary.id, {
-        countedAmount,
+        countedAmount: countedAmount!,
         notes: notes.trim() || null,
       });
 
       setSummary(closedSummary);
-      setCounted(String(closedSummary.countedCash ?? countedAmount));
+      setCounted(centsToInput(closedSummary.countedCash ?? countedAmount!));
       setNotes(closedSummary.closingNotes ?? "");
     } catch (requestError) {
       setError(getErrorMessage(requestError));
@@ -221,6 +222,7 @@ export default function CashClosing() {
     reportWindow.document.close();
     reportWindow.addEventListener("afterprint", () => {
       reportWindow.close();
+      setBoxOfficeShiftOpen(false);
       navigate("/taquilla/inicio-turno", { replace: true });
     }, { once: true });
     reportWindow.focus();
@@ -280,26 +282,7 @@ export default function CashClosing() {
   }
 
   if (!summary) {
-    return (
-      <div className="cash-closing-page">
-        <Sidebar userName={user?.sub ?? "Cajero"} userRole="Taquilla" />
-        <main className="cash-closing-main">
-          <header className="cash-closing-header">
-            <h1>Corte de caja</h1>
-            <p>No hay un turno abierto para cerrar.</p>
-          </header>
-          <div className="cash-closing-body">
-            <div className="cash-closing-panel" style={{ maxWidth: "720px" }}>
-              <h2 className="cash-closing-section-title">Sin turno activo</h2>
-              <p className="cash-closing-date">Abre un turno de caja para poder revisar ventas, efectivo y cerrar el día.</p>
-              <button type="button" className="cash-close-button" onClick={() => navigate("/taquilla/inicio-turno")} style={{ marginTop: "1.5rem" }}>
-                Ir a inicio de turno
-              </button>
-            </div>
-          </div>
-        </main>
-      </div>
-    );
+    return <Navigate to="/taquilla/inicio-turno" replace />;
   }
 
   const paymentRows = [
@@ -328,14 +311,14 @@ export default function CashClosing() {
 
               <div className="cash-summary-grid">
                 {displayedCards.map(({ label, value, meta, icon: Icon, iconClass }) => (
-                  <div key={label} className="cash-summary-card">
+                  <div key={label} className="cash-summary-card box-office-stat-card">
                     <div className={`cash-icon ${iconClass}`}>
                       <Icon size={18} />
                     </div>
-                    <div className="cash-summary-copy">
-                      <span>{label}</span>
-                      <strong>{value}</strong>
-                      <span>{meta}</span>
+                    <div className="cash-summary-copy box-office-stat-content">
+                      <span className="box-office-stat-label">{label}</span>
+                      <strong className="box-office-stat-value">{value}</strong>
+                      <span className="box-office-stat-detail">{meta}</span>
                     </div>
                   </div>
                 ))}
@@ -364,10 +347,11 @@ export default function CashClosing() {
                     type="number"
                     inputMode="decimal"
                     min="0"
+                    max="999999.99"
                     step="0.01"
                     value={counted}
                     onChange={(event) => {
-                      setCounted(event.target.value);
+                      if (isMoneyInput(event.target.value)) setCounted(event.target.value);
                       setHasCountedError(false);
                     }}
                     onBlur={() => setHasCountedError(!isCountedValid)}

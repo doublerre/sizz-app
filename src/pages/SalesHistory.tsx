@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+﻿import { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Download, Search } from 'lucide-react';
 import { isAxiosError } from 'axios';
 import { Sidebar } from '../components/SideBarBox';
@@ -8,10 +8,11 @@ import { useToast } from '../context/useToast';
 import { getLocalDateKey, salesHistoryService } from '../services/sales-history.service';
 import type { SaleHistoryRecord } from '../services/sales-history.service';
 import './SalesHistory.css';
+import { formatMoney } from '../utils/money';
+import { exportSalesReport } from '../utils/sales-report';
 
 /*formato dinero mx*/
-const formatCurrency = (amount: number) =>
-    new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(amount);
+const formatCurrency = (amount: number) => formatMoney(amount);
 
 const roleLabels: Record<string, string> = {
     ADMIN: 'Administrador',
@@ -38,6 +39,9 @@ export const SalesHistory = ({ sales }: SalesHistoryProps) => {
     const [loadError, setLoadError] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(sales === undefined);
     const [cancellingFolio, setCancellingFolio] = useState<string | null>(null);
+    const [saleToCancel, setSaleToCancel] = useState<SaleHistoryRecord | null>(null);
+    const [cancellationReason, setCancellationReason] = useState('');
+    const [confirmCancellation, setConfirmCancellation] = useState(false);
     const pageSize = 5;
 
     //Carga las ventas, sino se han recibido como prop, desde el servicio de historial de ventas.
@@ -45,7 +49,7 @@ export const SalesHistory = ({ sales }: SalesHistoryProps) => {
         if (sales !== undefined) return;
         let isActive = true;
 
-        salesHistoryService.getSales()
+        const refreshSales = () => salesHistoryService.getSales()
             .then((loadedSales) => {
                 if (isActive) {
                     setStoredSales(loadedSales);
@@ -61,9 +65,11 @@ export const SalesHistory = ({ sales }: SalesHistoryProps) => {
                 if (isActive) setIsLoading(false);
             });
 
-    //control de actualización de datos de ventas y genera fechas en las que existen ventas registradas
+        void refreshSales();
+        window.addEventListener('focus', refreshSales);
         return () => {
             isActive = false;
+            window.removeEventListener('focus', refreshSales);
         };
     }, [sales]);
 
@@ -114,9 +120,7 @@ export const SalesHistory = ({ sales }: SalesHistoryProps) => {
             .finally(() => setIsLoading(false));
     };
     //Cancelación de venta. Si no se agrega un motivo se manda llamar un toast.
-    const cancelSale = async (sale: SaleHistoryRecord) => {
-        const reason = window.prompt(`Motivo para cancelar la venta ${sale.folio}:`);
-        if (reason === null) return;
+    const cancelSale = async (sale: SaleHistoryRecord, reason: string) => {
         if (!reason.trim()) {
             toast.error('El motivo de cancelación es obligatorio.');
             return;
@@ -125,7 +129,7 @@ export const SalesHistory = ({ sales }: SalesHistoryProps) => {
         const cardStatus = sale.cardAmount > 0
             ? `Tarjeta: ${formatCurrency(sale.cardAmount)} (reembolso pendiente de procesar en la terminal).`
             : 'No hay importe pagado con tarjeta.'; //Solo es provisional ya que no se ejecuta niguna terminal
-        const confirmed = window.confirm(
+        const confirmed = Boolean(
             `Importe a devolver: ${formatCurrency(sale.total)}\n` +
             `Efectivo: ${formatCurrency(sale.cashAmount)}\n${cardStatus}\n` +
             '¿Confirmas la cancelación?',
@@ -136,11 +140,20 @@ export const SalesHistory = ({ sales }: SalesHistoryProps) => {
         try {
             await salesHistoryService.cancelSale(sale.folio, reason.trim());
             toast.success(`Venta ${sale.folio} cancelada y devolución registrada.`);
+            setSaleToCancel(null);
+            setCancellationReason('');
+            setConfirmCancellation(false);
         } catch (error: unknown) {
             const message = isAxiosError<{ message?: string }>(error)
                 ? error.response?.data?.message
                 : null;
             toast.error(message ?? 'No se pudo cancelar la venta. Verifica tu sesión y el turno abierto.');
+            if (isAxiosError(error) && error.response?.status === 409 && sales === undefined) {
+                setSaleToCancel(null);
+                setCancellationReason('');
+                setConfirmCancellation(false);
+                retryLoadSales();
+            }
             setCancellingFolio(null);
             return;
         }
@@ -160,6 +173,17 @@ export const SalesHistory = ({ sales }: SalesHistoryProps) => {
 			<main className="history-main">
 				<header className="history-header"><h1>Historial de ventas</h1><p>Consulta, reimprime o cancela operaciones</p></header>
 				<div className="history-body">
+                    {saleToCancel && (
+                        <div className="sale-cancel-toast" role="dialog" aria-modal="true" aria-labelledby="sale-cancel-title">
+                            <div className="sale-cancel-toast__heading">
+                                <div><strong id="sale-cancel-title">Cancelar venta {saleToCancel.folio}</strong><p>Confirma la devolución e indica el motivo.</p></div>
+                                <button type="button" aria-label="Cerrar" onClick={() => { setSaleToCancel(null); setCancellationReason(''); setConfirmCancellation(false); }}>×</button>
+                            </div>
+                            <div className="sale-cancel-toast__amounts"><span>Total <b>{formatCurrency(saleToCancel.total)}</b></span><span>Efectivo <b>{formatCurrency(saleToCancel.cashAmount)}</b></span><span>Tarjeta <b>{formatCurrency(saleToCancel.cardAmount)}</b></span></div>
+
+                            {!confirmCancellation ? <><label className="sale-cancel-toast__field"><span>Motivo de cancelación</span><textarea value={cancellationReason} onChange={(event) => setCancellationReason(event.target.value)} placeholder="Escribe el motivo" autoFocus rows={2} /></label><div className="sale-cancel-toast__actions"><button type="button" className="sale-cancel-toast__secondary" onClick={() => { setSaleToCancel(null); setCancellationReason(''); }}>Cerrar</button><button type="button" className="sale-cancel-toast__primary" disabled={!cancellationReason.trim()} onClick={() => setConfirmCancellation(true)}>Continuar</button></div></> : <div className="sale-cancel-toast__confirmation"><strong>Confirmar cancelación</strong><p>La devolución se registrará y no podrá deshacerse.</p><div className="sale-cancel-toast__actions"><button type="button" className="sale-cancel-toast__secondary" onClick={() => setConfirmCancellation(false)}>Volver</button><button type="button" className="sale-cancel-toast__primary" disabled={cancellingFolio !== null} onClick={() => void cancelSale(saleToCancel, cancellationReason)}>Confirmar cancelación</button></div></div>}
+                        </div>
+                    )}
                     {loadError && (
                         <div className="history-error" role="alert">
                             <span>{loadError}</span>
@@ -167,36 +191,36 @@ export const SalesHistory = ({ sales }: SalesHistoryProps) => {
                         </div>
                     )}
 					<section className="history-stats" aria-label="Resumen de ventas">
-						<article className="history-stat-card">
+						<article className="history-stat-card box-office-stat-card">
                             <span className="history-stat-icon blue">$</span>
-                            <div>
-                                <span>Ventas realizadas</span>
-                                <strong>{activeSales.length}</strong>
-                                <small>Operaciones activas</small>
+                            <div className="box-office-stat-content">
+                                <span className="box-office-stat-label">Ventas realizadas</span>
+                                <strong className="box-office-stat-value">{activeSales.length}</strong>
+                                <small className="box-office-stat-detail">Operaciones activas</small>
                                 </div>
                                 </article>
-                        <article className="history-stat-card">
+                        <article className="history-stat-card box-office-stat-card">
                             <span className="history-stat-icon blue">$</span>
-                            <div>
-                                <span>Ventas hoy</span>
-                                <strong>{formatCurrency(totalAmountToday)}</strong>
-                                <small>{salesToday.length} operaciones</small>
+                            <div className="box-office-stat-content">
+                                <span className="box-office-stat-label">Ventas hoy</span>
+                                <strong className="box-office-stat-value">{formatCurrency(totalAmountToday)}</strong>
+                                <small className="box-office-stat-detail">{salesToday.length} operaciones</small>
                             </div>
                         </article>
-						<article className="history-stat-card">
-                            <span className="history-stat-icon green">•</span>
-                            <div>
-                                <span>Boletos emitidos</span>
-                                <strong>{ticketCount}</strong>
-                                <small>En ventas activas</small>
+						<article className="history-stat-card box-office-stat-card">
+                            <span className="history-stat-icon green">$</span>
+                            <div className="box-office-stat-content">
+                                <span className="box-office-stat-label">Boletos emitidos</span>
+                                <strong className="box-office-stat-value">{ticketCount}</strong>
+                                <small className="box-office-stat-detail">En ventas activas</small>
                                 </div>
                                 </article>
-						<article className="history-stat-card">
-                            <span className="history-stat-icon red">•</span>
-                            <div>
-                                <span>Cancelaciones</span>
-                                <strong>{cancelledCount}</strong>
-                                <small>Cancelaciones registradas</small>
+						<article className="history-stat-card box-office-stat-card">
+                            <span className="history-stat-icon red">$</span>
+                            <div className="box-office-stat-content">
+                                <span className="box-office-stat-label">Cancelaciones</span>
+                                <strong className="box-office-stat-value">{cancelledCount}</strong>
+                                <small className="box-office-stat-detail">Cancelaciones registradas</small>
                                 </div>
                                 </article>
 					</section>
@@ -223,7 +247,12 @@ export const SalesHistory = ({ sales }: SalesHistoryProps) => {
                                     <option>Cancelado</option>
                                     </select>
                                     </label>
-							<button className="export-button" type="button">
+							<button
+                                className="export-button"
+                                type="button"
+                                onClick={() => exportSalesReport(visibleSales, 'ventas')}
+                                disabled={isLoading || visibleSales.length === 0}
+                            >
                                 <Download size={16} /> Exportar reporte</button>
 						</div>
 						<div className="history-table-wrap">
@@ -255,12 +284,12 @@ export const SalesHistory = ({ sales }: SalesHistoryProps) => {
                                             </small>
                                         )}
                                     </td>
-                                    <td>{(user?.role === 'ADMIN' || user?.role === 'CASHIER') && sale.status === 'Activo' && (
+                                    <td>{(user?.role === 'ADMIN' || user?.role === 'CASHIER') && sale.status === 'Activo' && !sale.entryRegistered && (
                                         <button
                                             className="action-button action-button--cancel"
                                             type="button"
                                             disabled={cancellingFolio !== null}
-                                            onClick={() => void cancelSale(sale)}
+                                            onClick={() => { setSaleToCancel(sale); setCancellationReason(''); }}
                                         >
                                             {cancellingFolio === sale.folio ? 'Cancelando…' : 'Cancelar'}
                                         </button>

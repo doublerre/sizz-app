@@ -1,7 +1,7 @@
 import PrivacyNoticePage from "@/pages/public/PrivacyNoticePage";
 import { lazy, Suspense } from "react";
 import { AdminLoadingPage } from "@/components/admin/AdminSkeleton";
-import { Routes, Route } from "react-router-dom";
+import { Navigate, Routes, Route } from "react-router-dom";
 import HomePage from "@/pages/public/HomePage";
 import ExperiencesPage from "@/pages/public/ExperiencesPage";
 import EventsPage from "@/pages/public/EventsPage";
@@ -31,6 +31,7 @@ import Register from "@/pages/auth/Register.tsx";
 import Verify from "@/pages/auth/Verify.tsx";
 import Dashboard from "@/pages/Dashboard";
 import SalesHistory from "@/pages/SalesHistory";
+import HistoryIncome from "@/pages/HistoryIncome";
 import Checkout from "@/pages/Checkout";
 import NewSale from "@/pages/NewSale";
 import SaleComplete from "@/pages/SaleComplete";
@@ -66,6 +67,9 @@ import CatalogsPage from "@/pages/app/scholarships/CatalogsPage";
 import ApplicationsAdminPage from "@/pages/app/scholarships/ApplicationsAdminPage";
 import EvaluationAdminPage from "@/pages/app/scholarships/EvaluationAdminPage";
 import HoursAdminPage from "@/pages/app/scholarships/HoursAdminPage";
+import GuideShift from "@/pages/GuideShift";
+import Aforo from "@/pages/Aforo";
+import AccessValidation from "@/pages/AccessValidation";
 
 const ContentsPage = lazy(() => import("@/pages/app/ContentsPage"));
 const ReportsPage = lazy(() => import("@/pages/app/ReportsPage"));
@@ -97,6 +101,7 @@ export default function AppRouter() {
             />
             <Route path="/register" element={<Register />} />
             <Route path="/register/verify-account" element={<Verify />} />
+            <Route path="/validar-ticket" element={<AccessValidation />} />
 
             {/* Becas públicas */}
             <Route element={<ScholarshipPublicLayout />}>
@@ -132,11 +137,21 @@ export default function AppRouter() {
                 </Route>
             </Route>
 
+            <Route element={<PrivateRoute allowedRoles={["ADMIN", "GUIDE"]} />}>
+                <Route path="/guide" element={<AppLayout />}>
+                    <Route index element={<Navigate to="guideshift" replace />} />
+                    <Route path="guideshift" element={<GuideShift />} />
+                    <Route path="validar-acceso" element={<AccessValidation />} />
+                    <Route path="aforo" element={<Aforo />} />
+                    <Route path="history-income" element={<HistoryIncome />} />
+                </Route>
+            </Route>
+
             {/* Administración: ADMIN y SCHOLARSHIP_MANAGER */}
             <Route
                 element={
                     <PrivateRoute
-                        allowedRoles={["ADMIN", "SCHOLARSHIP_MANAGER", "CONTROL"]}
+                        allowedRoles={["ADMIN", "GUIDE", "SCHOLARSHIP_MANAGER", "CONTROL"]}
                     />
                 }
             >

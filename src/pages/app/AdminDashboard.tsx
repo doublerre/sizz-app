@@ -2,11 +2,11 @@ import {
     BarChart3,
     Bell,
     BookBookmark,
-    CalendarDays,
     ChevronDown,
     CircleAlert,
     MonitorCheck,
     Plus,
+    QrCode,
     Star,
     User,
 } from "lucide-react";
@@ -213,12 +213,12 @@ function AdminDashboard() {
                                 Nueva experiencia
                             </Link>
 
-                            <button type="button" className="adm-dashboard-action adm-dashboard-action--green">
+                            <Link to="/guide/validar-acceso?scan=1" className="adm-dashboard-action adm-dashboard-action--green" style={{ textDecoration: "none" }}>
                                 <span className="adm-dashboard-action__icon">
-                                    <CalendarDays size={18} strokeWidth={2.6} />
+                                    <QrCode size={18} strokeWidth={2.6} />
                                 </span>
-                                Registrar visita
-                            </button>
+                                Abrir lector QR
+                            </Link>
 
                             <button type="button" className="adm-dashboard-action adm-dashboard-action--yellow">
                                 <span className="adm-dashboard-action__icon">

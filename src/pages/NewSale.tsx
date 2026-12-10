@@ -6,6 +6,7 @@ import { getTicketType, TICKET_TYPES } from '../data/ticketTypes';
 import { useAuth } from '../context/AuthContext';
 import { catalogService, type Tariff } from '../services/catalog.service';
 import type { SaleDraft } from '../types/boxOffice';
+import { formatMoney } from '../utils/money';
 import './NewSale.css';
 
 function getToday() {
@@ -13,10 +14,7 @@ function getToday() {
 }
 
 function formatPrice(price: number) {
-  return new Intl.NumberFormat('es-MX', {
-    style: 'currency',
-    currency: 'MXN',
-  }).format(price);
+  return formatMoney(price);
 }
 
 //Datos de backend para las tarifas
@@ -25,7 +23,7 @@ export const NewSale = () => {
   const location = useLocation();
   const { user } = useAuth();
   const existingDraft = (location.state as SaleDraft | null) ?? null;
-  const [visitDate, setVisitDate] = useState(existingDraft?.visitDate ?? getToday());
+  const [visitDate] = useState(getToday());
   const [tariffs, setTariffs] = useState<Tariff[]>([]);
   const [quantities, setQuantities] = useState<Record<string, number>>(() =>
     Object.fromEntries(existingDraft?.items.map(({ tariffId, quantity }) => [tariffId, quantity]) ?? []),
@@ -136,9 +134,9 @@ export const NewSale = () => {
                 <input
                   id="visit-date"
                   type="date"
-                  min={getToday()}
                   value={visitDate}
-                  onChange={(event) => setVisitDate(event.target.value)}
+                  disabled
+                  aria-disabled="true"
                 />
               </div>
             </div>

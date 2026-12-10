@@ -1,19 +1,8 @@
 import type { AuthUser } from "@/context/useAuth";
 
 type Role = AuthUser["role"];
-
-
-export type NavItem = {
-    label: string;
-    to?: string;
-    color: string;
-    roles: Role[];
-    end?: boolean;
-    startsShift?: boolean;
-};
-
+export type NavItem = { label: string; to?: string; color: string; roles: Role[]; end?: boolean; startsShift?: boolean };
 export type NavSection = { title: string; items: NavItem[] };
-
 
 const SECTIONS: NavSection[] = [
     {
@@ -26,6 +15,14 @@ const SECTIONS: NavSection[] = [
             { label: "Eventos", to: "/app/eventos", color: "var(--brand-purple)", roles: ["ADMIN", "CONTROL"] },
             { label: "Contenidos", to: "/app/contenidos", color: "var(--brand-blue)", roles: ["ADMIN"] },
             { label: "Reportes", to: "/app/reportes", color: "var(--brand-green)", roles: ["ADMIN"] },
+        ],
+    },
+    {
+        title: "Guías ZigZag",
+        items: [
+            { label: "Inicio", to: "/guide/guideshift", color: "var(--brand-blue)", roles: ["ADMIN", "GUIDE"] },
+            { label: "Historial de ingresos", to: "/guide/history-income", color: "var(--brand-yellow)", roles: ["ADMIN", "GUIDE"] },
+            { label: "Aforo", to: "/guide/aforo", color: "var(--brand-red)", roles: ["ADMIN", "GUIDE"] },
         ],
     },
     {
@@ -49,36 +46,22 @@ const SECTIONS: NavSection[] = [
     },
 ];
 
-
 export function sectionsFor(role: Role): NavSection[] {
-    return SECTIONS.map((section) => ({
-        ...section,
-        items: section.items.filter((item) => item.roles.includes(role)),
-    })).filter((section) => section.items.length > 0);
+    return SECTIONS.map(section => ({ ...section, items: section.items.filter(item => item.roles.includes(role)) })).filter(section => section.items.length > 0);
 }
 
-// A dónde llega cada rol al iniciar sesión o al entrar a una ruta que no le toca
 export function homeForRole(role: Role): string {
     switch (role) {
-        case "ADMIN":
-            return "/app";
-        case "CASHIER":
-            return "/taquilla";
-        case "SCHOLARSHIP_MANAGER":
-            return "/app/becas";
-        case "CONTROL":
-            return "/app/eventos";
-        default:
-            return "/";
+        case "ADMIN": return "/app";
+        case "GUIDE": return "/guide/guideshift";
+        case "CASHIER": return "/taquilla";
+        case "SCHOLARSHIP_MANAGER": return "/app/becas";
+        case "CONTROL": return "/app/eventos";
+        default: return "/";
     }
 }
 
 export const ROLE_LABELS: Record<Role, string> = {
-    ADMIN: "Administrador",
-    CASHIER: "Taquilla",
-    CONTROL: "Control de eventos",
-    SCHOLARSHIP_MANAGER: "Encargado de becas",
-    REPORT: "Reportes",
-    GUIDE: "Guía",
-    USER: "Visitante",
+    ADMIN: "Administrador", CASHIER: "Taquilla", CONTROL: "Control de eventos",
+    SCHOLARSHIP_MANAGER: "Encargado de becas", REPORT: "Reportes", GUIDE: "Guía", USER: "Visitante",
 };

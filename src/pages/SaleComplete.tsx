@@ -1,8 +1,10 @@
 import { Check, Download, Mail } from 'lucide-react'; 
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Sidebar } from '../components/SideBarBox';
+import Ticket, { type TicketReceipt } from '../components/Ticket';
 import { useAuth } from '../context/AuthContext';
 import './SaleComplete.css';
+import { formatMoney } from '../utils/money';
 
 interface SaleCompleteProps {
   folio?: string;
@@ -11,33 +13,21 @@ interface SaleCompleteProps {
   totalPaid?: string;
   visitDate?: string;
   status?: string;
+  email?: string;
   onPrint?: () => void;
   onSendEmail?: () => void;
   onDownloadPdf?: () => void;
   onNewSale?: () => void;
 }
 
-interface PrintableReceipt {
-  date: string;
-  ticketTypes: { name: string; quantity: number }[];
-  quantity: number;
-  change: number;
-  folio: string;
-  total: number;
-  cashAmount: number;
-  cardAmount: number;
-  visitDate: string;
-}
+type PrintableReceipt = TicketReceipt;
 
 interface SaleCompleteLocationState extends Partial<SaleCompleteProps> {
   receipt?: PrintableReceipt;
 }
 
 function formatPrice(price: number) {
-  return new Intl.NumberFormat('es-MX', {
-    style: 'currency',
-    currency: 'MXN',
-  }).format(price);
+  return formatMoney(price);
 }
 
 export const SaleComplete = ({
@@ -58,16 +48,21 @@ export const SaleComplete = ({
   const location = useLocation();
   const { user } = useAuth();
   const sale = location.state as SaleCompleteLocationState | null;
+  const recipientEmail = sale?.email?.trim();
   const receipt = sale?.receipt;
   const displayFolio = sale?.folio ?? folio;
   const displayTicketCount = sale?.ticketCount ?? ticketCount;
   const displayTicketType = sale?.ticketType ?? ticketType;
-  const displayTotalPaid = sale?.totalPaid ?? totalPaid;
+  // El backend y el recibo manejan centavos enteros; esta pantalla los muestra en pesos.
+  const displayTotalPaid = sale?.receipt
+    ? formatPrice(sale.receipt.total)
+    : sale?.totalPaid ?? totalPaid;
   const displayVisitDate = sale?.visitDate ?? visitDate;
   const displayStatus = sale?.status ?? status;
   const userName = user?.sub ?? '';
   const userRole = user?.role === 'ADMIN' ? 'Administrador' : user?.role ?? '';
   const handlePrint = onPrint ?? (receipt ? () => window.print() : undefined);
+  const handleDownloadPdf = onDownloadPdf ?? handlePrint;
 
   return (
     <div className="layout-container">
@@ -91,22 +86,29 @@ export const SaleComplete = ({
             <div className="sale-info-box">
               <div className="sale-info-text">
                 <span className="sale-info-count">{displayTicketCount} boletos emitidos</span>
-                <strong className="sale-info-amount">${displayTotalPaid}</strong>
+                <strong className="sale-info-amount">{displayTotalPaid}</strong>
                 <span className="sale-info-detail">{displayTicketType} · Visita {displayVisitDate}</span>
               </div>
               <span className="status-badge">{displayStatus}</span>
             </div>
 
-            <div className="complete-actions">
+            <div className={`complete-actions ${recipientEmail ? 'with-email' : 'without-email'}`}>
               <button type="button" className="btn-primary" onClick={handlePrint}>
                 Imprimir boletos
               </button>
 
-              <button type="button" className="btn-link" onClick={onSendEmail}>
-                <Mail size={16} />
-                Enviar por correo
-              </button>
-              <button type="button" className="btn-link" onClick={onDownloadPdf}>
+              {recipientEmail && (
+                <button
+                  type="button"
+                  className="btn-link"
+                  onClick={onSendEmail}
+                  title={`Enviar boletos a ${recipientEmail}`}
+                >
+                  <Mail size={16} />
+                  Enviar boletos por correo
+                </button>
+              )}
+              <button type="button" className="btn-link" onClick={handleDownloadPdf}>
                 <Download size={16} />
                 Descargar PDF
               </button>
@@ -128,25 +130,7 @@ export const SaleComplete = ({
             </button>
           </section>
         </div>
-        {receipt && (
-          <section className="sale-complete-receipt" aria-label="Recibo de la venta">
-            <h1>Recibo de venta</h1>
-            <p><strong>Folio:</strong> {receipt.folio}</p>
-            <p><strong>Fecha:</strong> {receipt.date}</p>
-            <p><strong>Visita:</strong> {receipt.visitDate}</p>
-            <div>
-              <strong>Tipo de entradas:</strong>
-              {receipt.ticketTypes.map(({ name, quantity }) => (
-                <p key={name}>{name}: {quantity}</p>
-              ))}
-            </div>
-            <p><strong>Cantidad:</strong> {receipt.quantity}</p>
-            <p><strong>Total:</strong> {formatPrice(receipt.total)}</p>
-            <p><strong>Efectivo:</strong> {formatPrice(receipt.cashAmount)}</p>
-            <p><strong>Tarjeta:</strong> {formatPrice(receipt.cardAmount)}</p>
-            <p><strong>Cambio:</strong> {formatPrice(receipt.change)}</p>
-          </section>
-        )}
+        {receipt && <Ticket receipt={receipt} formatPrice={formatPrice} />}
       </main>
     </div>
   );

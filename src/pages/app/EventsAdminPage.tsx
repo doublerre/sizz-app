@@ -46,7 +46,7 @@ const formSchema = z
         cost: z
             .string()
             .refine(
-                (v) => v === "" || (/^\d{1,9}(\.\d{1,2})?$/.test(v) && Number(v) <= 100_000_000),
+(v) => v === "" || (/^\d{1,9}(\.\d{1,2})?$/.test(v) && Number(v) <= 100_000_000),
                 "Usa hasta 2 decimales y un máximo de $100,000,000 MXN",
             ),
     })
