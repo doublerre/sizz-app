@@ -7,12 +7,13 @@
 
 .main-content {
   flex: 1;
+  min-width: 0;
   padding: 0;
-  max-width: 1400px;
 }
 .header-title {
   background-color: #ffffff;
-  padding: 1rem 2.5rem;
+  box-sizing: border-box;
+  padding: 1.25rem 2.5rem;
   margin-bottom: 1.5rem;
   width: 100%;
   border-bottom: none;
@@ -23,6 +24,7 @@
   margin: 0;
   font-size: 1.5rem;
   font-weight: 700;
+  line-height: 1.25;
   color: var(--color-text-dark);
 }
 
@@ -34,7 +36,7 @@
 .complete-wrapper {
   display: flex;
   justify-content: center;
-  padding: 0 2.5rem 2.5rem 2.5rem;
+  padding: 20px var(--admin-page-gutter, clamp(16px, 3vw, 32px)) 36px;
 }
 
 /*venta realizada*/
@@ -45,7 +47,6 @@
   box-shadow: 0 1px 3px rgba(35, 61, 82, 0.04);
   padding: 3rem;
   width: 100%;
-  max-width: 1000px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -135,6 +136,11 @@
   margin-bottom: 1.5rem;
 }
 
+.complete-actions.without-email {
+  grid-template-columns: repeat(2, max-content);
+  justify-content: center;
+}
+
 .btn-primary {
   display: inline-flex;
   align-items: center;
@@ -205,20 +211,85 @@
   background-color: #45940e;
 }
 
-/*responsivo */
-@media (max-width: 1024px) {
+.sale-complete-receipt {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 0;
+  }
+
+  html,
+  body,
+  #root {
+    width: 80mm;
+    min-width: 0;
+    height: auto;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  body * {
+    display: none !important;
+  }
+
+  #root,
+  #root > *,
+  .layout-container,
+  .main-content {
+    display: block !important;
+    min-height: 0 !important;
+    height: auto;
+  }
+
+  .sale-complete-receipt {
+    display: block !important;
+    width: 80mm;
+    padding: 4mm;
+    box-sizing: border-box;
+    color: #000000;
+    font: 12px monospace;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .sale-complete-receipt * {
+    display: block !important;
+  }
+
+  .sale-complete-receipt h1 {
+    font-size: 16px;
+    text-align: center;
+  }
+
+  .sale-complete-receipt p {
+    margin: 0 0 3mm;
+  }
+}
+
+@media (max-width: 1080px) {
+  .header-title {
+    padding: 1.25rem 1.5rem 1rem 4.5rem;
+    box-sizing: border-box;
+  }
+}
+
+/* Tablet (≤ 860px) */
+@media (max-width: 860px) {
   .complete-card {
     padding: 2rem 1.5rem;
   }
 }
 
-@media (max-width: 640px) {
+/* Móvil (≤ 540px) */
+@media (max-width: 540px) {
   .main-content {
-    padding: 1rem;
+    padding: 0;
   }
 
   .header-title {
-    padding: 1rem 1.5rem;
+    padding: 1.25rem 1.5rem 1rem 4.5rem;
   }
 
   .complete-wrapper {

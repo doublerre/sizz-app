@@ -1,0 +1,165 @@
+.tickets-admin__editor {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(220px, 1fr);
+    gap: 20px;
+}
+
+.tickets-admin__preview {
+    align-self: start;
+    display: grid;
+    align-content: start;
+    gap: 24px;
+    padding: clamp(16px, 3cqw, 28px);
+    border-radius: 18px;
+    background: #0d304f;
+    color: #fff;
+}
+
+.tickets-admin__preview h2 { color: #fff; }
+
+.tickets-admin__preview h2,
+.tickets-admin__preview-ticket h3,
+.tickets-admin__preview-ticket p,
+.tickets-admin__preview-window p { margin: 0; }
+
+.tickets-admin__preview-window {
+    display: grid;
+    gap: 6px;
+    padding: 14px;
+    border-radius: 12px;
+    background: #15466b;
+    font-size: 13px;
+}
+
+.tickets-admin__preview-ticket {
+    display: grid;
+    justify-items: start;
+    gap: 14px;
+    min-width: 0;
+    padding: 18px;
+    border-radius: 16px;
+    background: #fff;
+    color: #14283f;
+    overflow-wrap: anywhere;
+}
+
+.tickets-admin__preview-ticket > strong { color: #0065b3; font-size: 28px; }
+
+.tickets-admin__experience-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 24px;
+    padding: 16px;
+    border-radius: 13px;
+    background: #eaf6e5;
+    color: #14283f;
+}
+
+.tickets-admin__experience-option input {
+    width: 20px;
+    height: 20px;
+    accent-color: #488923;
+}
+
+@container (max-width: 760px) {
+    .tickets-admin__editor { grid-template-columns: minmax(0, 1fr); }
+}
+
+.tickets-admin__form-card {
+    width: 100%;
+    padding: clamp(16px, 3cqw, 28px);
+    border: 1px solid #dce5ed;
+    border-radius: 18px;
+    background: #fff;
+    color-scheme: light;
+}
+
+.tickets-admin__form-heading {
+    margin: 0;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #e8edf2;
+    color: #14283f;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.tickets-admin__form-card fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.tickets-admin__form-grid {
+    display: grid;
+    gap: 12px 20px;
+}
+
+.tickets-admin__form-grid--audience {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 22px;
+}
+
+.tickets-admin__form-grid--pricing {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.tickets-admin__form-section-title {
+    margin: 24px 0 14px;
+    color: #14283f;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.tickets-admin__form-card .tickets-admin__field {
+    color: #334e68;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.tickets-admin__form-card .tickets-admin__field input,
+.tickets-admin__form-card .tickets-admin__field select {
+    min-width: 0;
+    min-height: 44px;
+}
+
+.tickets-admin__form-card .tickets-admin__field select {
+    text-overflow: ellipsis;
+}
+
+.tickets-admin__form-error {
+    margin: 12px 0 0;
+    color: #c53030;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.tickets-admin__form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid #e8edf2;
+}
+
+@container (max-width: 580px) {
+    .tickets-admin__form-grid--pricing { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tickets-admin__form-grid--pricing > :first-child { grid-column: 1 / -1; }
+}
+
+@container (max-width: 390px) {
+    .tickets-admin__form-grid--audience,
+    .tickets-admin__form-grid--pricing { grid-template-columns: minmax(0, 1fr); }
+}
+
+.tickets-admin__form-card .date-input > input {
+    width: 100%;
+    padding-right: 44px;
+}
+
+.tickets-admin__form-grid > .tickets-admin__field--full {
+    grid-column: 1 / -1;
+}

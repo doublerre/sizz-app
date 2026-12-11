@@ -1,0 +1,615 @@
+.account-reservations-page {
+    display: flex;
+    width: 100%;
+    min-height: 100vh;
+    background: #f4f8fb;
+    margin: 0;
+    border-left: 0;
+    color: #172536;
+    border: none;
+    box-shadow: none;
+}
+
+.account-reservations-page > .sidebar {
+    width: 260px;
+    min-width: 260px;
+    border-right: none;
+    box-shadow: none;
+    background: #fff;
+}
+
+.account-page-main {
+    flex: 1;
+    min-width: 0;
+    background: #f4f8fb;
+    --page-gutter: clamp(1.5rem, 4vw, 5rem);
+}
+
+.account-reservations-page .reservation-filters,
+.account-reservations-page .reservation-folio-lookup,
+.account-reservations-page .reservation-row,
+.account-reservations-page .reservations-empty {
+    padding: 16px 24px;
+}
+
+/* ── Header styles moved to AccountNavBar.css ── */
+.account-reservations-content{
+    width: min(1060px,calc(100% - 64px));
+    margin: 42px auto 0;
+}
+
+.reservation-filters{
+    display: grid;
+    grid-template-columns:minmax(220px, 1.35fr) minmax(150px, .9fr) minmax(150px, .9fr) 1fr;
+    align-items: center;
+    gap: clamp(16px, 1.5vw, 24px);
+    min-height: clamp(70px, 6vw, 92px);
+    box-sizing: border-box;
+    padding: clamp(16px, 1.5vw, 24px);
+    border: 1px solid #e0eaf1;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.account-reservations-page .reservation-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr)) auto;
+    align-items: center;
+    gap: 16px;
+}
+
+.account-reservations-page .reservation-filters > input,
+.account-reservations-page .reservation-filters > select,
+.account-reservations-page .reservation-folio-lookup input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    height: clamp(37px, 3vw, 48px);
+    min-height: 40px;
+    box-sizing: border-box;
+    padding: 0 12px;
+    border: 1px solid #dce7ef;
+    border-radius: 8px;
+    background: #fff;
+    color: #43566a;
+    font: inherit;
+    font-family: inherit;
+    font-size: clamp(.7rem, .16vw + .58rem, .92rem);
+    outline: 0;
+}
+
+.account-reservations-page :is(a, button, input, select):focus-visible {
+    outline: 2px solid #0868b7;
+    outline-offset: 2px;
+}
+.reservation-filters > button{
+    justify-self: end;
+    border: 0;
+    background: transparent;
+    color: #0868b7;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: clamp(.7rem, .16vw + .58rem, .92rem);
+    font-weight: 700;
+}
+.reservation-list{
+    display: grid;
+    gap: clamp(18px, 1.5vw, 26px);
+    margin-top: clamp(24px, 2vw, 36px);
+}
+.reservation-row{
+    display: grid;
+    grid-template-columns:minmax(220px, 1.35fr) minmax(150px, 1fr) minmax(180px, 1fr) 100px;
+    align-items: center;
+    gap: 16px;
+    min-height: clamp(95px, 8vw, 128px);
+    box-sizing: border-box;
+    padding: clamp(17px, 1.5vw, 26px) clamp(22px, 2vw, 32px);
+    border: 1px solid #e0eaf1;
+    border-radius: 12px;
+    background: #fff;
+}
+.reservation-identity{
+    min-width: 0;
+}
+.reservation-folio{
+    color: #0868b7;
+    font-size: clamp(.68rem, .15vw + .55rem, .88rem);
+    font-weight: 700;
+}
+.reservation-identity h2{
+    overflow: hidden;
+    margin: 3px 0 5px;
+    color: #172536;
+    font-size: clamp(.82rem, .2vw + .65rem, 1.1rem);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.reservation-identity p{
+    color: #94a3b8;
+    font-size: clamp(.62rem, .12vw + .52rem, .78rem);
+}
+.reservation-field {
+    display: flex;
+    flex-direction:column;
+    gap: 7px;
+}
+.reservation-field span{
+    color: #8495a8;
+    font-size: clamp(.58rem, .12vw + .48rem, .76rem);
+    font-weight: 700;
+}
+.reservation-field strong { 
+    color: #172536;
+    font-size: clamp(.68rem, .15vw + .55rem, .88rem);
+}
+.reservation-status,
+.account-reservations-page .account-reservations-heading a,
+.account-reservations-page .reservation-folio-lookup button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 22px;
+    padding: 0 10px;
+    border-radius: 999px;
+    font-size: clamp(.62rem, .12vw + .52rem, .78rem);
+    font-weight: 700;
+    white-space: nowrap;
+}
+.status-pending,
+.status-pending-validation{
+    background: #fff5d7;
+    color: #a67b10;
+}
+.status-confirmed,
+.status-attended{
+    background: #edf8e9;
+    color: #55a92e;
+}
+.status-cancelled,
+.status-no-show{
+    background: #fde8e8;
+    color: #c53030;
+}
+.status-pending-validation{
+    background:#eaf4fc;
+    color: #0868b7;
+}
+.reservations-empty{
+    padding: 32px 16px;
+    border: 1px solid #e0eaf1;
+    border-radius: 12px;
+    background: #fff;
+    color: #8495a8;
+    font-size: clamp(.7rem, .16vw + .58rem, .92rem);
+    text-align: center;
+}
+.reservation-pagination{
+    display: flex;
+    justify-content:space-between;
+    align-items: center;
+    gap: 1rem;
+    margin: 36px 0 40px;
+    color: #94a3b8;
+    font-size: clamp(.62rem, .12vw + .52rem, .78rem);
+}
+.reservation-pagination nav{
+    display: flex;
+    gap: 7px;
+}
+.reservation-pagination button{
+    display: grid;
+    place-items: center;
+    min-width: clamp(34px, 3vw, 44px);
+    height: clamp(30px, 2.5vw, 40px);
+    padding: 0 9px;
+    border: 0; 
+    border-radius: 8px; 
+    background: #fff; 
+    color: #34485c; 
+    cursor: pointer; 
+    font-family: inherit; 
+    font-size: clamp(.68rem, .15vw + .55rem, .88rem);
+    font-weight: 700;
+}
+.reservation-pagination button.current{
+    background: #0868b7;
+    color: #fff;
+}
+.reservation-pagination button:disabled{ 
+    color: #9aabba;
+    cursor: default;
+}
+
+.account-reservations-page .account-reservations-heading a,
+.account-reservations-page .reservation-folio-lookup button {
+    min-height: 40px;
+    padding: 8px 16px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: #0868b7;
+    color: #fff;
+}
+
+/* Tablet (≤ 860px) */
+.account-reservations-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.account-reservations-heading h1,
+.account-reservations-heading p {
+    margin: 0;
+}
+
+.account-reservations-heading h1 {
+    color: #10243a;
+    font-size: 1.4rem;
+}
+
+.account-reservations-heading p {
+    color: #708096;
+    font-size: 0.8rem;
+}
+
+.account-reservations-heading a,
+.reservation-folio-lookup button {
+    padding: 0.65rem 1rem;
+    border: 0;
+    border-radius: 8px;
+    background: #0868b7;
+    color: #fff;
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.account-reservations-page .account-reservations-heading a:hover,
+.account-reservations-page .reservation-folio-lookup button:enabled:hover {
+    background: #075995;
+}
+
+.account-reservations-page .reservation-filters > button,
+.account-reservations-page .reservations-empty button {
+    min-height: 40px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #0868b7;
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.account-reservations-page .reservation-filters > button:hover,
+.account-reservations-page .reservations-empty button:hover {
+    background: #eaf4fc;
+}
+
+.account-reservations-page .reservation-folio-lookup {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+    font-size: 0.8125rem;
+}
+
+.account-reservations-page .reservation-folio-lookup label {
+    font-weight: 700;
+}
+
+.account-reservations-page .reservation-folio-lookup input {
+    flex: 1;
+}
+
+.account-reservations-page .reservation-folio-lookup p {
+    flex-basis: 100%;
+    margin: 0;
+    color: #b42332;
+}
+
+.account-reservations-page .reservation-list {
+    display: grid;
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.account-reservations-page .reservation-row {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)) minmax(144px, auto);
+    align-items: center;
+    gap: 16px;
+    min-height: 95px;
+    overflow-wrap: anywhere;
+}
+
+.account-reservations-page .reservation-folio {
+    color: #0868b7;
+    font-size: 0.8125rem;
+    font-weight: 700;
+}
+
+.account-reservations-page .reservation-identity h2 {
+    color: #10243a;
+    margin: 4px 0;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.account-reservations-page .reservation-identity p,
+.account-reservations-page .reservation-field span {
+    margin: 0;
+    color: #596c80;
+    font-size: 0.75rem;
+}
+
+.account-reservations-page .reservation-field {
+    display: grid;
+    gap: 4px;
+}
+
+.account-reservations-page .reservation-field strong {
+    font-size: 0.875rem;
+}
+
+.account-reservations-page .reservation-status {
+    justify-self: start;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: #eaf4fc;
+    color: #0868b7;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.account-reservations-page .status-pending {
+    background: #fff5d7;
+    color: #805b0e;
+}
+
+.account-reservations-page :is(.status-confirmed, .status-attended) {
+    background: #edf8e9;
+    color: #327520;
+}
+
+.account-reservations-page :is(.status-cancelled, .status-no-show) {
+    background: #fde8e8;
+    color: #b42332;
+}
+
+.account-reservations-page .reservations-empty {
+    margin: 0;
+    padding-block: 32px;
+    color: #596c80;
+    font-size: 0.875rem;
+    text-align: center;
+}
+
+.account-reservations-page .reservation-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin: 24px 0 32px;
+    color: #596c80;
+    font-size: 0.8125rem;
+}
+
+.account-reservations-page .reservation-pagination nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+}
+
+.account-reservations-page .reservation-pagination button {
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0 8px;
+    border: 1px solid #e0eaf1;
+    border-radius: 8px;
+    background: #fff;
+    color: #0868b7;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.account-reservations-page .reservation-pagination button[aria-current="page"] {
+    border-color: #0868b7;
+    background: #0868b7;
+    color: #fff;
+}
+
+.account-reservations-page button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 860px) {
+    .account-header {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+        padding: 12px 24px;
+    }
+
+    .account-brand {
+        margin-left: 3.25rem;
+    }
+
+    .account-nav {
+        order: 2;
+        width: 100%;
+        gap: 20px;
+    }
+
+    .account-user {
+        margin-left: auto;
+    }
+
+    .account-reservations-content {
+        width: calc(100% - 40px);
+        margin-top: 32px;
+    }
+
+    .reservation-row {
+        grid-template-columns: minmax(160px, 1.2fr) 1fr 1fr 100px;
+    }
+
+    .reservation-status {
+        grid-column: 4;
+        grid-row: 1;
+    }
+
+    .reservation-field:nth-of-type(3) {
+        display: none;
+    }
+}
+
+@media (max-width: 760px) {
+    .account-reservations-page .reservation-filters,
+    .account-reservations-page .reservation-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .account-reservations-page .reservation-identity {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 600px) {
+    .account-reservations-heading,
+    .reservation-folio-lookup {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .account-header {
+        padding: 12px 16px;
+    }
+
+    .account-nav {
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 0 2px;
+    }
+
+    .account-nav a {
+        font-size: .62rem;
+    }
+
+    .account-user {
+        order: 1;
+    }
+
+    .account-reservations-content {
+        width: calc(100% - 28px);
+        margin-top: 28px;
+    }
+
+    .reservation-filters {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        padding: 12px;
+    }
+
+    .reservation-filters > input,
+    .reservation-filters > button {
+        grid-column: 1 / -1;
+    }
+
+    .reservation-filters > button {
+        justify-self: start;
+        padding: 5px 0;
+    }
+
+    .reservation-row {
+        grid-template-columns: 1fr auto;
+        gap: 14px 10px;
+        padding: 16px;
+    }
+
+    .reservation-identity {
+        grid-column: 1 / -1;
+    }
+
+    .reservation-field,
+    .reservation-field:nth-of-type(3) {
+        display: flex;
+        grid-column: 1;
+    }
+
+    .reservation-status {
+        grid-column: 2;
+        grid-row: 2;
+    }
+
+    .reservation-pagination {
+        align-items: flex-start;
+        flex-direction: column;
+        margin-top: 24px;
+    }
+
+    .reservation-pagination nav {
+        align-self: flex-end;
+    }
+}
+
+@media (max-width: 480px) {
+    .account-reservations-page .reservation-filters,
+    .account-reservations-page .reservation-folio-lookup,
+    .account-reservations-page .reservation-row {
+        padding: 16px;
+    }
+
+    .account-reservations-page .reservation-filters {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .account-reservations-page .reservation-folio-lookup {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .account-reservations-page .reservation-folio-lookup input {
+        flex: auto;
+    }
+}
+
+@media (max-width: 400px) {
+    .account-header {
+        padding-inline: 12px;
+    }
+
+    .account-nav {
+        gap: 8px;
+    }
+
+    .account-user-copy {
+        display: none;
+    }
+
+    .account-reservations-content {
+        width: calc(100% - 20px);
+    }
+}
+
+@media (min-width: 861px) and (max-width: 1080px) {
+    .account-reservations-content {
+        width: calc(100% - 48px);
+        margin-top: 36px;
+    }
+}

@@ -184,7 +184,57 @@ body {
     text-align: center;
 }
 
-/*Media querie para pantallas grandes*/
+
+/* Pantallas grandes (≥ 1024px) */
+.login-password-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.login-password-wrapper input {
+    padding-right: 2.8rem !important;
+}
+
+.login-eye-btn {
+    position: absolute;
+    right: 0.75rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #718096;
+    display: flex;
+    align-items: center;
+    padding: 0;
+    transition: color 0.2s;
+}
+
+.login-eye-btn:hover { color: #0868B7; }
+
+.login-field-error {
+    font-size: 0.75rem;
+    color: #E84040;
+    margin-top: 0.25rem;
+    font-family: 'Montserrat', system-ui, sans-serif;
+}
+
+.login-api-error {
+    text-align: center;
+    font-size: 0.82rem;
+    color: #E84040;
+    background: #fff5f5;
+    border: 1px solid #fed7d7;
+    border-radius: 8px;
+    padding: 0.6rem 1rem;
+    margin-bottom: 0.5rem;
+    font-family: 'Montserrat', system-ui, sans-serif;
+}
+
+.input-group input.input-error {
+    border-color: #E84040;
+}
+
+/*Media query para pantallas grandes*/
 @media(min-width: 1024px) {
     .login-card {
         max-width: 50rem;
@@ -199,27 +249,49 @@ body {
     }
 }
 
-/*Media query para pantallas medianas y telefonos*/
-    @media (max-width: 768px) {
-        .login-wrapper {
-            flex-direction: column;
-        }
-        .login-banner {
-            flex: 0 0 auto;
-            min-width: 0;
-            padding: 2.5rem 2rem;
-        }
-        .login-banner h1 {
-            margin-bottom: 1.5rem;
-        }
-        .login-banner p {
-            font-size: 0.75rem;
-        }
-        .login-form-container {
-            padding: 1rem;
-        }
-        .login-card {
-            margin: 1rem;
-            max-width: none;
-        }
+/* Tablet (≤ 860px) */
+@media (max-width: 860px) {
+    .login-wrapper {
+        flex-direction: column;
     }
+    .login-banner {
+        flex: 0 0 auto;
+        min-width: 0;
+        padding: 2.5rem 2rem;
+    }
+    .login-banner h1 {
+        margin-bottom: 1.5rem;
+    }
+    .login-banner p {
+        font-size: 0.75rem;
+    }
+    .login-form-container {
+        padding: 1rem;
+    }
+    .login-card {
+        margin: 1rem;
+        max-width: none;
+    }
+}
+
+/* Móvil (≤ 540px) */
+@media (max-width: 540px) {
+    .login-banner {
+        padding: 2rem 1.25rem;
+    }
+
+    .login-form-container {
+        padding: 0.75rem;
+    }
+
+    .login-card {
+        padding: 2rem 1.25rem;
+    }
+}
+
+/* Móvil pequeño (≤ 400px) */
+@media (max-width: 400px) {
+    .login-card {
+        padding: 1.5rem 1rem;
+    }
+}

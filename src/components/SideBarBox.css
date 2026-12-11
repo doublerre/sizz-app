@@ -3,7 +3,7 @@
     height: 100vh;
     min-height: 100vh;
     background-color: white;
-    border-right: 1px solid #e5e7eb;
+    border-right: none;
     display: flex;
     flex-direction: column;
     padding: 1.5rem;
@@ -12,13 +12,21 @@
     align-self: flex-start;
     position: sticky;
     top: 0;
+    overscroll-behavior: contain;
     transition: transform 0.3s ease;
     z-index: 100;
 }
 
+.sidebar-shift-error {
+    margin: 0.75rem 0 0;
+    color: #c92d3a;
+    font-size: 0.8rem;
+}
+
 /* Logo section */
 .sidebar-logo img {
-    max-width: 260px;
+    width: 100%;
+    max-width: 100%;
     margin-bottom: 1.5rem;
     height: auto;
     display: block;
@@ -58,10 +66,15 @@
     transition: all 0.15s ease;
 }
 
-.sidebar-link:hover,
+.sidebar-link:hover:not(.sidebar-link-disabled),
 .sidebar-link.active { /*Función para que la opción del sideBar se quede en azul*/
     background-color: #eaf2fc;
     color: #0065b3;
+}
+
+.sidebar-link-disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
 }
 
 /*Bloque de usuario*/
@@ -71,9 +84,49 @@
     align-items: center;
     gap: 0.75rem;
     padding: 0.75rem;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
     border-radius: 16px;
     background-color: #f9fafb;
     margin-top: auto;
+}
+
+.sidebar-logout {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    margin-left: auto;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #8594A6;
+    cursor: pointer;
+}
+
+.sidebar-logout:hover {
+    background: #fff1f2;
+    color: #c92d3a;
+}
+
+.sidebar-close-menu {
+    display: none;
+    width: 100%;
+    margin-top: 0.75rem;
+    border: 1px solid rgba(239, 64, 80, 0.25);
+    border-radius: 10px;
+    background: #fff2f3;
+    color: #c92d3a;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 0.8rem 0.75rem;
+    cursor: pointer;
+}
+
+.sidebar-close-menu:hover {
+    background: #ffe7ea;
 }
 
 .sidebar-avatar {
@@ -92,19 +145,26 @@
 
 .sidebar-user-info {
     display: flex;
+    flex: 1;
     flex-direction: column;
     justify-content: center;
+    min-width: 0;
 }
 
 .sidebar-user-name {
+    display: block;
     font-size: 0.875rem;
     font-weight: 700;
     color: #1b2559;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .sidebar-user-role {
     font-size: 0.75rem;
     color: #9ca3af;
+    overflow-wrap: anywhere;
 }
 
 /*Puntos de color*/
@@ -131,6 +191,14 @@
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
 }
 
+@media (max-width: 1080px) {
+    .sidebar-toggle-btn {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+    }
+}
+
 .sidebar-header-mobile {
     display: flex;
     justify-content: space-between;
@@ -141,6 +209,8 @@
     display: none;
     background: none;
     border: none;
+    outline: none;
+    box-shadow: none;
     font-size: 1.25rem;
     cursor: pointer;
     color: #8594A6;
@@ -151,11 +221,13 @@
     position: fixed;
     inset: 0;
     background-color: rgba(0, 0, 0, 0.4);
+    overscroll-behavior: none;
+    touch-action: none;
     z-index: 99;
 }
 
 /* Comportamiento móvil (pantallas menores a 1024px) */
-@media (max-width: 1024px) {
+@media (max-width: 1080px) {
     .sidebar-toggle-btn {
         display: inline-flex;
         align-items: center;
@@ -171,6 +243,10 @@
         top: 0;
         left: 0;
         bottom: 0;
+        height: 100dvh;
+        min-height: 100dvh;
+        overflow-y: auto;
+        touch-action: pan-y;
         transform: translateX(-100%);
         box-shadow: 4px 0 12px rgba(0, 0, 0, 0.1);
     }
@@ -181,5 +257,25 @@
 
     .sidebar-overlay {
         display: block;
+        height: 100dvh;
+    }
+}
+
+@media (max-width: 1080px) {
+    .sidebar-close-menu {
+        display: block;
+        flex-shrink: 0;
+    }
+}
+
+/* El botón del menú flota arriba a la izquierda: el encabezado le deja espacio */
+@media (max-width: 1080px) {
+    .layout-container .admin-page-header,
+    .d-wrapper .admin-page-header,
+    .history-layout .admin-page-header,
+    .start-shift-page .admin-page-header,
+    .cash-closing-page .admin-page-header,
+    .reservation-fee-page .admin-page-header {
+        padding-left: 4.5rem;
     }
 }

@@ -1,0 +1,128 @@
+.guide-shift {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: #f6f8fb;
+  color: #12233d;
+  font-family: Montserrat, sans-serif;
+}
+
+.guide-shift *, .guide-shift *::before, .guide-shift *::after { box-sizing: border-box; }
+
+.guide-shift__header {
+  flex: 0 0 auto;
+  width: 100%;
+  padding: 1.25rem 2.5rem;
+  background: #fff;
+  border-bottom: 1px solid #e8edf2;
+}
+
+.guide-shift__header h1 { margin: 0; color: #0f1b2d; font-size: 1.5rem; font-weight: 700; line-height: 1.25; }
+.guide-shift__header p { margin: .15rem 0 0; color: #73869e; font-size: .85rem; font-weight: 400; }
+
+.guide-shift__content {
+  width: 100%;
+  max-width: none;
+  flex: 1;
+  margin: 0;
+  padding: 20px var(--admin-page-gutter, clamp(16px, 3vw, 32px)) 36px;
+}
+
+.guide-shift__stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(.75rem, 1.25vw, 1.25rem);
+}
+
+.guide-shift__stat {
+  display: flex;
+  align-items: center;
+  gap: .85rem;
+  min-width: 0;
+  min-height: clamp(7rem, 9vw, 9rem);
+  padding: clamp(1rem, 1.5vw, 1.5rem);
+  background: #fff;
+  border: 1px solid #e8edf2;
+  border-radius: 14px;
+}
+
+.guide-shift__stat-icon { display: grid; place-items: center; width: clamp(2.5rem, 3vw, 3rem); height: clamp(2.5rem, 3vw, 3rem); flex: 0 0 clamp(2.5rem, 3vw, 3rem); border-radius: 50%; }
+.guide-shift__stat-icon--blue { color: #0868b7; background: #e4f1fc; }
+.guide-shift__stat-icon--green { color: #39a725; background: #e9f8e5; }
+.guide-shift__stat-icon--yellow { color: #f0aa00; background: #fff4d1; }
+.guide-shift__stat-icon--red { color: #ec3345; background: #fde8eb; }
+.guide-shift__stat small, .guide-shift__stat strong, .guide-shift__stat em { display: block; overflow-wrap: anywhere; }
+.guide-shift__stat small { color: #79889a; font-size: clamp(.72rem, .8vw, .85rem); font-weight: 700; line-height: 1.3; }
+.guide-shift__stat strong { margin: .25rem 0; color: #102541; font-size: clamp(1.4rem, 1.8vw, 1.8rem); line-height: 1.1; }
+.guide-shift__stat em { color: #8290a2; font-size: clamp(.65rem, .72vw, .78rem); font-style: normal; font-weight: 600; line-height: 1.35; }
+
+.guide-shift__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.03fr); gap: clamp(1rem, 1.5vw, 1.5rem); margin-top: clamp(1rem, 1.5vw, 1.5rem); align-items: stretch; }
+.guide-shift__card { min-width: 0; background: #fff; border: 1px solid #e8edf2; border-radius: 15px; }
+.guide-shift__action-card, .guide-shift__activity-card { padding: clamp(1rem, 1.75vw, 1.75rem); }
+.guide-shift h2 { margin: 0; color: #102541; font-size: clamp(1rem, 1.15vw, 1.25rem); line-height: 1.25; }
+.guide-shift__scan-banner { margin-top: 1rem; padding: 1.25rem; border-radius: 14px; background: #032c50; color: #fff; }
+.guide-shift__scan-banner small { display: block; font-size: .62rem; font-weight: 700; opacity: .8; }
+.guide-shift__scan-banner strong { display: block; margin: .8rem 0 .5rem; font-size: clamp(1.15rem, 1.5vw, 1.5rem); line-height: 1.25; }
+.guide-shift__scan-banner p { margin: 0; font-size: .68rem; line-height: 1.4; opacity: .75; }
+.guide-shift__scan-button { display: flex; align-items: center; justify-content: center; gap: .55rem; width: calc(100% - 2.4rem); margin: 1.2rem auto 1.35rem; padding: .85rem; border: 0; border-radius: 9px; background: #4cbb19; color: #fff; font: 700 .8rem Montserrat, sans-serif; cursor: pointer; }
+.guide-shift__scan-button:hover { background: #3ea20f; }
+.guide-shift__scan-feedback { margin: -.55rem 0 1rem; color: #3e9c1d; font-size: .65rem; text-align: center; }
+.guide-shift__subheading { margin-bottom: .7rem !important; }
+.guide-shift__groups { display: grid; gap: .45rem; }
+.guide-shift__group { display: flex; align-items: center; min-height: 2.75rem; gap: .75rem; padding: .4rem .65rem; border: 1px solid #edf1f5; border-radius: 10px; }
+.guide-shift__group time { padding: .3rem .6rem; border-radius: 12px; background: #eaf3fd; color: #0868b7; font-size: .65rem; font-weight: 800; }
+.guide-shift__group span { flex: 1; min-width: 0; }.guide-shift__group strong, .guide-shift__group small { display: block; overflow-wrap: anywhere; }.guide-shift__group strong { font-size: .76rem; }.guide-shift__group small { margin-top: .1rem; color: #8390a1; font-size: .68rem; }
+.guide-shift__dot { width: .7rem; height: .7rem; display: inline-block; flex: 0 0 .7rem; border-radius: 50%; }.guide-shift__dot--blue { background: #0868b7; }.guide-shift__dot--green { background: #4fbb25; }.guide-shift__dot--yellow { background: #f8bb06; }
+.guide-shift__legend { display: flex; justify-content: space-around; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; color: #66778b; font-size: .6rem; font-weight: 600; }.guide-shift__legend span { display: inline-flex; align-items: center; gap: .3rem; white-space: nowrap; }.guide-shift__legend .guide-shift__dot { width: .6rem; height: .6rem; flex-basis: .6rem; }
+.guide-shift__card-heading { display: flex; justify-content: space-between; gap: 1rem; }.guide-shift__card-heading p { margin: .4rem 0 0; color: #8290a2; font-size: .72rem; }.guide-shift__card-heading a { align-self: end; color: #0868b7; font-size: .68rem; font-weight: 800; text-decoration: none; white-space: nowrap; }.guide-shift__card-heading a:hover { text-decoration: underline; }
+.guide-shift__activity-list { margin-top: 1.25rem; }
+.guide-shift__activity { display: grid; grid-template-columns: minmax(8rem, 1fr) auto minmax(8rem, 1.1fr); align-items: center; gap: 1rem; min-height: 3.5rem; padding: .45rem 0; border-bottom: 1px solid #edf1f5; }
+.guide-shift__activity:last-child { border-bottom: 0; }
+.guide-shift__activity time, .guide-shift__activity span { color: #8491a2; font-size: .78rem; line-height: 1.4; }
+.guide-shift__activity strong { min-width: 2rem; color: #102541; font-size: .85rem; text-align: center; }
+.guide-shift__status { display: inline-flex; align-items: center; justify-content: center; gap: .25rem; min-width: 7rem; padding: .65rem .8rem; border-radius: 12px; font-size: .72rem; font-style: normal; font-weight: 800; }
+.guide-shift__status--success { color: #42a72d; background: #eaf8e7; }
+.guide-shift__status--warning { color: #db9d00; background: #fff6df; }
+.guide-shift__status--danger { color: #ed3646; background: #fdebed; }
+
+@media (max-width: 1100px) {
+  .guide-shift__header { padding: 1.25rem 1.5rem 1rem 4.5rem; }
+  .guide-shift__content { padding: 1.25rem 1.25rem 1.75rem; }
+  .guide-shift__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .guide-shift__grid { grid-template-columns: 1fr; }
+}
+
+/* AppLayout reserva 56px para el botón hamburguesa; el header debe ocupar ese espacio. */
+@media (max-width: 1024px) {
+  .guide-shift { margin-top: -56px; }
+}
+
+@media (max-width: 860px) {
+  .guide-shift__content { padding: 1rem; }
+  .guide-shift__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  .guide-shift__header { padding: 1.1rem 1rem 1rem 4.5rem; }
+  .guide-shift__content { padding: 1rem .75rem 1.5rem; }
+  .guide-shift__stats { grid-template-columns: 1fr; gap: .65rem; }
+  .guide-shift__stat { min-height: 5rem; padding: .85rem 1rem; }
+  .guide-shift__action-card, .guide-shift__activity-card { padding: 1rem; }
+  .guide-shift__scan-banner strong { font-size: 1rem; }
+  .guide-shift__activity { grid-template-columns: minmax(0, 1fr) auto; gap: .45rem .75rem; min-height: 0; padding: .75rem 0; }
+  .guide-shift__status { grid-column: 1 / -1; justify-self: stretch; }
+}
+
+@media (max-width: 540px) {
+  .guide-shift__stats { grid-template-columns: 1fr; }
+  .guide-shift__stat { min-height: 5.75rem; }
+}
+
+@media (max-height: 760px) and (min-width: 641px) {
+  .guide-shift__header { padding-top: .85rem; padding-bottom: .8rem; }
+  .guide-shift__content { padding-top: 1rem; padding-bottom: 1.25rem; }
+  .guide-shift__stat { min-height: 5.75rem; padding-block: .75rem; }
+  .guide-shift__scan-banner { margin-top: .7rem; padding: 1rem; }.guide-shift__scan-button { margin-block: .75rem 1rem; }
+  .guide-shift__activity-list { margin-top: .75rem; }.guide-shift__activity { min-height: 2.6rem; }
+}
