@@ -1,8 +1,5 @@
 import { getLocalDateKey, type SaleHistoryRecord } from "../services/sales-history.service";
-
 import { centsToInput } from "./money";
-
-import { formatMoney } from "./money";
 
 
 export function exportSalesReport(records: SaleHistoryRecord[], reportName: "ventas" | "ingresos") {
@@ -16,9 +13,6 @@ export function exportSalesReport(records: SaleHistoryRecord[], reportName: "ven
             centsToInput(record.cashAmount),
             centsToInput(record.cardAmount),
             centsToInput(record.total),
-            formatMoney(record.cashAmount),
-            formatMoney(record.cardAmount),
-            formatMoney(record.total),
             record.status,
         ]),
     ];

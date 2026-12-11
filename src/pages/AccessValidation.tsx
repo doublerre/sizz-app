@@ -82,6 +82,8 @@ function AccessReader({ isGuideRoute, canRegisterAccess }: { isGuideRoute: boole
   const handledRef = useRef(false);
   const mountedRef = useRef(true);
   const lookupIdRef = useRef(0);
+  const registeringRef = useRef(false);
+  const [isRegistering, setIsRegistering] = useState(false);
 
   const stopScanner = useCallback(async () => {
     const scanner = scannerRef.current;
@@ -97,7 +99,7 @@ function AccessReader({ isGuideRoute, canRegisterAccess }: { isGuideRoute: boole
 
   const lookup = useCallback(async (raw: string, fromScan = false) => {
     const folio = raw.trim().toUpperCase();
-    if (!mountedRef.current || (!folio && !fromScan)) return;
+    if (!mountedRef.current || registeringRef.current || (!folio && !fromScan)) return;
     const lookupId = ++lookupIdRef.current;
     setError(null);
     setTicket(null);
@@ -139,7 +141,7 @@ function AccessReader({ isGuideRoute, canRegisterAccess }: { isGuideRoute: boole
   }, [canRegisterAccess]);
 
   const startScanner = useCallback(async () => {
-    if (startingRef.current || scannerRef.current) return;
+    if (registeringRef.current || startingRef.current || scannerRef.current) return;
     startingRef.current = true;
     handledRef.current = false;
     setError(null);
@@ -195,7 +197,9 @@ function AccessReader({ isGuideRoute, canRegisterAccess }: { isGuideRoute: boole
   };
 
   const registerAccess = async () => {
-    if (!canRegisterAccess || !ticket || !guideTicketState || guideTicketState.action === "DONE" || phase !== "ready") return;
+    if (registeringRef.current || !canRegisterAccess || !ticket || !guideTicketState || guideTicketState.action === "DONE" || phase !== "ready") return;
+    registeringRef.current = true;
+    setIsRegistering(true);
     setPhase("loading");
     setError(null);
     try {
@@ -207,6 +211,9 @@ function AccessReader({ isGuideRoute, canRegisterAccess }: { isGuideRoute: boole
       if (!mountedRef.current) return;
       setError(err instanceof Error ? err.message : "No se pudo registrar el acceso.");
       setPhase("ready");
+    } finally {
+      registeringRef.current = false;
+      if (mountedRef.current) setIsRegistering(false);
     }
   };
 
@@ -261,6 +268,7 @@ function AccessReader({ isGuideRoute, canRegisterAccess }: { isGuideRoute: boole
               value={manual}
               onChange={(event) => {
                 setManual(event.target.value);
+                if (isRegistering) return;
                 lookupIdRef.current += 1;
                 setTicket(null);
                 setGuideTicketState(null);
@@ -269,8 +277,9 @@ function AccessReader({ isGuideRoute, canRegisterAccess }: { isGuideRoute: boole
                 setPhase("idle");
               }}
               placeholder="V-20260813-0042" autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false}
+              disabled={isRegistering}
             />
-            <button type="submit" className="va__validate-btn" disabled={!manual.trim() || isLoading}>Validar código</button>
+            <button type="submit" className="va__validate-btn" disabled={!manual.trim() || isLoading || isRegistering}>Validar código</button>
           </form>
 
           {phase === "error" && error && (
@@ -319,7 +328,7 @@ function AccessReader({ isGuideRoute, canRegisterAccess }: { isGuideRoute: boole
                   </div>
                 </>}
                 {capacity && projectedCapacity !== null && <div className="va__capacity"><small>Aforo proyectado</small><div className="va__capacity-math"><span>{capacity.current}</span><b>{isExit ? "−" : "+"} {visitorCount}</b><i>=</i><strong>{projectedCapacity} / {capacity.capacity}</strong></div><p>{Math.max(0, capacity.capacity - projectedCapacity)} lugares disponibles.</p></div>}
-                <button type="button" className="va__register-btn" onClick={() => void registerAccess()} disabled={phase !== "ready" || (!isExit && capacity !== null && capacity.current + visitorCount > capacity.capacity)}>{isExit ? `Registrar salida de ${visitorCount} visitantes` : `Registrar ingreso de ${visitorCount} visitantes`}</button>
+                <button type="button" className="va__register-btn" onClick={() => void registerAccess()} disabled={isRegistering || phase !== "ready" || (!isExit && capacity !== null && capacity.current + visitorCount > capacity.capacity)}>{isRegistering ? "Registrando…" : isExit ? `Registrar salida de ${visitorCount} visitantes` : `Registrar ingreso de ${visitorCount} visitantes`}</button>
                 {phase === "ready" && error && <div className="va__alert va__alert--danger" role="alert"><CircleAlert size={20} /><div><strong>No se pudo registrar el acceso</strong><p>{error}</p></div></div>}
                 <p className="va__footnote">Esta acción actualizará el aforo del museo.</p>
               </>}
