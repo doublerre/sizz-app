@@ -8,6 +8,7 @@ import { catalogService, type Tariff } from '../services/catalog.service';
 import { ticketbootService, type TicketbootDashboard } from '../services/ticketboot.service';
 import { formatMoney } from '../utils/money';
 import './Dashboard.css';
+import AdminPageHeader from '@/components/admin/AdminPageHeader';
 
 //Ser trae la información del backend y se remplazan los mocks.
 const DASHBOARD_STATS = [
@@ -135,11 +136,10 @@ export const Dashboard: React.FC = () => {
       {/*Se remplaza el mock de usuario por la información real del backend*/}
       <Sidebar userName={userName} userRole={userRole} />
       <main className="d-main">
-        <header className="d-header">
-          <div className="d-title-group">
-            <h1>Punto de Venta</h1>
-          </div>
-          <p>
+        <AdminPageHeader>
+          <div>
+            <h1 className="admin-page-title">Punto de venta</h1>
+            <p className="admin-page-subtitle">
             {(() => {
               const today = new Date();
               const weekday = today.toLocaleDateString('es-ES', { weekday: 'long' });
@@ -151,9 +151,10 @@ export const Dashboard: React.FC = () => {
               const formattedDate = `${weekday} ${date}`;
               return formattedDate.charAt(0).toUpperCase() + formattedDate.slice(1);
             })()}{' '}
-            · Taquilla Principal
-          </p>
-        </header>
+            · Taquilla principal
+            </p>
+          </div>
+        </AdminPageHeader>
 
         {/*Verifica que la información requerida para el resumen de turno se haya cargado de forma correcta*/}
         <section className="d-stats" aria-label="Resumen del turno">

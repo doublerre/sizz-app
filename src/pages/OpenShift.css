@@ -47,7 +47,7 @@
 
 /* Contenido */
 .start-shift-content {
-    padding: 2rem 2.5rem 2.5rem;
+    padding: 20px var(--admin-page-gutter, clamp(16px, 3vw, 32px)) 36px;
 }
 
 .start-shift-intro h2 {

@@ -185,12 +185,6 @@
 }
 
 /*mensajess*/
-.event-detail-message {
-    padding: 64px 0;
-    text-align: center;
-    color: var(--text-muted);
-}
-
 .event-detail-missing {
     padding: 64px 0;
     text-align: center;
@@ -213,4 +207,32 @@
     .event-detail-hero h1 {
         font-size: 1.6rem;
     }
+}
+
+/* Página mientras carga */
+.event-detail-skeleton {
+    opacity: 0.25;
+}
+
+.event-detail-skeleton--title {
+    width: min(420px, 80%);
+    height: 32px;
+    margin-bottom: 14px;
+}
+
+.event-detail-skeleton--heading {
+    width: 40%;
+    height: 22px;
+    margin-bottom: 18px;
+}
+
+.event-detail-skeleton--line {
+    height: 14px;
+    margin-bottom: 10px;
+}
+
+.event-detail-skeleton--short {
+    width: 55%;
+    height: 14px;
+    margin-bottom: 10px;
 }

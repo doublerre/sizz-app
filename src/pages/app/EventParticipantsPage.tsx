@@ -9,6 +9,8 @@ import {
     type Participant,
 } from "@/services/eventsApi";
 import { useToast } from "@/context/useToast";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import AdminSkeleton, { SkeletonBlock } from "@/components/admin/AdminSkeleton";
 import "./EventsAdminPage.css";
 
 function formatDate(iso: string): string {
@@ -134,129 +136,137 @@ export default function EventParticipantsPage() {
 
     return (
         <div className="admin-event-page">
-            <header className="admin-event-header">
+            <AdminPageHeader>
                 <div>
                     <div className="admin-event-title-row">
                         <Link to="/app/eventos" className="admin-event-back" aria-label="Volver a eventos">
-                            <ArrowLeft size={20} />
+                            <ArrowLeft size={16} />
                         </Link>
-                        <h1>Inscritos</h1>
+                        <h1 className="admin-page-title">Inscritos</h1>
                     </div>
-                    <p>{event?.title ?? "Evento"}</p>
+                    {loading ? (
+                        <SkeletonBlock className="admin-loading-subtitle" />
+                    ) : (
+                        <p className="admin-page-subtitle">{event?.title ?? "Evento"}</p>
+                    )}
                 </div>
 
                 <button
                     type="button"
-                    className="admin-event-btn"
+                    className="admin-page-action admin-event-btn"
                     disabled={participants.length === 0}
                     onClick={() => downloadCsv(event, participants, columns)}
                 >
-                    <Download size={18} /> Exportar CSV
+                    <Download size={16} /> Exportar CSV
                 </button>
-            </header>
-            <div className="admin-event-content">
-                <section className="admin-event-stats">
-                    <div className="admin-event-stat">
-                        <span className="admin-event-stat__icon admin-event-stat__icon--blue">
-                            <Users size={20} />
-                        </span>
-                        <div>
-                            <span className="admin-event-stat__label">Inscritos</span>
-                            <strong className="admin-event-stat__value">{participants.length}</strong>
+            </AdminPageHeader>
+            <div className="admin-page-body">
+                {loading ? (
+                    <AdminSkeleton label="Cargando resumen de inscritos…" variant="stats" count={3} />
+                ) : (
+                    <section className="admin-event-stats">
+                        <div className="admin-event-stat">
+                            <span className="admin-event-stat__icon admin-event-stat__icon--blue">
+                                <Users size={20} />
+                            </span>
+                            <div>
+                                <span className="admin-event-stat__label">Inscritos</span>
+                                <strong className="admin-event-stat__value">{participants.length}</strong>
+                            </div>
                         </div>
-                    </div>
 
-                    <div className="admin-event-stat">
-                        <span className="admin-event-stat__icon admin-event-stat__icon--yellow">
-                            <Ticket size={20} />
-                        </span>
-                        <div>
-                            <span className="admin-event-stat__label">Aforo</span>
-                            <strong className="admin-event-stat__value">{capacity ?? "Sin límite"}</strong>
+                        <div className="admin-event-stat">
+                            <span className="admin-event-stat__icon admin-event-stat__icon--yellow">
+                                <Ticket size={20} />
+                            </span>
+                            <div>
+                                <span className="admin-event-stat__label">Aforo</span>
+                                <strong className="admin-event-stat__value">{capacity ?? "Sin límite"}</strong>
+                            </div>
                         </div>
-                    </div>
 
-                    <div className="admin-event-stat">
-                        <span className="admin-event-stat__icon admin-event-stat__icon--green">
-                            <CheckCircle2 size={20} />
-                        </span>
-                        <div>
-                            <span className="admin-event-stat__label">Lugares disponibles</span>
-                            <strong className="admin-event-stat__value">{capacity === null ? "—" : Math.max(capacity - participants.length, 0)}</strong>
+                        <div className="admin-event-stat">
+                            <span className="admin-event-stat__icon admin-event-stat__icon--green">
+                                <CheckCircle2 size={20} />
+                            </span>
+                            <div>
+                                <span className="admin-event-stat__label">Lugares disponibles</span>
+                                <strong className="admin-event-stat__value">{capacity === null ? "—" : Math.max(capacity - participants.length, 0)}</strong>
+                            </div>
                         </div>
-                    </div>
-                </section>
+                    </section>
+                )}
 
-                <section className="admin-event-card admin-event-card--table">
-                    {loading ? (
-                        <p className="admin-event-empty">
-                            Cargando inscritos...
-                        </p>
-                    ) : error ? (
-                        <p className="admin-event-empty">{error}</p>
-                    ) : participants.length === 0 ? (
-                        <p className="admin-event-empty">
-                            Todavía no hay inscritos en este evento.
-                        </p>
-                    ) : (
-                        <div className="admin-event-table-wrap">
-                            <table className="admin-event-table">
-                                <thead>
-                                    <tr>
-                                        <th>Folio</th>
-                                        <th>Nombre</th>
-                                        <th>Correo</th>
-                                        <th>Teléfono</th>
-                                        <th>Inscripción</th>
-                                        {charged && <th>Pago</th>}
-                                        {columns.map((label) => (
-                                            <th key={label}>{label}</th>
-                                        ))}
-                                    </tr>
-                                </thead>
-
-                                <tbody>
-                                    {participants.map((p) => (
-                                        <tr key={p.id}>
-                                            <td>
-                                                <strong>{p.folio}</strong>
-                                            </td>
-                                            <td>{p.name}</td>
-                                            <td>{p.email}</td>
-                                            <td>{p.phone ?? "—"}</td>
-                                            <td>{formatDate(p.registeredAt)}</td>
-                                            {charged && (
-                                                <td>
-                                                    <span className={`admin-event-badge admin-event-badge--${p.paid ? "published" : "draft"}`}>
-                                                        {p.paid ? "Pagado" : "Pendiente"}
-                                                    </span>
-                                                </td>
-                                            )}
-                                            {columns.map((label) => {
-                                                const answer = p.answers.find((a) => a.label === label);
-                                                return (
-                                                    <td key={label}>
-                                                        {answer?.file ? (
-                                                            <button
-                                                                type="button"
-                                                                className="admin-event-btn admin-event-btn--ghost admin-event-btn--small"
-                                                                onClick={() => openDocument(id!, p.id, answer.fieldId, toast.error)}
-                                                            >
-                                                                Ver documento
-                                                            </button>
-                                                        ) : (
-                                                            answer?.value ?? "—"
-                                                        )}
-                                                    </td>
-                                                );
-                                            })}
+                {loading ? (
+                    <AdminSkeleton label="Cargando inscritos…" />
+                ) : (
+                    <section className="admin-event-card admin-event-card--table">
+                        {error ? (
+                            <p className="admin-event-empty">{error}</p>
+                        ) : participants.length === 0 ? (
+                            <p className="admin-event-empty">
+                                Todavía no hay inscritos en este evento.
+                            </p>
+                        ) : (
+                            <div className="admin-event-table-wrap">
+                                <table className="admin-event-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Folio</th>
+                                            <th>Nombre</th>
+                                            <th>Correo</th>
+                                            <th>Teléfono</th>
+                                            <th>Inscripción</th>
+                                            {charged && <th>Pago</th>}
+                                            {columns.map((label) => (
+                                                <th key={label}>{label}</th>
+                                            ))}
                                         </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    )}
-                </section>
+                                    </thead>
+
+                                    <tbody>
+                                        {participants.map((p) => (
+                                            <tr key={p.id}>
+                                                <td>
+                                                    <strong>{p.folio}</strong>
+                                                </td>
+                                                <td>{p.name}</td>
+                                                <td>{p.email}</td>
+                                                <td>{p.phone ?? "—"}</td>
+                                                <td>{formatDate(p.registeredAt)}</td>
+                                                {charged && (
+                                                    <td>
+                                                        <span className={`admin-event-badge admin-event-badge--${p.paid ? "published" : "draft"}`}>
+                                                            {p.paid ? "Pagado" : "Pendiente"}
+                                                        </span>
+                                                    </td>
+                                                )}
+                                                {columns.map((label) => {
+                                                    const answer = p.answers.find((a) => a.label === label);
+                                                    return (
+                                                        <td key={label}>
+                                                            {answer?.file ? (
+                                                                <button
+                                                                    type="button"
+                                                                    className="admin-event-btn admin-event-btn--ghost admin-event-btn--small"
+                                                                    onClick={() => openDocument(id!, p.id, answer.fieldId, toast.error)}
+                                                                >
+                                                                    Ver documento
+                                                                </button>
+                                                            ) : (
+                                                                answer?.value ?? "—"
+                                                            )}
+                                                        </td>
+                                                    );
+                                                })}
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )}
+                    </section>
+                )}
             </div>
         </div>
     );

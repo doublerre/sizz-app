@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { ArrowRight, LogOut, TicketCheck, Users } from "lucide-react";
 import { publicTicketService, type GuideAccessResult, type GuideCapacity } from "../services/public-ticket.service";
 import "./GuideShift.css";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
 
 export default function GuideShift() {
   const navigate = useNavigate();
@@ -31,7 +32,7 @@ export default function GuideShift() {
   const actionLabel = nextAction === "EXIT" ? "Lector QR de salida" : "Abrir lector QR";
 
   return <div className="guide-shift">
-    <header className="guide-shift__header"><h1>Inicio de guías</h1><p>Resumen operativo del acceso · {date}</p></header>
+    <AdminPageHeader><div><h1 className="admin-page-title">Inicio de guías</h1><p className="admin-page-subtitle">Resumen operativo del acceso · {date}</p></div></AdminPageHeader>
     <div className="guide-shift__content">
       <section className="guide-shift__stats" aria-label="Resumen del acceso">
         <Stat icon={<Users size={22} />} tone="blue" label="Aforo actual" value={`${capacity?.current ?? "—"} / ${maximum}`} detail={capacity ? `${Math.round(current / maximum * 100)}% de capacidad` : "Cargando aforo"} />

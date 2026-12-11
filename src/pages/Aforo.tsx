@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, CheckCircle2, Clock3 } from "lucide-react";
 import { publicTicketService, type GuideCapacity } from "../services/public-ticket.service";
 import "./Aforo.css";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
 
 const HOURS = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00"];
 
@@ -38,7 +39,7 @@ export default function Aforo() {
   const chartMax = Math.max(...chartValues, 1);
 
   return <div className="aforo-page">
-    <header className="aforo-page__header"><div><h1>Aforo del museo</h1><p>Monitorea la capacidad en tiempo real y anticipa los próximos ingresos.</p></div><span className="aforo-page__updated"><Clock3 size={15} />Actualización automática</span></header>
+    <AdminPageHeader><div><h1 className="admin-page-title">Aforo del museo</h1><p className="admin-page-subtitle">Monitorea la capacidad en tiempo real y anticipa los próximos ingresos.</p></div><span className="aforo-page__updated"><Clock3 size={15} />Actualización automática</span></AdminPageHeader>
     <main className="aforo-page__content">
       {error && <div className="aforo-page__error" role="alert">{error}</div>}
       <section className="aforo-page__grid">

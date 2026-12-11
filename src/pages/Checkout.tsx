@@ -10,6 +10,7 @@ import { salesHistoryService } from '../services/sales-history.service';
 import type { SaleResponse } from '../services/sales-history.service';
 import { formatMoney, isMoneyInput, toCents } from '../utils/money';
 import './Checkout.css';
+import AdminPageHeader from '@/components/admin/AdminPageHeader';
 
 interface PaymentMethod {
   key: string;
@@ -101,10 +102,12 @@ export const Checkout = () => {
       <div className="layout-container">
         <Sidebar userName={userName} userRole={userRole} />
         <main className="main-container">
-          <header className="header-title">
-            <h1>Cobro</h1>
-            <p>No hay una venta seleccionada.</p>
-          </header>
+          <AdminPageHeader>
+            <div>
+              <h1 className="admin-page-title">Cobro</h1>
+              <p className="admin-page-subtitle">No hay una venta seleccionada.</p>
+            </div>
+          </AdminPageHeader>
           <section className="form-card checkout-empty">
             <p>Selecciona tarifas y cantidades antes de continuar al cobro.</p>
             <button type="button" className="btn-primary" onClick={() => navigate('/taquilla/newSale')}>
@@ -230,10 +233,12 @@ export const Checkout = () => {
       <Sidebar userName={userName} userRole={userRole} />
 
         <main className="main-container">
-          <header className="header-title">
-            <h1>Cobro</h1>
-            <p>Confirma el total y registra la forma de pago</p>
-          </header>
+          <AdminPageHeader>
+            <div>
+              <h1 className="admin-page-title">Cobro</h1>
+              <p className="admin-page-subtitle">Confirma el total y registra la forma de pago.</p>
+            </div>
+          </AdminPageHeader>
 
           <div className="checkout-grid">
             <section className="form-card">

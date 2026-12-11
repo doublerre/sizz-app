@@ -100,8 +100,18 @@
 }
 
 .event-register-loading {
-    font-size: 13px;
-    color: var(--text-muted);
+    display: grid;
+    gap: 16px;
+}
+
+.event-register-loading__label {
+    width: 35%;
+    height: 12px;
+    margin-bottom: 8px;
+}
+
+.event-register-loading__input {
+    height: 42px;
 }
 
 .event-register-error {

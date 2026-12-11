@@ -7,6 +7,7 @@ import { exportSalesReport } from "../utils/sales-report";
 import ReservationCalendar from "../components/ReservationCalendar";
 import { useAuth } from "../context/useAuth";
 import "./HistoryIncome.css";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
 
 const money = (amount: number) => formatMoney(amount);
 const pageSize = 8;
@@ -61,10 +62,10 @@ export default function HistoryIncome() {
   const changeFilter = (setter: (value: string) => void, value: string) => { setter(value); setPage(1); };
 
   return <div className="history-income">
-    <header className="history-income__header">
-      <div><h1>Historial de ingresos</h1><p>Consulta los ingresos registrados en taquilla</p></div>
+    <AdminPageHeader>
+      <div><h1 className="admin-page-title">Historial de ingresos</h1><p className="admin-page-subtitle">Consulta los ingresos registrados en taquilla.</p></div>
       <span className="history-income__date"><CalendarDays size={16} />{new Intl.DateTimeFormat("es-MX", { dateStyle: "long" }).format(new Date())}</span>
-    </header>
+    </AdminPageHeader>
     <main className="history-income__content">
       <section className="history-income__stats" aria-label="Resumen de movimientos">
         {canSeeIncomeSummary && (

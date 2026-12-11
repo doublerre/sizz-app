@@ -38,7 +38,7 @@
   grid-template-columns: 1fr 340px;
   gap: 1.5rem;
   align-items: stretch;
-  padding: 0 2.5rem 2.5rem 2.5rem;
+  padding: 20px var(--admin-page-gutter, clamp(16px, 3vw, 32px)) 36px;
 }
 
 /*Formulario*/

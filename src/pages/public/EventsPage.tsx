@@ -6,6 +6,7 @@ import { ArrowRight } from "lucide-react";
 import { eventImageUrl, getEvents, type ApiEvent } from "@/services/eventsApi";
 import { getCategoryStyle, normalize } from "@/data/eventCategories";
 import EventDetailModal from "@/components/EventDetailModal";
+import { SkeletonBlock } from "@/components/admin/AdminSkeleton";
 
 
 
@@ -98,7 +99,19 @@ export default function EventsPage() {
             </div>
             <div className="container">
                 {loading ? (
-                    <p className="events-empty">Cargando eventos...</p>
+                    // Tarjetas grises mientras llegan los eventos
+                    <div className="events-grid" role="status" aria-label="Cargando eventos">
+                        {[0, 1, 2].map((item) => (
+                            <article className="event-card" key={item} aria-hidden="true">
+                                <SkeletonBlock className="event-skeleton-banner" />
+                                <div className="event-body">
+                                    <SkeletonBlock className="event-skeleton-title" />
+                                    <SkeletonBlock className="event-skeleton-line" />
+                                    <SkeletonBlock className="event-skeleton-short" />
+                                </div>
+                            </article>
+                        ))}
+                    </div>
                 ) : error ? (
                     <p className="events-empty">{error}</p>
                 ) : filteredEvents.length > 0 ? (

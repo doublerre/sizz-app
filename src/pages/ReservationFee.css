@@ -43,7 +43,14 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(300px, 24vw, 420px);
   gap: 1.25rem;
-  padding: 1.5rem clamp(1rem, 2.5vw, 3rem) 2.5rem;
+  padding: 20px var(--admin-page-gutter, clamp(16px, 3vw, 32px)) 36px;
+}
+
+/* Flecha de regreso junto al título */
+.reservation-fee-title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
 }
 .reservation-detail-card,
 .reservation-payment-card{

@@ -5,6 +5,7 @@ import Ticket, { type TicketReceipt } from '../components/Ticket';
 import { useAuth } from '../context/AuthContext';
 import './SaleComplete.css';
 import { formatMoney } from '../utils/money';
+import AdminPageHeader from '@/components/admin/AdminPageHeader';
 
 interface SaleCompleteProps {
   folio?: string;
@@ -69,10 +70,12 @@ export const SaleComplete = ({
       <Sidebar userName={userName} userRole={userRole} />
 
       <main className="main-content">
-        <header className="header-title">
-          <h1>Venta completada</h1>
-          <p>Los boletos se generaron correctamente</p>
-        </header>
+        <AdminPageHeader>
+          <div>
+            <h1 className="admin-page-title">Venta completada</h1>
+            <p className="admin-page-subtitle">Los boletos se generaron correctamente.</p>
+          </div>
+        </AdminPageHeader>
 
         <div className="complete-wrapper">
           <section className="complete-card">

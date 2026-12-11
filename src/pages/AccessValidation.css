@@ -21,7 +21,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: clamp(1rem, 1.5vw, 1.5rem);
   align-items: start;
-  padding: clamp(1rem, 2vw, 2rem) clamp(1rem, 2.5vw, 2.5rem) clamp(1.5rem, 3vw, 3rem);
+  padding: 20px var(--admin-page-gutter, clamp(16px, 3vw, 32px)) 36px;
 }
 .va__card { min-width: 0; padding: clamp(1rem, 1.75vw, 1.75rem); background: #fff; border: 1px solid #e8edf2; border-radius: 18px; scroll-margin-top: 1rem; }
 .va h2 { margin: 0; color: #102541; font-size: clamp(1rem, 1.15vw, 1.2rem); line-height: 1.25; }

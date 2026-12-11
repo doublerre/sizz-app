@@ -10,6 +10,7 @@ import { salesHistoryService, type RegistrationLookup } from '../services/sales-
 import type { SaleDraft } from '../types/boxOffice';
 import { formatMoney } from '../utils/money';
 import './NewSale.css';
+import AdminPageHeader from '@/components/admin/AdminPageHeader';
 
 function getToday() {
   return new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Mexico_City" }).format();
@@ -169,10 +170,12 @@ export const NewSale = () => {
       <Sidebar userName={userName} userRole={userRole} />
 
       <main className="main-content">
-        <header className="header-title">
-          <h1>Nueva venta</h1>
-          <p>Selecciona las tarifas vigentes, cantidades y fecha de visita</p>
-        </header>
+        <AdminPageHeader>
+          <div>
+            <h1 className="admin-page-title">Nueva venta</h1>
+            <p className="admin-page-subtitle">Selecciona las tarifas vigentes, las cantidades y la fecha de visita.</p>
+          </div>
+        </AdminPageHeader>
 
         <div className="sale-grid">
           <section className="form-card">

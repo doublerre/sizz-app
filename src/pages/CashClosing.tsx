@@ -8,6 +8,7 @@ import { setBoxOfficeShiftOpen } from "../utils/boxOfficeShiftFlag";
 import { ticketbootService, type ShiftSummary } from "../services/ticketboot.service";
 import { centsToInput, formatMoney, isMoneyInput, toCents } from "../utils/money";
 import "./CashClosing.css";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
 
 const money = (value: number) => formatMoney(value);
 
@@ -234,10 +235,12 @@ export default function CashClosing() {
       <div className="cash-closing-page">
         <Sidebar userName={user?.sub ?? "Cajero"} userRole="Taquilla" />
         <main className="cash-closing-main">
-          <header className="cash-closing-header">
-            <h1>Corte de caja</h1>
-            <p>Cargando turno...</p>
-          </header>
+          <AdminPageHeader>
+            <div>
+              <h1 className="admin-page-title">Corte de caja</h1>
+              <p className="admin-page-subtitle">Cargando turno...</p>
+            </div>
+          </AdminPageHeader>
           <div className="cash-closing-body">
             <div className="cash-closing-layout">
               <section className="cash-closing-panel">
@@ -255,10 +258,12 @@ export default function CashClosing() {
       <div className="cash-closing-page">
         <Sidebar userName={user?.sub ?? "Cajero"} userRole="Taquilla" />
         <main className="cash-closing-main">
-          <header className="cash-closing-header">
-            <h1>Corte de caja</h1>
-            <p>No se pudo consultar el turno.</p>
-          </header>
+          <AdminPageHeader>
+            <div>
+              <h1 className="admin-page-title">Corte de caja</h1>
+              <p className="admin-page-subtitle">No se pudo consultar el turno.</p>
+            </div>
+          </AdminPageHeader>
           <div className="cash-closing-body">
             <div className="cash-closing-panel" style={{ maxWidth: "720px" }}>
               <p className="cash-count-error" role="alert">{loadError}</p>
@@ -298,10 +303,12 @@ export default function CashClosing() {
       <Sidebar userName={user?.sub ?? "Cajero"} userRole="Taquilla" />
 
       <main className="cash-closing-main">
-        <header className="cash-closing-header">
-          <h1>Corte de caja</h1>
-          <p>{isClosed ? "Reporte del cierre del turno" : "Revisa el turno antes de cerrarlo"}</p>
-        </header>
+        <AdminPageHeader>
+          <div>
+            <h1 className="admin-page-title">Corte de caja</h1>
+            <p className="admin-page-subtitle">{isClosed ? "Reporte del cierre del turno." : "Revisa el turno antes de cerrarlo."}</p>
+          </div>
+        </AdminPageHeader>
 
         <div className="cash-closing-body">
           <div className="cash-closing-layout">

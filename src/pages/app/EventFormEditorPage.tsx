@@ -12,6 +12,8 @@ import {
     type EventFormFieldType,
 } from "@/services/eventsApi";
 import { useToast } from "@/context/useToast";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import AdminSkeleton, { SkeletonBlock } from "@/components/admin/AdminSkeleton";
 import "./EventsAdminPage.css";
 import "./EventFormEditorPage.css";
 
@@ -203,39 +205,46 @@ export default function EventFormEditorPage() {
 
     return (
         <div className="admin-event-page">
-            <header className="admin-event-header admin-event-header--sticky">
-                <div>
-                    <div className="admin-event-title-row">
-                        <Link to="/app/eventos" className="admin-event-back" aria-label="Volver a eventos">
-                            <ArrowLeft size={20} />
-                        </Link>
-                        <h1>Formulario de inscripción</h1>
+            {/* La franja se queda fija para tener Guardar a la mano */}
+            <div className="admin-event-sticky">
+                <AdminPageHeader>
+                    <div>
+                        <div className="admin-event-title-row">
+                            <Link to="/app/eventos" className="admin-event-back" aria-label="Volver a eventos">
+                                <ArrowLeft size={16} />
+                            </Link>
+                            <h1 className="admin-page-title">Formulario de inscripción</h1>
+                        </div>
+                        {loading ? (
+                            <SkeletonBlock className="admin-loading-subtitle" />
+                        ) : (
+                            <p className="admin-page-subtitle">{event?.title ?? "Evento"}</p>
+                        )}
                     </div>
-                    <p>{event?.title ?? "Evento"}</p>
-                </div>
 
-                <div className="admin-event-header-actions">
-                    {!loading && editable && (
+                    <div className="admin-event-header-actions">
+                        {!loading && editable && (
+                            <button
+                                type="button"
+                                className="admin-page-action admin-event-btn admin-event-btn--ghost"
+                                disabled={fields.length >= MAX_FIELDS}
+                                onClick={add}
+                            >
+                                <Plus size={16} /> Agregar pregunta
+                            </button>
+                        )}
                         <button
                             type="button"
-                            className="admin-event-btn admin-event-btn--ghost"
-                            disabled={fields.length >= MAX_FIELDS}
-                            onClick={add}
+                            className="admin-page-action admin-event-btn"
+                            disabled={loading || saving || !dirty || !editable}
+                            onClick={handleSave}
                         >
-                            <Plus size={18} /> Agregar pregunta
+                            {saving ? "Guardando..." : "Guardar"}
                         </button>
-                    )}
-                    <button
-                        type="button"
-                        className="admin-event-btn"
-                        disabled={loading || saving || !dirty || !editable}
-                        onClick={handleSave}
-                    >
-                        {saving ? "Guardando..." : "Guardar"}
-                    </button>
-                </div>
-            </header>
-            <div className="admin-event-content">
+                    </div>
+                </AdminPageHeader>
+            </div>
+            <div className="admin-page-body">
                 <section className="admin-event-card">
                     <p className="admin-event-hint">
                         Nombre, correo, teléfono y aviso de privacidad siempre se piden. Aquí agregas las preguntas extra de este evento.
@@ -248,7 +257,7 @@ export default function EventFormEditorPage() {
                     {!editable && <p className="admin-event-hint">Un evento cerrado o cancelado ya no se puede editar.</p>}
 
                     {loading ? (
-                        <p className="admin-event-empty">Cargando formulario...</p>
+                        <AdminSkeleton label="Cargando formulario…" variant="form" count={2} />
                     ) : fields.length === 0 ? (
                         <p className="admin-event-empty">Este evento solo pide los datos básicos.</p>
                     ) : (
