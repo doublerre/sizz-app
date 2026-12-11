@@ -7,14 +7,13 @@
 
 .main-content {
   flex: 1;
-  min-width: 0;
   padding: 0;
+  max-width: 1400px;
 }
 
 .header-title {
   background-color: #ffffff;
-  box-sizing: border-box;
-  padding: 1.25rem 2.5rem;
+  padding: 1rem 2.5rem;
   margin-bottom: 1.5rem;
   width: 100%;
 }
@@ -23,7 +22,6 @@
   margin: 0;
   font-size: 1.5rem;
   font-weight: 700;
-  line-height: 1.25;
   color: var(--color-text-dark);
 }
 
@@ -38,7 +36,7 @@
   grid-template-columns: 1fr 340px;
   gap: 1.5rem;
   align-items: stretch;
-  padding: 20px var(--admin-page-gutter, clamp(16px, 3vw, 32px)) 36px;
+  padding: 0 2.5rem 2.5rem 2.5rem;
 }
 
 /*Formulario*/
@@ -94,47 +92,11 @@
   outline: none;
 }
 
-.input-group input:disabled {
-  background-color: #f3f4f6;
-  color: var(--color-text-dark);
-  cursor: not-allowed;
-  opacity: 1;
-}
-
-#visit-date:disabled {
-  appearance: none;
-  -webkit-appearance: none;
-}
-
-#visit-date:disabled::-webkit-calendar-picker-indicator {
-  display: none;
-  -webkit-appearance: none;
-}
-
 /*Boletos*/
 .tickets-list {
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
-}
-
-.sale-state,
-.sale-error {
-  color: var(--color-text-muted);
-  font-size: 0.875rem;
-}
-
-.sale-error p {
-  margin: 0 0 0.75rem;
-}
-
-.sale-error button {
-  border: 0;
-  border-radius: 6px;
-  background: var(--color-primary);
-  color: #ffffff;
-  padding: 0.5rem 0.75rem;
-  cursor: pointer;
 }
 
 .ticket-card {
@@ -149,41 +111,6 @@
 
 .ticket-card:hover {
   border-color: #b9cddd;
-}
-
-.ticket-category-card {
-  display: grid;
-  grid-template-columns: minmax(180px, 1fr) minmax(260px, 1.25fr);
-  gap: 1rem;
-}
-
-.ticket-category-options {
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-}
-
-.ticket-option {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  border-bottom: 1px solid #edf1f5;
-  padding-bottom: 0.5rem;
-}
-
-.ticket-option:last-child {
-  border-bottom: 0;
-  padding-bottom: 0;
-}
-
-.ticket-unavailable {
-  align-self: center;
-  justify-self: end;
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: 0.8rem;
-  text-align: right;
 }
 
 .ticket-info {
@@ -263,12 +190,12 @@
 }
 
 .counter-btn-plus {
-  background: #F1F4F6;
-  color: var(--color-text-medium);
+  background:#F1F4F6;
+  color:var(--color-text-medium);
 }
 
 .counter-btn-plus:hover {
-  background: #D7E2FF
+  background:#D7E2FF
 }
 
 .counter-box span {
@@ -379,39 +306,8 @@
 }
 
 .visit-badge span {
-  color: var(--color-text-light);
+  color:var(--color-text-light);
   font-size: 0.8rem;
-}
-
-/*Cobro de inscripción a evento por folio */
-.registration-search {
-  display: flex;
-  align-items: flex-end;
-  gap: 0.75rem;
-}
-
-.registration-search .input-group {
-  flex: 1;
-}
-
-.registration-search__btn {
-  padding: 0.65rem 1.25rem;
-  border: none;
-  border-radius: 8px;
-  background-color: var(--color-primary);
-  color: var(--bg-surface);
-  font-weight: 600;
-  font-size: 0.9rem;
-  cursor: pointer;
-}
-
-.registration-search__btn:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-.registration-result {
-  margin-top: 0.85rem;
 }
 
 /*Botones */
@@ -433,39 +329,11 @@
   background-color: #065293;
 }
 
-.btn-primary:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-/* Tablet horizontal: el menú queda fijo y el resumen sigue a la derecha */
-@media (max-width: 1180px) {
-  .sale-grid {
-    grid-template-columns: minmax(0, 1fr) 280px;
-    gap: 1rem;
-    padding: 0 1.5rem 1.5rem 1.5rem;
-  }
-
-  .ticket-category-card {
-    grid-template-columns: 1fr;
-  }
-}
-
 /*Bloque responsivo*/
-@media (max-width: 1080px) {
-  .header-title {
-    padding: 1.25rem 1.5rem 1rem 4.5rem;
-    box-sizing: border-box;
-  }
-}
-
-/* Tablet (≤ 860px) */
-@media (max-width: 1080px) {
-@media (max-width: 860px) {
-  .header-title {
+@media (max-width: 1024px) {
+  .header-title{
     padding-left: 4rem;
   }
-
   .sale-grid {
     grid-template-columns: 1fr;
   }
@@ -475,14 +343,13 @@
   }
 }
 
-/* Móvil (≤ 540px) */
-@media (max-width: 540px) {
+@media (max-width: 640px) {
   .main-content {
-    padding: 0;
+    padding: 1rem;
   }
 
   .header-title {
-    padding: 1.25rem 1.5rem 1rem 4.5rem;
+    padding: 1rem 1.5rem;
   }
 
   .sale-grid {
@@ -499,25 +366,8 @@
     gap: 0.75rem;
   }
 
-  .ticket-category-card {
-    grid-template-columns: 1fr;
-  }
-
-  .ticket-unavailable {
-    align-self: flex-start;
-    justify-self: start;
-    text-align: left;
-  }
-
-  .ticket-category-options,
-  .ticket-option {
-    width: 100%;
-  }
-
   .ticket-controls {
     width: 100%;
     justify-content: space-between;
   }
 }
-}
-
