@@ -1,5 +1,5 @@
 //Clase para gestionar las ventas de boletos (el historial de ventas)
-import api from './api';
+import api from './api.ts';
 import type { Refund } from './ticketboot.service';
 
 
@@ -40,14 +40,15 @@ export interface RegistrationLookup {
   name: string;
   eventTitle: string;
   eventDate: string | null;
-  amount: number;
+  amountCents: number;
   saleFolio: string | null;
 }
 
+//Importes en centavos, igual que el resto de la taquilla
 export interface RegistrationPaymentRequest {
   paymentMethod: SalePaymentMethod;
-  cashAmount: number;
-  cardAmount: number;
+  cashAmountCents: number;
+  cardAmountCents: number;
 }
 
 //Datos para cancelar una venta pendiente

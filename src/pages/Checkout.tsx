@@ -192,7 +192,11 @@ export const Checkout = () => {
         : selectedMethod === 'tarjeta' ? 'CARD' : 'MIXED';
       // Una inscripción a evento se paga con su folio, sin boletos
       const savedSale: SaleResponse = draft.registration
-        ? await salesHistoryService.payRegistration(draft.registration.folio, { paymentMethod, cashAmount, cardAmount })
+        ? await salesHistoryService.payRegistration(draft.registration.folio, {
+          paymentMethod,
+          cashAmountCents: cashAmount,
+          cardAmountCents: cardAmount,
+        })
         : await salesHistoryService.createSale({
           visitDate: draft.visitDate,
           paymentMethod,

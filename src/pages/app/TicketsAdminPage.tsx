@@ -9,7 +9,8 @@ import { apiMessage, useApiResource } from "@/hooks/useApiResource";
 import { catalogService, type Tariff } from "@/services/catalog.service";
 import "./TicketsAdminPage.css";
 
-const money = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 });
+// Las tarifas llegan en centavos; se muestran con sus decimales
+const money = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" });
 const visitDateFormat = new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeZone: "UTC" });
 const localDateFormat = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Mexico_City" });
 const pageSize = 10;
@@ -75,7 +76,7 @@ function TariffCatalog() {
         </article>
         <article className="tickets-admin__stat">
           <span className="tickets-admin__stat-icon tickets-admin__stat-icon--green"><DollarSign size={25} /></span>
-          <div><span>Precio promedio vigente</span><strong>{currentTariffs.length ? money.format(currentTariffs.reduce((sum, tariff) => sum + tariff.price, 0) / currentTariffs.length) : "—"}</strong></div>
+          <div><span>Precio promedio vigente</span><strong>{currentTariffs.length ? money.format(currentTariffs.reduce((sum, tariff) => sum + tariff.price, 0) / currentTariffs.length / 100) : "—"}</strong></div>
         </article>
         <article className="tickets-admin__stat">
           <span className="tickets-admin__stat-icon tickets-admin__stat-icon--red"><Clock3 size={23} /></span>
@@ -135,7 +136,7 @@ function TariffCatalog() {
                       <tr key={tariff.id}>
                         <td className="tickets-admin__ticket-name">{tariff.ticketName || tariff.activityName}<small>{tariff.visitorTypeName}</small></td>
                         <td>{tariff.seasonSpecial ? "Especial" : "Permanente"}</td>
-                        <td>{money.format(tariff.price)}</td>
+                        <td>{money.format(tariff.price / 100)}</td>
                         <td>{until ? `${from} – ${until}` : `Desde ${from}`}</td>
                         <td><span className={`tickets-admin__status tickets-admin__status--${state.style}`}>{state.label}</span></td>
                         <td className="tickets-admin__actions-cell">

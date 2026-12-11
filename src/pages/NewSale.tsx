@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { isAxiosError } from 'axios';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Ticket } from 'lucide-react';
@@ -44,6 +44,8 @@ export const NewSale = () => {
   const [registration, setRegistration] = useState<RegistrationLookup | null>(null);
   const [registrationError, setRegistrationError] = useState<string | null>(null);
   const [isSearching, setIsSearching] = useState(false);
+  // Cada búsqueda lleva un número; si el folio cambia, las respuestas viejas se ignoran
+  const searchId = useRef(0);
 
   const fetchTariffs = useCallback(() => catalogService.getTariffs(), []);
 
@@ -132,21 +134,35 @@ export const NewSale = () => {
     event.preventDefault();
     if (!folio.trim()) return;
 
+    const id = ++searchId.current;
     setIsSearching(true);
     setRegistration(null);
     setRegistrationError(null);
     try {
-      setRegistration(await salesHistoryService.getRegistration(folio.trim()));
+      const found = await salesHistoryService.getRegistration(folio.trim());
+      if (id === searchId.current) setRegistration(found);
     } catch (error) {
-      setRegistrationError(getRegistrationError(error));
+      if (id === searchId.current) setRegistrationError(getRegistrationError(error));
     } finally {
-      setIsSearching(false);
+      if (id === searchId.current) setIsSearching(false);
     }
   };
 
+  // Al editar el folio se descarta el resultado anterior y cualquier búsqueda en curso
+  const changeFolio = (value: string) => {
+    searchId.current++;
+    setFolio(value);
+    setRegistration(null);
+    setRegistrationError(null);
+    setIsSearching(false);
+  };
+
+  // Solo se cobra si el resultado es del folio que está escrito
+  const registrationMatches = registration?.folio === folio.trim().toUpperCase();
+
   // La inscripción se cobra sola, sin boletos, con la misma pantalla de cobro
   const chargeRegistration = () => {
-    if (!registration) return;
+    if (!registration || !registrationMatches) return;
 
     const draft: SaleDraft = {
       visitDate,
@@ -157,7 +173,7 @@ export const NewSale = () => {
         activityId: null,
         activityName: registration.eventTitle,
         quantity: 1,
-        unitPrice: registration.amount,
+        unitPrice: registration.amountCents,
       }],
       registration: { folio: registration.folio, name: registration.name, eventTitle: registration.eventTitle },
     };
@@ -321,7 +337,7 @@ export const NewSale = () => {
                     type="text"
                     placeholder="EV-20261211-0001"
                     value={folio}
-                    onChange={(event) => setFolio(event.target.value)}
+                    onChange={(event) => changeFolio(event.target.value)}
                   />
                 </div>
                 <button type="submit" className="registration-search__btn" disabled={isSearching || !folio.trim()}>
@@ -331,7 +347,7 @@ export const NewSale = () => {
 
               {registrationError && <p className="sale-error registration-result" role="alert">{registrationError}</p>}
 
-              {registration && (
+              {registration && registrationMatches && (
                 <div className="ticket-card registration-result">
                   <div className="ticket-text">
                     <h4>{registration.eventTitle}</h4>
@@ -340,11 +356,11 @@ export const NewSale = () => {
 
                   {registration.saleFolio ? (
                     <span className="ticket-detail">Pagada · {registration.saleFolio}</span>
-                  ) : registration.amount === 0 ? (
+                  ) : registration.amountCents === 0 ? (
                     <span className="ticket-detail">Evento gratuito, no hay nada que cobrar</span>
                   ) : (
                     <div className="ticket-controls">
-                      <span className="ticket-price">{formatPrice(registration.amount)}</span>
+                      <span className="ticket-price">{formatPrice(registration.amountCents)}</span>
                       <button type="button" className="registration-search__btn" onClick={chargeRegistration}>
                         Cobrar
                       </button>

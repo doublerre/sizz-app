@@ -156,8 +156,9 @@ const formatAge = (min: number | null, max: number | null) => {
     return `Hasta ${max} años`;
 };
 
-const formatPrice = (n: number) =>
-    new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(n);
+// Las tarifas llegan en centavos
+const formatPrice = (cents: number) =>
+    new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(cents / 100);
 
 const AGE_FILTERS = [
     { label: "Todas las edades", min: 0, max: 120 },
