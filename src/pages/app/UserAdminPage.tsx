@@ -58,8 +58,8 @@ export default function UserAdminPage() {
     const { user: currentUser } = useAuth();
 
     const [usersList, setUsersList] = useState<AdminUser[]>([]);
-    const [loadError, setLoadError] = useState(false);
-    const [loading, setLoading] = useState(true);
+    const [loadAttempt, setLoadAttempt] = useState(0);
+    const [loadResult, setLoadResult] = useState<{ locationKey: string; attempt: number; failed: boolean } | null>(null);
     const [searchTerm, setSearchTerm] = useState("");
     const [roleFilter, setRoleFilter] = useState("ALL");
     const [areaFilter, setAreaFilter] = useState("ALL");
@@ -67,24 +67,26 @@ export default function UserAdminPage() {
     const [currentPage, setCurrentPage] = useState(1);
     const pageSize = 8;
 
-    const loadUsers = async () => {
-        setLoading(true);
-        setLoadError(false);
-        try {
-            const users = await adminUsersService.listUsers();
-            setUsersList(users);
-        } catch (err) {
-            setLoadError(true);
-            console.error("[UserAdminPage] Error al cargar usuarios:", err);
-        } finally {
-            setLoading(false);
-        }
-    };
+    const loading = loadResult?.locationKey !== location.key || loadResult?.attempt !== loadAttempt;
+    const loadError = !loading && loadResult?.failed;
+    const loadUsers = () => setLoadAttempt((attempt) => attempt + 1);
 
     // Cargar usuarios al montar y al volver del formulario de edición
     useEffect(() => {
-        loadUsers();
-    }, [location.key]);
+        let active = true;
+        adminUsersService.listUsers()
+            .then((users) => {
+                if (!active) return;
+                setUsersList(users);
+                setLoadResult({ locationKey: location.key, attempt: loadAttempt, failed: false });
+            })
+            .catch((err: unknown) => {
+                if (!active) return;
+                console.error("[UserAdminPage] Error al cargar usuarios:", err);
+                setLoadResult({ locationKey: location.key, attempt: loadAttempt, failed: true });
+            });
+        return () => { active = false; };
+    }, [location.key, loadAttempt]);
 
     // Filtros en memoria sobre los usuarios cargados
     const filteredUsers = usersList.filter((user) => {

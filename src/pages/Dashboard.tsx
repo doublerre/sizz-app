@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Banknote, CreditCard, DollarSign, Ticket, Users } from 'lucide-react';
 import { Sidebar } from '../components/SideBarBox';
 import { getTicketType, TICKET_TYPES } from '../data/ticketTypes';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import { catalogService, type Tariff } from '../services/catalog.service';
 import { ticketbootService, type TicketbootDashboard } from '../services/ticketboot.service';
 import { formatMoney } from '../utils/money';

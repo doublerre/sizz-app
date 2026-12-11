@@ -2,7 +2,7 @@ import { Check, Download, Mail } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Sidebar } from '../components/SideBarBox';
 import Ticket, { type TicketReceipt } from '../components/Ticket';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import './SaleComplete.css';
 import { formatMoney } from '../utils/money';
 import AdminPageHeader from '@/components/admin/AdminPageHeader';

@@ -1,5 +1,5 @@
 import api from "@/services/api.ts";
-import type  { CategoryKey } from "@/pages/public/ExperiencesPage.tsx";
+import type { CategoryKey } from "@/data/experience-themes";
 import type { AdminExperience, ExperienceStatus } from "@/forms/experiences/experience.data.ts";
 import type  { ExperienceFormValues } from "@/forms/experiences/ExperienceForm.tsx";
 

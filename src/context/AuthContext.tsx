@@ -2,14 +2,12 @@ import { useState, useEffect, useCallback, type ReactNode } from "react";
 import { authService, type TokenResponse } from "../services/auth.service";
 import { AuthContext, type AuthUser } from "./useAuth";
 
-export { useAuth } from "./useAuth";
-
 function decodeJwt(token: string): AuthUser {
   const payload = token.split(".")[1];
   return JSON.parse(atob(payload.replace(/-/g, "+").replace(/_/g, "/")));
 }
 
-export function persistTokens(tokens: TokenResponse): AuthUser {
+function persistTokens(tokens: TokenResponse): AuthUser {
   const claims = decodeJwt(tokens.accessToken);
   localStorage.setItem("sizz_access_token", tokens.accessToken);
   localStorage.setItem("sizz_refresh_token", tokens.refreshToken);

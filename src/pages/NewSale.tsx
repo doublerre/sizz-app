@@ -4,7 +4,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Ticket } from 'lucide-react';
 import { Sidebar } from '../components/SideBarBox';
 import { getTicketType, TICKET_TYPES } from '../data/ticketTypes';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import { catalogService, type Tariff } from '../services/catalog.service';
 import { salesHistoryService, type RegistrationLookup } from '../services/sales-history.service';
 import type { SaleDraft } from '../types/boxOffice';

@@ -2,7 +2,7 @@ import { useEffect, useState, type KeyboardEvent } from "react";
 import { isAxiosError } from "axios";
 import { Navigate, useNavigate } from "react-router-dom";
 import { Sidebar } from "../components/SideBarBox";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 import { isBoxOfficeShiftOpen, setBoxOfficeShiftOpen } from "../utils/boxOfficeShiftFlag";
 import { ticketbootService, type ActiveShift } from "../services/ticketboot.service";
 import { formatMoney, isMoneyInput, toCents } from "../utils/money";

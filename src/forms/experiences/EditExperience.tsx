@@ -8,43 +8,24 @@ import { experiencesService, toFormValues } from "../../services/experiences.ser
 
 function EditExperience() {
     const { id } = useParams<{ id: string }>();
+    return <EditExperienceDetails key={id} id={id} />;
+}
+
+function EditExperienceDetails({ id }: { id?: string }) {
     const navigate = useNavigate();
 
     const [experience, setExperience] = useState<AdminExperience | null>(null);
-    const [loading, setLoading] = useState(true);
-    const [notFound, setNotFound] = useState(false);
+    const [loading, setLoading] = useState(Boolean(id));
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
-        if (!id) {
-            setNotFound(true);
-            setLoading(false);
-            return;
-        }
+        if (!id) return;
 
         let ignored = false;
-
-        const fetchExperience = async () => {
-            setLoading(true);
-            setNotFound(false);
-            try {
-                const data = await experiencesService.getActivityById(id);
-                if (!ignored) {
-                    setExperience(data);
-                }
-            } catch (err: unknown) {
-                console.error("Error al consultar la experiencia:", err);
-                if (!ignored) {
-                    setNotFound(true);
-                }
-            } finally {
-                if (!ignored) {
-                    setLoading(false);
-                }
-            }
-        };
-
-        fetchExperience();
+        experiencesService.getActivityById(id)
+            .then((data) => { if (!ignored) setExperience(data); })
+            .catch((err: unknown) => { if (!ignored) console.error("Error al consultar la experiencia:", err); })
+            .finally(() => { if (!ignored) setLoading(false); });
         return () => {
             ignored = true;
         };
@@ -56,7 +37,7 @@ function EditExperience() {
         );
     }
 
-    if (notFound || !experience) {
+    if (!experience) {
         return (
             <div className="admin-workspace">
                 <AdminPageHeader>
