@@ -10,7 +10,7 @@ export interface PublicTicket {
 export interface GuideCapacity {
   date: string;
   current: number;
-  capacity: number;
+  capacity: number | null;
   entries: number;
   exits: number;
 }
@@ -44,10 +44,6 @@ export const publicTicketService = {
   },
   getGuideTicketState: async (folio: string): Promise<GuideTicketState> => {
     const { data } = await api.get<GuideTicketState>(`/public/tickets/guide-access/${encodeURIComponent(folio)}`);
-    return data;
-  },
-  updateGuideCapacity: async (capacity: number): Promise<GuideCapacity> => {
-    const { data } = await api.put<GuideCapacity>('/admin/guide-capacity', { capacity });
     return data;
   },
 };

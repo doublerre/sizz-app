@@ -43,8 +43,9 @@ function NewTicketPage({ tariff, visitorTypes, capacity }: {
   const [ticketName, setTicketName] = useState(tariff?.ticketName ?? "");
   const [internalCode, setInternalCode] = useState(tariff?.internalCode ?? "");
   const [description, setDescription] = useState(tariff?.description ?? "");
-  const totalCapacity = seasonSpecial ? tariff?.totalCapacity : capacity;
-  const [maxPerSale, setMaxPerSale] = useState(tariff?.maxPerSale?.toString() ?? "");
+  const usesMuseumCapacity = !seasonSpecial && !tariff?.activityId;
+  const totalCapacity = usesMuseumCapacity ? capacity : tariff?.totalCapacity;
+  const maxPerSale = usesMuseumCapacity ? capacity : tariff?.maxPerSale;
   const [saleStartsOn, setSaleStartsOn] = useState(tariff?.saleStartsOn ?? "");
   const [saleEndsOn, setSaleEndsOn] = useState(tariff?.saleEndsOn ?? "");
   const [includesGeneralExperiences, setIncludesGeneralExperiences] = useState(tariff?.includesGeneralExperiences ?? false);
@@ -66,10 +67,6 @@ function NewTicketPage({ tariff, visitorTypes, capacity }: {
       setError("El fin de vigencia debe ser igual o posterior al inicio.");
       return;
     }
-    if (totalCapacity && maxPerSale && Number(maxPerSale) > Number(totalCapacity)) {
-      setError("El máximo por venta no puede exceder el cupo total.");
-      return;
-    }
     setError("");
     setSaving(true);
     try {
@@ -79,8 +76,6 @@ function NewTicketPage({ tariff, visitorTypes, capacity }: {
         price: amount, validFrom, validUntil: validUntil || null,
         seasonSpecial, ticketName: ticketName.trim() || null,
         internalCode: internalCode.trim() || null, description: description.trim() || null,
-        totalCapacity: totalCapacity ? Number(totalCapacity) : null,
-        maxPerSale: maxPerSale ? Number(maxPerSale) : null,
         saleStartsOn: seasonSpecial ? saleStartsOn : null,
         saleEndsOn: seasonSpecial ? saleEndsOn : null,
         includesGeneralExperiences,
@@ -141,7 +136,7 @@ function NewTicketPage({ tariff, visitorTypes, capacity }: {
             </label>
             <label className="tickets-admin__field">
               <span>Máximo por venta</span>
-              <input required={seasonSpecial} type="number" min={1} max={2147483647} step={1} value={maxPerSale} onChange={(event) => setMaxPerSale(event.target.value)} />
+              <input type="number" readOnly value={maxPerSale ?? ""} />
             </label>
           </div>
           {seasonSpecial && (

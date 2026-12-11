@@ -81,7 +81,6 @@ export default function AdminReservationSchedule() {
   const [slotToEdit, setSlotToEdit] = useState("");
   const [slotStart, setSlotStart] = useState("");
   const [slotEnd, setSlotEnd] = useState("");
-  const [slotCapacity, setSlotCapacity] = useState(1);
   const [slotReason, setSlotReason] = useState("");
   const [historySlot, setHistorySlot] = useState("");
   const [slotHistory, setSlotHistory] = useState<TimeSlotHistoryResponse[]>([]);
@@ -144,7 +143,6 @@ export default function AdminReservationSchedule() {
       dayOfWeek,
       startTime: localTime(startTime),
       endTime: localTime(endTime),
-      maxCapacity,
       ...(templateId ? {} : { active: true }),
     };
     try {
@@ -260,7 +258,6 @@ export default function AdminReservationSchedule() {
     setSlotToEdit(slot.slotId);
     setSlotStart(slot.startTime.slice(0, 5));
     setSlotEnd(slot.endTime.slice(0, 5));
-    setSlotCapacity(slot.maxCapacity);
     setSlotReason("");
   };
 
@@ -271,7 +268,7 @@ export default function AdminReservationSchedule() {
       toast.error("El horario de fin debe ser posterior al inicio.");
       return;
     }
-    if (localTime(slotStart) === original.startTime && localTime(slotEnd) === original.endTime && slotCapacity === original.maxCapacity) {
+    if (localTime(slotStart) === original.startTime && localTime(slotEnd) === original.endTime) {
       toast.info("No hay cambios para guardar.");
       return;
     }
@@ -280,7 +277,6 @@ export default function AdminReservationSchedule() {
       await reservationsService.updateTimeSlot(slotToEdit, {
         startTime: localTime(slotStart),
         endTime: localTime(slotEnd),
-        maxCapacity: slotCapacity,
         reason: slotReason.trim() || undefined,
       });
       toast.success("La franja se actualizó.");
@@ -350,7 +346,7 @@ export default function AdminReservationSchedule() {
               <h3 className="res-detail-section-title" ref={slotEditorHeading} tabIndex={-1}>Editar franja</h3>
               <label>Inicio<input type="time" required value={slotStart} onChange={(event) => setSlotStart(event.target.value)} /></label>
               <label>Fin<input type="time" required value={slotEnd} onChange={(event) => setSlotEnd(event.target.value)} /></label>
-              <label>Cupo<input type="number" min={Math.max(1, slots?.find((slot) => slot.slotId === slotToEdit)?.reservedCount ?? 0)} max={maxCapacity ?? undefined} required value={slotCapacity} onChange={(event) => setSlotCapacity(Number(event.target.value))} /></label>
+              <label>Cupo<input type="number" readOnly value={slots?.find((slot) => slot.slotId === slotToEdit)?.maxCapacity ?? ""} /></label>
               <label>Motivo<input maxLength={500} value={slotReason} onChange={(event) => setSlotReason(event.target.value)} /></label>
               <div className="res-schedule-actions">
                 <button type="submit" className="res-btn-primary" disabled={saving}>{saving ? "Guardando…" : "Guardar franja"}</button>
@@ -385,7 +381,7 @@ export default function AdminReservationSchedule() {
                         triggerClassName="res-schedule-row-trigger"
                         popoverClassName="res-schedule-row-menu"
                       >
-                        <button type="button" onClick={() => editSlot(slot)}>Editar horario y cupo</button>
+                        <button type="button" onClick={() => editSlot(slot)}>Editar horario</button>
                         <button type="button" onClick={() => void showSlotHistory(slot.slotId)}>Ver historial</button>
                         {slot.status !== "CLOSED" && slot.reservedCount === 0 && (
                           <button type="button" onClick={() => void changeSlotStatus(slot.slotId, "CLOSED")}>Cerrar franja</button>

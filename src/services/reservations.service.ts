@@ -174,7 +174,6 @@ export interface ScheduleTemplateRequest {
   dayOfWeek: number;
   startTime: string;
   endTime: string;
-  maxCapacity: number;
   active?: boolean | null;
 }
 
@@ -193,7 +192,6 @@ export interface TimeSlotExceptionRequest {
 export interface TimeSlotUpdateRequest {
   startTime?: string;
   endTime?: string;
-  maxCapacity?: number;
   reason?: string;
 }
 

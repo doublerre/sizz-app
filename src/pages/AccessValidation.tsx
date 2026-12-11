@@ -222,6 +222,9 @@ function AccessReader({ isGuideRoute, canRegisterAccess }: { isGuideRoute: boole
   const ticketState = ticket ? getTicketState(ticket) : null;
   const isExit = guideTicketState?.action === "EXIT";
   const projectedCapacity = capacity ? Math.max(0, capacity.current + (isExit ? -visitorCount : visitorCount)) : null;
+  const maximum = capacity?.capacity ?? null;
+  const canAdmit = maximum !== null && projectedCapacity !== null && projectedCapacity <= maximum;
+
 
   return (
     <div className={`va${isGuideRoute ? " va--app" : ""}`}>
@@ -327,8 +330,8 @@ function AccessReader({ isGuideRoute, canRegisterAccess }: { isGuideRoute: boole
                     <span className="va__stepper-note">de {ticket.visitors} autorizados{visitorCount >= ticket.visitors && <em>No puede superar el boleto.</em>}</span>
                   </div>
                 </>}
-                {capacity && projectedCapacity !== null && <div className="va__capacity"><small>Aforo proyectado</small><div className="va__capacity-math"><span>{capacity.current}</span><b>{isExit ? "−" : "+"} {visitorCount}</b><i>=</i><strong>{projectedCapacity} / {capacity.capacity}</strong></div><p>{Math.max(0, capacity.capacity - projectedCapacity)} lugares disponibles.</p></div>}
-                <button type="button" className="va__register-btn" onClick={() => void registerAccess()} disabled={isRegistering || phase !== "ready" || (!isExit && capacity !== null && capacity.current + visitorCount > capacity.capacity)}>{isRegistering ? "Registrando…" : isExit ? `Registrar salida de ${visitorCount} visitantes` : `Registrar ingreso de ${visitorCount} visitantes`}</button>
+                {capacity && projectedCapacity !== null && <div className="va__capacity"><small>Aforo proyectado</small><div className="va__capacity-math"><span>{capacity.current}</span><b>{isExit ? "−" : "+"} {visitorCount}</b><i>=</i><strong>{projectedCapacity} / {maximum ?? "—"}</strong></div><p>{maximum === null ? "El aforo máximo del museo está pendiente de configurar." : `${Math.max(0, maximum - projectedCapacity)} lugares disponibles.`}</p></div>}
+                <button type="button" className="va__register-btn" onClick={() => void registerAccess()} disabled={isRegistering || phase !== "ready" || (!isExit && !canAdmit)}>{isRegistering ? "Registrando…" : isExit ? `Registrar salida de ${visitorCount} visitantes` : `Registrar ingreso de ${visitorCount} visitantes`}</button>
                 {phase === "ready" && error && <div className="va__alert va__alert--danger" role="alert"><CircleAlert size={20} /><div><strong>No se pudo registrar el acceso</strong><p>{error}</p></div></div>}
                 <p className="va__footnote">Esta acción actualizará el aforo del museo.</p>
               </>}
