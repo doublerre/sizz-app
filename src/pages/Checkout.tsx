@@ -405,8 +405,8 @@ export const Checkout = () => {
                       <label htmlFor="mixed-card-amount">Pago con tarjeta (restante)</label>
                       <input
                         id="mixed-card-amount"
-                        type="number"
-                        value={Number.isInteger(mixedCard) && mixedCard > 0 ? String(mixedCard) : ''}
+                        type="text"
+                        value={Number.isInteger(mixedCard) && mixedCard > 0 ? formatPrice(mixedCard) : ''}
                         disabled
                         readOnly
                         aria-label="Importe restante que se cobrará a tarjeta"

@@ -29,13 +29,14 @@ export default function GuideShift() {
   const current = capacity?.current ?? 0;
   const maximum = capacity?.capacity ?? 300;
   const available = Math.max(0, maximum - current);
+  const occupancyPercent = maximum > 0 ? Math.round(current / maximum * 100) : 0;
   const actionLabel = nextAction === "EXIT" ? "Lector QR de salida" : "Abrir lector QR";
 
   return <div className="guide-shift">
     <AdminPageHeader><div><h1 className="admin-page-title">Inicio de guías</h1><p className="admin-page-subtitle">Resumen operativo del acceso · {date}</p></div></AdminPageHeader>
     <div className="guide-shift__content">
       <section className="guide-shift__stats" aria-label="Resumen del acceso">
-        <Stat icon={<Users size={22} />} tone="blue" label="Aforo actual" value={`${capacity?.current ?? "—"} / ${maximum}`} detail={capacity ? `${Math.round(current / maximum * 100)}% de capacidad` : "Cargando aforo"} />
+        <Stat icon={<Users size={22} />} tone="blue" label="Aforo actual" value={`${capacity?.current ?? "—"} / ${maximum}`} detail={capacity ? `${occupancyPercent}% de capacidad` : "Cargando aforo"} />
         <Stat icon={<TicketCheck size={22} />} tone="green" label="Entradas hoy" value={capacity?.entries.toString() ?? "—"} detail="Boletos con ingreso registrado" />
         <Stat icon={<LogOut size={22} />} tone="yellow" label="Salidas hoy" value={capacity?.exits.toString() ?? "—"} detail="Boletos con salida registrada" />
         <Stat icon={<Users size={22} />} tone="red" label="Lugares disponibles" value={capacity ? String(available) : "—"} detail="Capacidad restante del museo" />

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { isAxiosError } from 'axios';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Ticket } from 'lucide-react';
 import { Sidebar } from '../components/SideBarBox';
 import { getTicketType, TICKET_TYPES } from '../data/ticketTypes';
 import { useAuth } from '../context/useAuth';
@@ -84,9 +83,10 @@ export const NewSale = () => {
 
   const today = getToday();
   const availableTariffs = tariffs.filter(
-    ({ active, validFrom, validUntil, saleStartsOn, saleEndsOn }) =>
+    ({ active, validFrom, validUntil, saleStartsOn, saleEndsOn, visitorTypeName }) =>
       active && validFrom <= visitDate && (!validUntil || validUntil >= visitDate)
-      && (!saleStartsOn || saleStartsOn <= today) && (!saleEndsOn || saleEndsOn >= today),
+      && (!saleStartsOn || saleStartsOn <= today) && (!saleEndsOn || saleEndsOn >= today)
+      && !!getTicketType(visitorTypeName),
   );
 
   const updateQuantity = (tariffId: string, delta: number) => {
@@ -116,9 +116,6 @@ export const NewSale = () => {
       ({ visitorTypeName }) => getTicketType(visitorTypeName)?.key === ticketType.key,
     ),
   }));
-  const unclassifiedTariffs = availableTariffs.filter(
-    ({ visitorTypeName }) => !getTicketType(visitorTypeName),
-  );
   const userName = user?.sub ?? '';
   const userRole = user?.role === 'ADMIN' ? 'Administrador' : user?.role ?? '';
   const isVisitDateValid = visitDate !== '' && visitDate >= getToday();
@@ -285,44 +282,6 @@ export const NewSale = () => {
                   );
                 })}
 
-                {unclassifiedTariffs.map((tariff) => (
-                  <div key={tariff.id} className="ticket-card">
-                    <div className="ticket-info">
-                      <div className="ticket-icon" style={{ backgroundColor: 'var(--color-primary)' }}>
-                        <Ticket size={20} color="#ffffff" />
-                      </div>
-                      <div className="ticket-text">
-                        <h4>{tariff.visitorTypeName}</h4>
-                        <span className="ticket-detail">{tariff.ticketName || tariff.activityName}</span>
-                      </div>
-                    </div>
-
-                    <div className="ticket-controls">
-                      <span className="ticket-price">{formatPrice(tariff.price)}</span>
-                      <div className="counter-box">
-                        <button
-                          type="button"
-                          className="counter-btn counter-btn-minus"
-                          aria-label={`Reducir ${tariff.visitorTypeName}`}
-                          onClick={() => updateQuantity(tariff.id, -1)}
-                          disabled={!quantities[tariff.id]}
-                        >
-                          -
-                        </button>
-                        <span>{quantities[tariff.id] ?? 0}</span>
-                        <button
-                          type="button"
-                          className="counter-btn counter-btn-plus"
-                          aria-label={`Aumentar ${tariff.ticketName || tariff.visitorTypeName}`}
-                          onClick={() => updateQuantity(tariff.id, 1)}
-                          disabled={tariff.maxPerSale != null && (quantities[tariff.id] ?? 0) >= tariff.maxPerSale}
-                        >
-                          +
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                ))}
               </div>
             </div>
 
