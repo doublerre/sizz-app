@@ -8,6 +8,7 @@ import { formatCost, formatLongDate, formatTimeRange, hasEnded, registrationClos
 import EventGallery from "@/components/EventGallery";
 import "./EventDetailPage.css";
 import EventRegistrationForm from "@/components/EventRegistrationForm";
+import { SkeletonBlock } from "@/components/admin/AdminSkeleton";
 
 
 type Result = {
@@ -45,10 +46,31 @@ export default function EventDetailPage() {
 
     const loading = result === null || result.id !== id;
 
+    // Mientras carga se ve la forma de la página en gris
     if (loading) {
         return (
-            <div className="container">
-                <p className="event-detail-message">Cargando evento...</p>
+            <div className="event-detail" role="status" aria-label="Cargando evento">
+                <header className="event-detail-hero" aria-hidden="true">
+                    <div className="container">
+                        <SkeletonBlock className="event-detail-skeleton event-detail-skeleton--title" />
+                        <SkeletonBlock className="event-detail-skeleton event-detail-skeleton--short" />
+                    </div>
+                </header>
+
+                <div className="container event-detail-body" aria-hidden="true">
+                    <section className="event-detail-main">
+                        <SkeletonBlock className="event-detail-skeleton--heading" />
+                        <SkeletonBlock className="event-detail-skeleton--line" />
+                        <SkeletonBlock className="event-detail-skeleton--line" />
+                        <SkeletonBlock className="event-detail-skeleton--short" />
+                    </section>
+                    <aside className="event-detail-card">
+                        <SkeletonBlock className="event-detail-skeleton--line" />
+                        <SkeletonBlock className="event-detail-skeleton--short" />
+                        <SkeletonBlock className="event-detail-skeleton--line" />
+                        <SkeletonBlock className="event-detail-skeleton--short" />
+                    </aside>
+                </div>
             </div>
         );
     }

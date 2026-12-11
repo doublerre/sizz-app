@@ -37,7 +37,7 @@
 }
 
 .cash-closing-body {
-  padding: 1.5rem 2rem 2rem;
+  padding: 20px var(--admin-page-gutter, clamp(16px, 3vw, 32px)) 36px;
   box-sizing: border-box;
   flex: 1;
   display: flex;

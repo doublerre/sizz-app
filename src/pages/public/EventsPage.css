@@ -280,3 +280,26 @@ button.event-link {
 .event-card-register:hover {
     filter: brightness(0.92);
 }
+
+/* Tarjeta mientras carga */
+.event-skeleton-banner {
+    height: 112px;
+    border-radius: 0;
+}
+
+.event-skeleton-title {
+    width: 70%;
+    height: 20px;
+    margin-bottom: 14px;
+}
+
+.event-skeleton-line {
+    height: 12px;
+    margin-bottom: 8px;
+}
+
+.event-skeleton-short {
+    width: 55%;
+    height: 12px;
+}
+

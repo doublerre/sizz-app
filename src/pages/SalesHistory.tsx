@@ -10,6 +10,7 @@ import type { SaleHistoryRecord } from '../services/sales-history.service';
 import './SalesHistory.css';
 import { formatMoney } from '../utils/money';
 import { exportSalesReport } from '../utils/sales-report';
+import AdminPageHeader from '@/components/admin/AdminPageHeader';
 
 /*formato dinero mx*/
 const formatCurrency = (amount: number) => formatMoney(amount);
@@ -171,7 +172,7 @@ export const SalesHistory = ({ sales }: SalesHistoryProps) => {
 		<div className="history-layout">
 			<Sidebar userName={userName} userRole={userRole} />
 			<main className="history-main">
-				<header className="history-header"><h1>Historial de ventas</h1><p>Consulta, reimprime o cancela operaciones</p></header>
+				<AdminPageHeader><div><h1 className="admin-page-title">Historial de ventas</h1><p className="admin-page-subtitle">Consulta, reimprime o cancela operaciones.</p></div></AdminPageHeader>
 				<div className="history-body">
                     {saleToCancel && (
                         <div className="sale-cancel-toast" role="dialog" aria-modal="true" aria-labelledby="sale-cancel-title">

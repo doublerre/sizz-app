@@ -4,6 +4,7 @@ import { useAuth } from "../../context/useAuth";
 import { statusLabels } from "../../data/scholarships";
 import logo from "../../assets/scholarship-logo.png";
 import "./scholarships.css";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
@@ -95,13 +96,13 @@ export function ScholarshipHeader({
   children?: ReactNode;
 }) {
   return (
-    <header className="sch-admin-header">
+    <AdminPageHeader>
       <div>
-        <h1>{title}</h1>
-        <p>{subtitle}</p>
+        <h1 className="admin-page-title">{title}</h1>
+        <p className="admin-page-subtitle">{subtitle}</p>
       </div>
       {children}
-    </header>
+    </AdminPageHeader>
   );
 }
 export function AdminScholarshipNav({ callId }: { callId?: string }) {

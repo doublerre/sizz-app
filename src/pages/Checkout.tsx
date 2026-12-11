@@ -4,12 +4,13 @@ import { Banknote, CreditCard, Wallet } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Sidebar } from '../components/SideBarBox';
 import Ticket, { type TicketReceipt } from '../components/Ticket';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import type { SaleDraft } from '../types/boxOffice';
 import { salesHistoryService } from '../services/sales-history.service';
 import type { SaleResponse } from '../services/sales-history.service';
 import { formatMoney, isMoneyInput, toCents } from '../utils/money';
 import './Checkout.css';
+import AdminPageHeader from '@/components/admin/AdminPageHeader';
 
 interface PaymentMethod {
   key: string;
@@ -101,10 +102,12 @@ export const Checkout = () => {
       <div className="layout-container">
         <Sidebar userName={userName} userRole={userRole} />
         <main className="main-container">
-          <header className="header-title">
-            <h1>Cobro</h1>
-            <p>No hay una venta seleccionada.</p>
-          </header>
+          <AdminPageHeader>
+            <div>
+              <h1 className="admin-page-title">Cobro</h1>
+              <p className="admin-page-subtitle">No hay una venta seleccionada.</p>
+            </div>
+          </AdminPageHeader>
           <section className="form-card checkout-empty">
             <p>Selecciona tarifas y cantidades antes de continuar al cobro.</p>
             <button type="button" className="btn-primary" onClick={() => navigate('/taquilla/newSale')}>
@@ -184,15 +187,23 @@ export const Checkout = () => {
 
     setIsSaving(true);
     try {
-      const savedSale: SaleResponse = await salesHistoryService.createSale({
-        visitDate: draft.visitDate,
-        paymentMethod: selectedMethod === 'efectivo'
-          ? 'CASH'
-          : selectedMethod === 'tarjeta' ? 'CARD' : 'MIXED',
-        cashAmount,
-        cardAmount,
-        items: saleItems.map(({ tariffId, quantity }) => ({ tariffId, quantity })),
-      });
+      const paymentMethod = selectedMethod === 'efectivo'
+        ? 'CASH'
+        : selectedMethod === 'tarjeta' ? 'CARD' : 'MIXED';
+      // Una inscripción a evento se paga con su folio, sin boletos
+      const savedSale: SaleResponse = draft.registration
+        ? await salesHistoryService.payRegistration(draft.registration.folio, {
+          paymentMethod,
+          cashAmountCents: cashAmount,
+          cardAmountCents: cardAmount,
+        })
+        : await salesHistoryService.createSale({
+          visitDate: draft.visitDate,
+          paymentMethod,
+          cashAmount,
+          cardAmount,
+          items: saleItems.map(({ tariffId, quantity }) => ({ tariffId, quantity })),
+        });
       const createdAt = new Date(savedSale.createdAt);
       const visitTime = createdAt.toLocaleTimeString('es-MX', {
         hour: '2-digit',
@@ -201,7 +212,7 @@ export const Checkout = () => {
       const savedReceipt: SavedReceipt = {
         date: createdAt.toLocaleDateString('es-MX'),
         ticketTypes,
-        quantity: savedSale.ticketCount,
+        quantity: draft.registration ? 1 : savedSale.ticketCount,
         change: calculatedChange,
         folio: savedSale.folio,
         total: savedSale.total,
@@ -210,6 +221,7 @@ export const Checkout = () => {
         visitDate,
         visitTime,
         email: normalizedEmail || undefined,
+        registration: draft.registration,
       };
       setChargeError(null);
       setReceipt(savedReceipt);
@@ -225,16 +237,22 @@ export const Checkout = () => {
       <Sidebar userName={userName} userRole={userRole} />
 
         <main className="main-container">
-          <header className="header-title">
-            <h1>Cobro</h1>
-            <p>Confirma el total y registra la forma de pago</p>
-          </header>
+          <AdminPageHeader>
+            <div>
+              <h1 className="admin-page-title">Cobro</h1>
+              <p className="admin-page-subtitle">Confirma el total y registra la forma de pago.</p>
+            </div>
+          </AdminPageHeader>
 
           <div className="checkout-grid">
             <section className="form-card">
               <div className="section-block">
                 <h3>Detalle de la venta</h3>
-                <span className="sale-meta">{ticketCount} boletos · Visita {visitDate}</span>
+                <span className="sale-meta">
+                  {draft.registration
+                    ? `Inscripción ${draft.registration.folio} · ${draft.registration.name}`
+                    : `${ticketCount} boletos · Visita ${visitDate}`}
+                </span>
               </div>
 
               <div className="sale-items">

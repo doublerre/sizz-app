@@ -7,6 +7,7 @@ import { exportSalesReport } from "../utils/sales-report";
 import ReservationCalendar from "../components/ReservationCalendar";
 import { useAuth } from "../context/useAuth";
 import "./HistoryIncome.css";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
 
 const money = (amount: number) => formatMoney(amount);
 const pageSize = 8;
@@ -21,13 +22,14 @@ export default function HistoryIncome() {
   const [payment, setPayment] = useState("Todos");
   const [date, setDate] = useState<string | null>(null);
   const [page, setPage] = useState(1);
+  const [loadAttempt, setLoadAttempt] = useState(0);
 
-  const loadRecords = () => {
-    setLoading(true);
-    setError(null);
+  useEffect(() => {
+    let active = true;
     salesHistoryService.getSales()
       .then(async sales => {
-        const withGuideStatus = await Promise.all(sales.map(async record => {
+        if (!active) return;
+        return Promise.all(sales.map(async record => {
           if (record.status === "Cancelado") return record;
           try {
             const state = await publicTicketService.getGuideTicketState(record.folio);
@@ -37,13 +39,18 @@ export default function HistoryIncome() {
             return record;
           }
         }));
-        setRecords(withGuideStatus);
       })
-      .catch(() => setError("No se pudo cargar el historial de ingresos. Intenta nuevamente."))
-      .finally(() => setLoading(false));
-  };
+      .then(sales => { if (active && sales) setRecords(sales); })
+      .catch(() => { if (active) setError("No se pudo cargar el historial de ingresos. Intenta nuevamente."); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [loadAttempt]);
 
-  useEffect(() => { loadRecords(); }, []);
+  const retry = () => {
+    setLoading(true);
+    setError(null);
+    setLoadAttempt(attempt => attempt + 1);
+  };
 
   const completed = useMemo(() => records.filter(record => record.status !== "Cancelado"), [records]);
   const totalIncome = completed.reduce((sum, record) => sum + record.total, 0);
@@ -61,10 +68,10 @@ export default function HistoryIncome() {
   const changeFilter = (setter: (value: string) => void, value: string) => { setter(value); setPage(1); };
 
   return <div className="history-income">
-    <header className="history-income__header">
-      <div><h1>Historial de ingresos</h1><p>Consulta los ingresos registrados en taquilla</p></div>
+    <AdminPageHeader>
+      <div><h1 className="admin-page-title">Historial de ingresos</h1><p className="admin-page-subtitle">Consulta los ingresos registrados en taquilla.</p></div>
       <span className="history-income__date"><CalendarDays size={16} />{new Intl.DateTimeFormat("es-MX", { dateStyle: "long" }).format(new Date())}</span>
-    </header>
+    </AdminPageHeader>
     <main className="history-income__content">
       <section className="history-income__stats" aria-label="Resumen de movimientos">
         {canSeeIncomeSummary && (
@@ -77,7 +84,7 @@ export default function HistoryIncome() {
         <Stat label="Operaciones registradas" value={String(records.length)} detail={`${records.filter(record => record.status === "Cancelado").length} cancelaciones`} tone="red" />
       </section>
 
-      {error && <div className="history-income__error" role="alert"><span>{error}</span><button type="button" onClick={loadRecords}>Reintentar</button></div>}
+      {error && <div className="history-income__error" role="alert"><span>{error}</span><button type="button" onClick={retry}>Reintentar</button></div>}
 
       <section className="history-income__panel" aria-label="Detalle de ingresos">
         <div className="history-income__panel-heading"><div><span className="history-income__panel-icon"><Wallet size={19} /></span><div><h2>Movimientos</h2><p>Detalle de las ventas y sus formas de pago</p></div></div>

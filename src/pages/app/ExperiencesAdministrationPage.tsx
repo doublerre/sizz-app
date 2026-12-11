@@ -1,6 +1,6 @@
 import { SkeletonBlock } from "@/components/admin/AdminSkeleton";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
-import { useCallback, useEffect, useMemo, useState, type PointerEvent } from "react";
+import { useEffect, useMemo, useState, type PointerEvent } from "react";
 import {
   BookOpen,
   Check,
@@ -18,7 +18,7 @@ import {
 import { useToast } from "@/context/useToast";
 import { apiMessage } from "@/hooks/useApiResource";
 import { useNavigate } from "react-router-dom";
-import { CATEGORY_THEMES } from "../public/ExperiencesPage";
+import { CATEGORY_THEMES } from "@/data/experience-themes";
 import {
   AUDIENCES,
   EXPERIENCE_ROUTES,
@@ -228,6 +228,7 @@ function ExperiencesAdministrationPage() {
   const [experiences, setExperiences] = useState<AdminExperience[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [orderSaving, setOrderSaving] = useState(false);
   const [dropTarget, setDropTarget] = useState<string | null>(null);
 
@@ -238,23 +239,25 @@ function ExperiencesAdministrationPage() {
   const [view, setView] = useState<ViewMode>("grid");
   const [openMenuId, setOpenMenuId] = useState<string | number | null>(null);
 
-  const loadExperiences = useCallback(async () => {
+  const loadExperiences = () => {
     setLoading(true);
     setError(null);
-    try {
-      const data = await experiencesService.getActivities();
-      setExperiences(data);
-    } catch (err: unknown) {
-      console.error("Error al cargar actividades:", err);
-      setError("No se pudieron cargar las experiencias. Por favor, verifica tu conexión e intenta de nuevo.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+    setLoadAttempt((attempt) => attempt + 1);
+  };
 
   useEffect(() => {
-    loadExperiences();
-  }, [loadExperiences]);
+    let active = true;
+    experiencesService.getActivities()
+      .then((data) => { if (active) setExperiences(data); })
+      .catch((err: unknown) => {
+        if (active) {
+          console.error("Error al cargar actividades:", err);
+          setError("No se pudieron cargar las experiencias. Por favor, verifica tu conexión e intenta de nuevo.");
+        }
+      })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [loadAttempt]);
 
   // Cierra el menú "⋯" al hacer clic fuera
   useEffect(() => {

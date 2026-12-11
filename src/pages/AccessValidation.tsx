@@ -6,6 +6,7 @@ import { Navigate, useLocation, useNavigate, useNavigationType } from "react-rou
 import { useAuth } from "../context/useAuth";
 import { publicTicketService, type GuideCapacity, type GuideTicketState, type PublicTicket } from "../services/public-ticket.service";
 import "./AccessValidation.css";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
 
 const READER_ID = "validate-access-reader";
 type Phase = "idle" | "starting" | "scanning" | "loading" | "ready" | "error" | "invalid-qr";
@@ -214,10 +215,12 @@ function AccessReader({ isGuideRoute, canRegisterAccess }: { isGuideRoute: boole
 
   return (
     <div className={`va${isGuideRoute ? " va--app" : ""}`}>
-      <header className="va__header">
-        <h1>Validación de acceso</h1>
-        <p>{canRegisterAccess ? "Escanea el QR o escribe el folio para registrar una entrada o salida." : "Escanea el QR y consulta la información del boleto."}</p>
-      </header>
+      <AdminPageHeader>
+        <div>
+          <h1 className="admin-page-title">Validación de acceso</h1>
+          <p className="admin-page-subtitle">{canRegisterAccess ? "Escanea el QR o escribe el folio para registrar una entrada o salida." : "Escanea el QR y consulta la información del boleto."}</p>
+        </div>
+      </AdminPageHeader>
 
       <div className="va__content">
         <section className="va__card" aria-labelledby="va-scan-title">

@@ -40,7 +40,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(300px, 340px);
   gap: 1.5rem;
   align-items: start;
-  padding: 0 2.5rem 2.5rem 2.5rem;
+  padding: 20px var(--admin-page-gutter, clamp(16px, 3vw, 32px)) 36px;
 }
 
 /*Detalle de compra*/
@@ -54,7 +54,7 @@
 }
 
 .checkout-empty {
-  margin: 0 2.5rem;
+  margin: 20px var(--admin-page-gutter, clamp(16px, 3vw, 32px)) 0;
 }
 
 .checkout-error {

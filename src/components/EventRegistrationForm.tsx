@@ -12,6 +12,7 @@ import {
     type RegistrationResult,
 } from "@/services/eventsApi";
 import DateInput from "@/components/DateInput";
+import { SkeletonBlock } from "@/components/admin/AdminSkeleton";
 import "./EventRegistrationForm.css";
 
 // Mismas reglas que RegistrationRequest en el backend
@@ -117,7 +118,17 @@ export default function EventRegistrationForm({
         return <p className="event-register-alert" role="alert">{loadError}</p>;
     }
     if (!form) {
-        return <p className="event-register-loading">Cargando formulario...</p>;
+        // Campos grises mientras llega el formulario
+        return (
+            <div className="event-register-loading" role="status" aria-label="Cargando formulario">
+                {[0, 1, 2].map((item) => (
+                    <div key={item} aria-hidden="true">
+                        <SkeletonBlock className="event-register-loading__label" />
+                        <SkeletonBlock className="event-register-loading__input" />
+                    </div>
+                ))}
+            </div>
+        );
     }
     return <RegistrationFields eventId={eventId} form={form} onDirtyChange={onDirtyChange} />;
 }
