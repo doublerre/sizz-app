@@ -267,3 +267,15 @@
         flex-shrink: 0;
     }
 }
+
+/* El botón del menú flota arriba a la izquierda: el encabezado le deja espacio */
+@media (max-width: 1080px) {
+    .layout-container .admin-page-header,
+    .d-wrapper .admin-page-header,
+    .history-layout .admin-page-header,
+    .start-shift-page .admin-page-header,
+    .cash-closing-page .admin-page-header,
+    .reservation-fee-page .admin-page-header {
+        padding-left: 4.5rem;
+    }
+}

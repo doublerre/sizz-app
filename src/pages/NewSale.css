@@ -38,7 +38,7 @@
   grid-template-columns: 1fr 340px;
   gap: 1.5rem;
   align-items: stretch;
-  padding: 0 2.5rem 2.5rem 2.5rem;
+  padding: 20px var(--admin-page-gutter, clamp(16px, 3vw, 32px)) 36px;
 }
 
 /*Formulario*/
@@ -381,6 +381,37 @@
 .visit-badge span {
   color: var(--color-text-light);
   font-size: 0.8rem;
+}
+
+/*Cobro de inscripción a evento por folio */
+.registration-search {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.registration-search .input-group {
+  flex: 1;
+}
+
+.registration-search__btn {
+  padding: 0.65rem 1.25rem;
+  border: none;
+  border-radius: 8px;
+  background-color: var(--color-primary);
+  color: var(--bg-surface);
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.registration-search__btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.registration-result {
+  margin-top: 0.85rem;
 }
 
 /*Botones */

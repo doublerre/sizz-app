@@ -727,7 +727,7 @@
   margin-top: 4px;
 }
 .sch-admin-content {
-  padding: 30px 32px 60px;
+  padding: 20px var(--admin-page-gutter, clamp(16px, 3vw, 32px)) 36px;
 }
 .sch-tabs {
   display: flex;

@@ -3,32 +3,8 @@
     background-color: #f4f6f9;
 }
 
-.admin-event-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1.25rem;
-    padding: 1.5rem 2.2rem 1.4rem;
-    border-bottom: 1px solid #e8ecf0;
-    background-color: #ffffff;
-}
-
-.admin-event-header h1 {
-    margin: 0 0 0.3rem;
-    font-size: 1.7rem;
-    font-weight: 800;
-    line-height: 1.2;
-    letter-spacing: -0.3px;
-    color: #10243a;
-}
-
-.admin-event-header p {
-    margin: 0;
-    font-size: 0.82rem;
-    color: #718096;
-}
-
-.admin-event-header--sticky {
+/* Franja fija del editor de formulario */
+.admin-event-sticky {
     position: sticky;
     top: 0;
     z-index: 10;
@@ -57,10 +33,6 @@
 
 .admin-event-back:hover {
     color: #004f8f;
-}
-
-.admin-event-content {
-    padding: 1.5rem 2.2rem 3rem;
 }
 
 /*  botones */
@@ -389,6 +361,12 @@
 
 .admin-event-table td strong {
     display: block;
+    min-width: 160px;
+}
+
+/* Fecha y costo en un solo renglón */
+.admin-event-nowrap {
+    white-space: nowrap;
 }
 
 .admin-event-sub {
@@ -445,16 +423,7 @@
 }
 
 @media (max-width: 900px) {
-    .admin-event-header {
-        flex-wrap: wrap;
-        padding: 1.25rem;
-    }
-
-    .admin-event-content {
-        padding: 1.25rem;
-    }
-
-    .admin-event-header--sticky {
+    .admin-event-sticky {
         top: 56px;
     }
 

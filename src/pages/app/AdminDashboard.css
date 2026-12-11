@@ -20,32 +20,8 @@
   align-items: center;
 }
 
-.adm-head {
-  background-color: #ffffff;
-  border-bottom: 1px solid #e8ecf0;
-  padding: 1.5rem 2.2rem 1.4rem;
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
-}
-
 .adm-head__text {
   flex: 1 1 auto;
-}
-
-.adm-head__title {
-  margin: 0 0 0.3rem;
-  font-size: 1.7rem;
-  font-weight: 800;
-  color: #10243a;
-  letter-spacing: -0.3px;
-  line-height: 1.2;
-}
-
-.adm-head__subtitle {
-  margin: 0;
-  font-size: 0.82rem;
-  color: #718096;
 }
 
 .adm-head__badge {
@@ -85,10 +61,6 @@
 .adm-dashboard-action:focus-visible {
   outline: 2px solid #0868b7;
   outline-offset: 2px;
-}
-
-.adm-dashboard__content {
-  padding: 1.55rem 2.2rem 3rem;
 }
 
 /* ── Tarjetas de resumen ── */
@@ -261,6 +233,18 @@
   background-image: linear-gradient(to bottom, #e8ecf0 1px, transparent 1px);
   background-size: 100% 43px;
   pointer-events: none;
+}
+
+/* Mientras carga, un bloque gris del alto de la gráfica */
+.adm-dashboard-chart__loading {
+  position: absolute;
+  inset: 0 1.4rem;
+  z-index: 2;
+}
+
+.adm-dashboard-table__loading {
+  height: 12px;
+  width: 70%;
 }
 
 .adm-dashboard-chart__bars {
@@ -538,14 +522,6 @@
 }
 
 @media (max-width: 900px) {
-  .adm-head {
-    padding: 1.25rem;
-  }
-
-  .adm-dashboard__content {
-    padding: 1.25rem 1.25rem 2.5rem;
-  }
-
   .adm-dashboard-chart__bars {
     gap: 1rem;
   }

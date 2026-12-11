@@ -14,6 +14,8 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { adminService, type AdminDashboard as DashboardData } from "@/services/admin.service";
 import { useToast } from "@/context/useToast";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import AdminSkeleton, { SkeletonBlock } from "@/components/admin/AdminSkeleton";
 import "./AdminDashboard.css";
 
 const DAYS = ["LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB", "DOM"];
@@ -53,6 +55,7 @@ function versusYesterday(today: number, yesterday: number): string | null {
 
 function AdminDashboard() {
     const [data, setData] = useState<DashboardData | null>(null);
+    const [failed, setFailed] = useState(false);
     const toast = useToast();
     const now = new Date();
 
@@ -61,7 +64,11 @@ function AdminDashboard() {
         adminService
             .getDashboard()
             .then((result) => !cancelled && setData(result))
-            .catch(() => !cancelled && toast.error("No se pudo cargar el resumen."));
+            .catch(() => {
+                if (cancelled) return;
+                setFailed(true);
+                toast.error("No se pudo cargar el resumen.");
+            });
         return () => {
             cancelled = true;
         };
@@ -70,89 +77,95 @@ function AdminDashboard() {
     // La barra más alta ocupa el 80% de la gráfica
     const maxDay = Math.max(1, ...(data?.week ?? []).map((d) => d.general + d.school));
     const change = data ? versusYesterday(data.visitorsToday, data.visitorsYesterday) : null;
+    // Si falla la carga se quitan los grises y quedan los guiones
+    const loading = !data && !failed;
 
     return (
         <div className="adm-dashboard">
-            <header className="adm-head">
-                <div className="adm-head__text">
-                    <h1 className="adm-head__title">
+            <AdminPageHeader>
+                <div>
+                    <h1 className="admin-page-title">
                         {greeting(now.getHours())}
                         {data?.firstName ? `, ${data.firstName}` : ""}
                     </h1>
-                    <p className="adm-head__subtitle">{todayLabel(now)} · Resumen general</p>
+                    <p className="admin-page-subtitle">{todayLabel(now)} · Resumen general</p>
                 </div>
 
                 <button type="button" className="adm-head_notif" aria-label="Ver notificaciones">
                     <Bell size={18} fill="currentColor" />
                 </button>
-            </header>
+            </AdminPageHeader>
 
-            <main className="adm-dashboard__content">
-                <section className="adm-stats" aria-label="Resumen general">
-                    <article className="adm-stat">
-                        <div className="adm-stat__icon adm-stat__icon--blue">
-                            <MonitorCheck size={20} />
-                        </div>
-                        <div>
-                            <span className="adm-stat__label">Experiencias activas</span>
-                            <div className="adm-stat__value">
-                                {data?.activeExperiences ?? "—"}
-                                {!!data?.newExperiencesThisMonth && (
-                                    <span className="adm-stat__hint adm-stat__hint--green">
-                                        +{data.newExperiencesThisMonth} este mes
-                                    </span>
-                                )}
+            <main className="admin-page-body">
+                {loading ? (
+                    <AdminSkeleton label="Cargando resumen general…" variant="stats" />
+                ) : (
+                    <section className="adm-stats" aria-label="Resumen general">
+                        <article className="adm-stat">
+                            <div className="adm-stat__icon adm-stat__icon--blue">
+                                <MonitorCheck size={20} />
                             </div>
-                        </div>
-                    </article>
+                            <div>
+                                <span className="adm-stat__label">Experiencias activas</span>
+                                <div className="adm-stat__value">
+                                    {data?.activeExperiences ?? "—"}
+                                    {!!data?.newExperiencesThisMonth && (
+                                        <span className="adm-stat__hint adm-stat__hint--green">
+                                            +{data.newExperiencesThisMonth} este mes
+                                        </span>
+                                    )}
+                                </div>
+                            </div>
+                        </article>
 
-                    <article className="adm-stat">
-                        <div className="adm-stat__icon adm-stat__icon--green">
-                            <User size={20} />
-                        </div>
-                        <div>
-                            <span className="adm-stat__label">Visitantes hoy</span>
-                            <div className="adm-stat__value">
-                                {data?.visitorsToday ?? "—"}
-                                {change && (
-                                    <span className={`adm-stat__hint adm-stat__hint--${change.startsWith("-") ? "yellow" : "green"}`}>
-                                        {change}
-                                    </span>
-                                )}
+                        <article className="adm-stat">
+                            <div className="adm-stat__icon adm-stat__icon--green">
+                                <User size={20} />
                             </div>
-                        </div>
-                    </article>
+                            <div>
+                                <span className="adm-stat__label">Visitantes hoy</span>
+                                <div className="adm-stat__value">
+                                    {data?.visitorsToday ?? "—"}
+                                    {change && (
+                                        <span className={`adm-stat__hint adm-stat__hint--${change.startsWith("-") ? "yellow" : "green"}`}>
+                                            {change}
+                                        </span>
+                                    )}
+                                </div>
+                            </div>
+                        </article>
 
-                    <article className="adm-stat">
-                        <div className="adm-stat__icon adm-stat__icon--yellow">
-                            <BookBookmark size={20} />
-                        </div>
-                        <div>
-                            <span className="adm-stat__label">Reservaciones</span>
-                            <div className="adm-stat__value">
-                                {data?.reservationsToday ?? "—"}
-                                {!!data?.groupsToReceive && (
-                                    <span className="adm-stat__hint adm-stat__hint--yellow">
-                                        {data.groupsToReceive} {data.groupsToReceive === 1 ? "grupo" : "grupos"} por recibir
-                                    </span>
-                                )}
+                        <article className="adm-stat">
+                            <div className="adm-stat__icon adm-stat__icon--yellow">
+                                <BookBookmark size={20} />
                             </div>
-                        </div>
-                    </article>
+                            <div>
+                                <span className="adm-stat__label">Reservaciones</span>
+                                <div className="adm-stat__value">
+                                    {data?.reservationsToday ?? "—"}
+                                    {!!data?.groupsToReceive && (
+                                        <span className="adm-stat__hint adm-stat__hint--yellow">
+                                            {data.groupsToReceive} {data.groupsToReceive === 1 ? "grupo" : "grupos"} por recibir
+                                        </span>
+                                    )}
+                                </div>
+                            </div>
+                        </article>
 
-                    <article className="adm-stat">
-                        <div className="adm-stat__icon adm-stat__icon--red">
-                            <Star size={20} fill="currentColor" />
-                        </div>
-                        <div>
-                            <span className="adm-stat__label">Satisfacción</span>
-                            <div className="adm-stat__value">
-                                {/* Todavía no hay encuestas de satisfacción en el sistema */}
-                                —
+                        <article className="adm-stat">
+                            <div className="adm-stat__icon adm-stat__icon--red">
+                                <Star size={20} fill="currentColor" />
                             </div>
-                        </div>
-                    </article>
-                </section>
+                            <div>
+                                <span className="adm-stat__label">Satisfacción</span>
+                                <div className="adm-stat__value">
+                                    {/* Todavía no hay encuestas de satisfacción en el sistema */}
+                                    —
+                                </div>
+                            </div>
+                        </article>
+                    </section>
+                )}
 
                 <section className="adm-dashboard__grid" aria-label="Panel de control">
                     <article className="adm-dashboard-card adm-dashboard-card--traffic">
@@ -170,6 +183,7 @@ function AdminDashboard() {
 
                         <div className="adm-dashboard-chart" aria-label="Gráfica de afluencia semanal">
                             <div className="adm-dashboard-chart__grid" aria-hidden="true" />
+                            {loading && <SkeletonBlock className="adm-dashboard-chart__loading" />}
                             <div className="adm-dashboard-chart__bars">
                                 {(data?.week ?? []).map((item, index) => (
                                     <div className="adm-dashboard-chart__item" key={item.date}>
@@ -263,6 +277,13 @@ function AdminDashboard() {
                             </tr>
                             </thead>
                             <tbody>
+                            {loading && [0, 1, 2].map((row) => (
+                                <tr key={row} aria-hidden="true">
+                                    {[0, 1, 2, 3, 4].map((cell) => (
+                                        <td key={cell}><SkeletonBlock className="adm-dashboard-table__loading" /></td>
+                                    ))}
+                                </tr>
+                            ))}
                             {data?.recentActivity.length === 0 && (
                                 <tr>
                                     <td colSpan={5}>Sin movimientos todavía.</td>

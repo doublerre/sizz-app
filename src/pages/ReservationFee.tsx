@@ -3,6 +3,7 @@ import { ArrowLeft, Banknote, Check, CreditCard, Wallet } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Sidebar } from "../components/SideBarBox";
 import "./ReservationFee.css";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
 
 type PaymentMethod = "cash" | "card" | "mixed";
 
@@ -41,15 +42,17 @@ export default function ReservationFee() {
 			<Sidebar userName="_" userRole="_" />
 
 			<main className="reservation-fee-main">
-				<header className="reservation-fee-header">
-					<button className="reservation-back-button" type="button" onClick={() => navigate(-1)}>
-						<ArrowLeft size={18} />
-					</button>
-					<div>
-						<h1>Cobro de reservación</h1>
-						<p>Folio  · Solicitud aprobada</p>
+				<AdminPageHeader>
+					<div className="reservation-fee-title">
+						<button className="reservation-back-button" type="button" onClick={() => navigate(-1)}>
+							<ArrowLeft size={18} />
+						</button>
+						<div>
+							<h1 className="admin-page-title">Cobro de reservación</h1>
+							<p className="admin-page-subtitle">Folio  · Solicitud aprobada</p>
+						</div>
 					</div>
-				</header>
+				</AdminPageHeader>
 
 				<div className="reservation-fee-grid">
 					<section className="reservation-detail-card">

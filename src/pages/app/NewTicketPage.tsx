@@ -6,6 +6,7 @@ import DateInput from "@/components/DateInput";
 import { useToast } from "@/context/useToast";
 import { apiMessage, useApiResource } from "@/hooks/useApiResource";
 import { catalogService, type CatalogOption, type Tariff } from "@/services/catalog.service";
+import { centsToInput, formatMoney, isMoneyInput, toCents } from "@/utils/money";
 import "./NewTicketPage.css";
 
 const generalScope = "general";
@@ -28,7 +29,6 @@ function TariffOptions({ options, saved, generalLabel }: {
   );
 }
 
-const money = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" });
 const dateFormat = new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeZone: "UTC" });
 
 function NewTicketPage({ tariff, visitorTypes, capacity }: {
@@ -48,7 +48,8 @@ function NewTicketPage({ tariff, visitorTypes, capacity }: {
   const [saleStartsOn, setSaleStartsOn] = useState(tariff?.saleStartsOn ?? "");
   const [saleEndsOn, setSaleEndsOn] = useState(tariff?.saleEndsOn ?? "");
   const [includesGeneralExperiences, setIncludesGeneralExperiences] = useState(tariff?.includesGeneralExperiences ?? false);
-  const [price, setPrice] = useState(tariff ? String(tariff.price) : "");
+  // El precio se escribe en pesos y se guarda en centavos
+  const [price, setPrice] = useState(tariff ? centsToInput(tariff.price) : "");
   const [validFrom, setValidFrom] = useState(tariff?.validFrom ?? "");
   const [validUntil, setValidUntil] = useState(tariff?.validUntil ?? "");
   const [error, setError] = useState("");
@@ -56,9 +57,9 @@ function NewTicketPage({ tariff, visitorTypes, capacity }: {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const amount = Number(price);
-    if (!price.trim() || !Number.isInteger(amount) || amount < 0 || amount > 2147483647) {
-      setError("Escribe un precio válido en pesos enteros.");
+    const amount = toCents(price);
+    if (amount === null || amount > 99_999_999) {
+      setError("Escribe un precio válido en pesos, con hasta 2 decimales.");
       return;
     }
     if (validUntil && validUntil < validFrom) {
@@ -125,7 +126,14 @@ function NewTicketPage({ tariff, visitorTypes, capacity }: {
           <div className="tickets-admin__form-grid tickets-admin__form-grid--pricing">
             <label className="tickets-admin__field">
               <span>Precio en pesos (MXN)</span>
-              <input required type="number" min={0} max={2147483647} step={1} value={price} onChange={(event) => setPrice(event.target.value)} />
+              <input
+                required
+                type="text"
+                inputMode="decimal"
+                placeholder="0.00"
+                value={price}
+                onChange={(event) => isMoneyInput(event.target.value) && setPrice(event.target.value)}
+              />
             </label>
             <label className="tickets-admin__field">
               <span>Cupo total</span>
@@ -181,7 +189,7 @@ function NewTicketPage({ tariff, visitorTypes, capacity }: {
             {seasonSpecial ? "Temporada" : "Permanente"}
           </span>
           <h3>{ticketName.trim() || tariff?.activityName || "Entrada general"}</h3>
-          <strong>{price && Number.isFinite(Number(price)) ? money.format(Number(price)) : "—"}</strong>
+          <strong>{toCents(price) !== null ? formatMoney(toCents(price)!) : "—"}</strong>
           {description.trim() && <p>{description}</p>}
           {validFrom && (
             <p>{dateFormat.format(new Date(validFrom))}{validUntil ? ` – ${dateFormat.format(new Date(validUntil))}` : ""}</p>

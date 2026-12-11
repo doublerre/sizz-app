@@ -21,6 +21,8 @@ import { categories } from "@/data/eventCategories";
 import EventImagesManager from "@/components/EventImagesManager";
 import DateInput from "@/components/DateInput";
 import { useToast } from "@/context/useToast";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import AdminSkeleton from "@/components/admin/AdminSkeleton";
 import "./EventsAdminPage.css";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -305,50 +307,54 @@ export default function EventsAdminPage() {
 
     return (
         <div className="admin-event-page">
-            <header className="admin-event-header">
+            <AdminPageHeader>
                 <div>
-                    <h1>Eventos</h1>
-                    <p>Crea, revisa y publica los eventos del portal.</p>
+                    <h1 className="admin-page-title">Eventos</h1>
+                    <p className="admin-page-subtitle">Crea, revisa y publica los eventos del portal.</p>
                 </div>
 
                 {!showForm && (
-                    <button type="button" className="admin-event-btn" onClick={openForm}>
-                        <Plus size={18} /> Nuevo evento
+                    <button type="button" className="admin-page-action admin-event-btn" onClick={openForm}>
+                        <Plus size={16} /> Nuevo evento
                     </button>
                 )}
-            </header>
-            <div className="admin-event-content">
-                <section className="admin-event-stats">
-                    <div className="admin-event-stat">
-                        <span className="admin-event-stat__icon admin-event-stat__icon--blue">
-                            <CalendarDays size={20} />
-                        </span>
-                        <div>
-                            <span className="admin-event-stat__label">Total</span>
-                            <strong className="admin-event-stat__value">{events.length}</strong>
+            </AdminPageHeader>
+            <div className="admin-page-body">
+                {loading ? (
+                    <AdminSkeleton label="Cargando resumen de eventos…" variant="stats" count={3} />
+                ) : (
+                    <section className="admin-event-stats">
+                        <div className="admin-event-stat">
+                            <span className="admin-event-stat__icon admin-event-stat__icon--blue">
+                                <CalendarDays size={20} />
+                            </span>
+                            <div>
+                                <span className="admin-event-stat__label">Total</span>
+                                <strong className="admin-event-stat__value">{events.length}</strong>
+                            </div>
                         </div>
-                    </div>
 
-                    <div className="admin-event-stat">
-                        <span className="admin-event-stat__icon admin-event-stat__icon--green">
-                            <CheckCircle2 size={20} />
-                        </span>
-                        <div>
-                            <span className="admin-event-stat__label">Publicados</span>
-                            <strong className="admin-event-stat__value">{published}</strong>
+                        <div className="admin-event-stat">
+                            <span className="admin-event-stat__icon admin-event-stat__icon--green">
+                                <CheckCircle2 size={20} />
+                            </span>
+                            <div>
+                                <span className="admin-event-stat__label">Publicados</span>
+                                <strong className="admin-event-stat__value">{published}</strong>
+                            </div>
                         </div>
-                    </div>
 
-                    <div className="admin-event-stat">
-                        <span className="admin-event-stat__icon admin-event-stat__icon--yellow">
-                            <Clock size={20} />
-                        </span>
-                        <div>
-                            <span className="admin-event-stat__label">En borrador</span>
-                            <strong className="admin-event-stat__value">{drafts}</strong>
+                        <div className="admin-event-stat">
+                            <span className="admin-event-stat__icon admin-event-stat__icon--yellow">
+                                <Clock size={20} />
+                            </span>
+                            <div>
+                                <span className="admin-event-stat__label">En borrador</span>
+                                <strong className="admin-event-stat__value">{drafts}</strong>
+                            </div>
                         </div>
-                    </div>
-                </section>
+                    </section>
+                )}
 
                 {showForm && (
                     <form className="admin-event-card admin-event-form" onSubmit={handleSubmit(onSubmit)} noValidate>
@@ -550,106 +556,108 @@ export default function EventsAdminPage() {
                     </form>
                 )}
 
-                <section className="admin-event-card admin-event-card--table">
-                    {loading ? (
-                        <p className="admin-event-empty">Cargando eventos...</p>
-                    ) : loadError ? (
-                        <p className="admin-event-empty">{loadError}</p>
-                    ) : events.length === 0 ? (
-                        <p className="admin-event-empty">
-                            Todavía no hay eventos. Crea el primero con "Nuevo evento".
-                        </p>
-                    ) : (
-                        <div className="admin-event-table-wrap">
-                            <table className="admin-event-table">
-                                <thead>
-                                    <tr>
-                                        <th>Evento</th>
-                                        <th>Inicio</th>
-                                        <th>Público</th>
-                                        <th>Costo</th>
-                                        <th>Estado</th>
-                                        <th></th>
-                                    </tr>
-                                </thead>
+                {loading ? (
+                    <AdminSkeleton label="Cargando eventos…" />
+                ) : (
+                    <section className="admin-event-card admin-event-card--table">
+                        {loadError ? (
+                            <p className="admin-event-empty">{loadError}</p>
+                        ) : events.length === 0 ? (
+                            <p className="admin-event-empty">
+                                Todavía no hay eventos. Crea el primero con "Nuevo evento".
+                            </p>
+                        ) : (
+                            <div className="admin-event-table-wrap">
+                                <table className="admin-event-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Evento</th>
+                                            <th>Inicio</th>
+                                            <th>Público</th>
+                                            <th>Costo</th>
+                                            <th>Estado</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
 
-                                <tbody>
-                                    {events.map((event) => (
-                                        <tr key={event.id}>
-                                            <td>
-                                                <strong>{event.title}</strong>
-                                                <span className="admin-event-sub">
-                                                    {event.category ?? "Sin categoría"}
-                                                </span>
-                                            </td>
+                                    <tbody>
+                                        {events.map((event) => (
+                                            <tr key={event.id}>
+                                                <td>
+                                                    <strong>{event.title}</strong>
+                                                    <span className="admin-event-sub">
+                                                        {event.category ?? "Sin categoría"}
+                                                    </span>
+                                                </td>
 
-                                            <td>{formatDate(event.startDate)}</td>
-                                            <td>{event.audience ?? "—"}</td>
-                                            <td>{formatCost(event.cost)}</td>
+                                                <td className="admin-event-nowrap">{formatDate(event.startDate)}</td>
+                                                <td>{event.audience ?? "—"}</td>
+                                                <td className="admin-event-nowrap">{formatCost(event.cost)}</td>
 
-                                            <td>
-                                                <span className={`admin-event-badge admin-event-badge--${event.status.toLowerCase()}`}>
-                                                    {statusLabels[event.status]}
-                                                </span>
-                                            </td>
+                                                <td>
+                                                    <span className={`admin-event-badge admin-event-badge--${event.status.toLowerCase()}`}>
+                                                        {statusLabels[event.status]}
+                                                    </span>
+                                                </td>
 
-                                            <td className="admin-event-row-actions">
-                                                {/* Un evento cerrado o cancelado ya es historia: no se edita */}
-                                                {(event.status === "DRAFT" || event.status === "PUBLISHED") && (
-                                                    <>
-                                                        <button
-                                                            type="button"
-                                                            className="admin-event-btn admin-event-btn--ghost admin-event-btn--small"
-                                                            onClick={() => openEdit(event)}
-                                                        >
-                                                            Editar
-                                                        </button>
+                                                <td className="admin-event-row-actions">
+                                                    {/* Un evento cerrado o cancelado ya es historia: no se edita */}
+                                                    {(event.status === "DRAFT" || event.status === "PUBLISHED") && (
+                                                        <>
+                                                            <button
+                                                                type="button"
+                                                                className="admin-event-btn admin-event-btn--ghost admin-event-btn--small"
+                                                                onClick={() => openEdit(event)}
+                                                            >
+                                                                Editar
+                                                            </button>
+                                                            <Link
+                                                                className="admin-event-btn admin-event-btn--ghost admin-event-btn--small"
+                                                                to={`/app/eventos/${event.id}/formulario`}
+                                                            >
+                                                                Formulario
+                                                            </Link>
+                                                        </>
+                                                    )}
+
+                                                    {event.status === "PUBLISHED" && (
                                                         <Link
                                                             className="admin-event-btn admin-event-btn--ghost admin-event-btn--small"
-                                                            to={`/app/eventos/${event.id}/formulario`}
+                                                            to={`/app/eventos/${event.id}/inscritos`}
                                                         >
-                                                            Formulario
+                                                            Inscritos
                                                         </Link>
-                                                    </>
-                                                )}
+                                                    )}
 
-                                                {event.status === "PUBLISHED" && (
-                                                    <Link
-                                                        className="admin-event-btn admin-event-btn--ghost admin-event-btn--small"
-                                                        to={`/app/eventos/${event.id}/inscritos`}
-                                                    >
-                                                        Inscritos
-                                                    </Link>
-                                                )}
+                                                    {event.status === "DRAFT" && (
+                                                        <>
+                                                            <button
+                                                                type="button"
+                                                                className="admin-event-btn admin-event-btn--small"
+                                                                disabled={publishingId === event.id}
+                                                                onClick={() => handlePublish(event)}
+                                                            >
+                                                                {publishingId === event.id ? "Publicando..." : "Publicar"}
+                                                            </button>
 
-                                                {event.status === "DRAFT" && (
-                                                    <>
-                                                        <button
-                                                            type="button"
-                                                            className="admin-event-btn admin-event-btn--small"
-                                                            disabled={publishingId === event.id}
-                                                            onClick={() => handlePublish(event)}
-                                                        >
-                                                            {publishingId === event.id ? "Publicando..." : "Publicar"}
-                                                        </button>
-
-                                                        <button
-                                                            type="button"
-                                                            className="admin-event-btn admin-event-btn--danger admin-event-btn--small"
-                                                            onClick={() => handleDelete(event)}
-                                                        >
-                                                            Eliminar
-                                                        </button>
-                                                    </>
-                                                )}
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    )}
-                </section>
+                                                            <button
+                                                                type="button"
+                                                                className="admin-event-btn admin-event-btn--danger admin-event-btn--small"
+                                                                onClick={() => handleDelete(event)}
+                                                            >
+                                                                Eliminar
+                                                            </button>
+                                                        </>
+                                                    )}
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )}
+                    </section>
+                )}
             </div>
         </div>
     );

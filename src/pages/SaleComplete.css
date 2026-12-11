@@ -36,7 +36,7 @@
 .complete-wrapper {
   display: flex;
   justify-content: center;
-  padding: 0 2.5rem 2.5rem 2.5rem;
+  padding: 20px var(--admin-page-gutter, clamp(16px, 3vw, 32px)) 36px;
 }
 
 /*venta realizada*/

@@ -13,7 +13,7 @@
 .history-income__header h1 { margin: 0; color: #0f1b2d; font-size: 1.5rem; font-weight: 700; line-height: 1.25; }
 .history-income__header p { margin: .15rem 0 0; color: #73869e; font-size: .85rem; }
 .history-income__date { display: inline-flex; align-items: center; gap: .5rem; color: #73869e; font-size: .75rem; font-weight: 600; }
-.history-income__content { width: 100%; flex: 1; padding: clamp(1rem, 2vw, 2rem) clamp(1rem, 2.5vw, 2.5rem) clamp(1.5rem, 3vw, 3rem); }
+.history-income__content { width: 100%; flex: 1; padding: 20px var(--admin-page-gutter, clamp(16px, 3vw, 32px)) 36px; }
 .history-income__stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(.75rem, 1.25vw, 1.25rem); }
 .history-income__stat { display: flex; align-items: center; gap: .85rem; min-width: 0; min-height: clamp(7rem, 9vw, 9rem); padding: clamp(1rem, 1.5vw, 1.5rem); background: #fff; border: 1px solid #e8edf2; border-radius: 14px; }
 .history-income__stat-icon { display: grid; place-items: center; width: clamp(2.5rem, 3vw, 3rem); height: clamp(2.5rem, 3vw, 3rem); flex: 0 0 clamp(2.5rem, 3vw, 3rem); border-radius: 50%; font-size: 1rem; font-weight: 800; }

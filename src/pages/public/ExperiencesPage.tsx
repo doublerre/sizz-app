@@ -1,3 +1,4 @@
+import { CATEGORY_THEMES, type CategoryKey } from "@/data/experience-themes";
 import { useApiResource } from "@/hooks/useApiResource";
 import { usePortalContent } from "@/hooks/usePortalContent";
 import { Link } from "react-router-dom";
@@ -5,12 +6,6 @@ import { useState, useMemo } from "react";
 import "./HomePage.css";
 import "./ExperiencesPage.css";
 import {
-    Atom,
-    Telescope,
-    ScanEye,
-    ToyBrick,
-    Trees,
-    RobotArm,
     CheckCircle2,
     Search,
     ChevronDown,
@@ -38,14 +33,6 @@ const C = {
     textDark: "#1A1A2E",
     textMid: "#4A5568",
     textLight: "#718096",
-
-    // Colores de categorías
-    fisica: "#0868B7",
-    astronomia: "#5CB85C",
-    optica: "#EB4D5C",
-    infantil: "#F5A623",
-    ambiente: "#1B937D",
-    tecnologia: "#7055C4",
 };
 
 const btnBase: React.CSSProperties = {
@@ -59,53 +46,6 @@ const btnBase: React.CSSProperties = {
     alignItems: "center",
     gap: "0.4rem",
 };
-
-export const CATEGORY_THEMES = {
-    fisica: {
-        label: "FÍSICA",
-        color: C.fisica,
-        badgeBg: "#EBF4FA",
-        badgeColor: "#0868B7",
-        Icon: Atom,
-    },
-    astronomia: {
-        label: "ASTRONOMÍA",
-        color: C.astronomia,
-        badgeBg: "#EDF8EA",
-        badgeColor: "#4A9E2F",
-        Icon: Telescope,
-    },
-    optica: {
-        label: "ÓPTICA",
-        color: C.optica,
-        badgeBg: "#FDEBEC",
-        badgeColor: "#D93847",
-        Icon: ScanEye,
-    },
-    infantil: {
-        label: "INFANTIL",
-        color: C.infantil,
-        badgeBg: "#FEF7E6",
-        badgeColor: "#C7840B",
-        Icon: ToyBrick,
-    },
-    ambiente: {
-        label: "AMBIENTE",
-        color: C.ambiente,
-        badgeBg: "#E6F5F2",
-        badgeColor: "#157F6C",
-        Icon: Trees,
-    },
-    tecnologia: {
-        label: "TECNOLOGÍA",
-        color: C.tecnologia,
-        badgeBg: "#F1EDFA",
-        badgeColor: "#5E44B5",
-        Icon: RobotArm,
-    },
-};
-
-export type CategoryKey = keyof typeof CATEGORY_THEMES;
 
 export interface ExperienceCardProps {
     categoryKey?: CategoryKey;
@@ -216,8 +156,9 @@ const formatAge = (min: number | null, max: number | null) => {
     return `Hasta ${max} años`;
 };
 
-const formatPrice = (n: number) =>
-    new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(n);
+// Las tarifas llegan en centavos
+const formatPrice = (cents: number) =>
+    new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(cents / 100);
 
 const AGE_FILTERS = [
     { label: "Todas las edades", min: 0, max: 120 },

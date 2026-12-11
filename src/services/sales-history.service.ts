@@ -1,5 +1,5 @@
 //Clase para gestionar las ventas de boletos (el historial de ventas)
-import api from './api';
+import api from './api.ts';
 import type { Refund } from './ticketboot.service';
 
 
@@ -32,6 +32,23 @@ export interface CreateSaleRequest {
   cashAmount: number;
   cardAmount: number;
   items: SaleItemRequest[];
+}
+
+//Inscripción a evento buscada por folio; saleFolio viene lleno si ya se pagó
+export interface RegistrationLookup {
+  folio: string;
+  name: string;
+  eventTitle: string;
+  eventDate: string | null;
+  amountCents: number;
+  saleFolio: string | null;
+}
+
+//Importes en centavos, igual que el resto de la taquilla
+export interface RegistrationPaymentRequest {
+  paymentMethod: SalePaymentMethod;
+  cashAmountCents: number;
+  cardAmountCents: number;
 }
 
 //Datos para cancelar una venta pendiente
@@ -102,6 +119,19 @@ export const salesHistoryService = {
   },
   createCancellation: async (request: CancelPendingSaleRequest): Promise<SaleResponse> => {
     const { data } = await api.post<SaleResponse>('/ticketboot/dashboard/sales/cancellations', request);
+    return data;
+  },
+  getRegistration: async (folio: string): Promise<RegistrationLookup> => {
+    const { data } = await api.get<RegistrationLookup>(
+      `/ticketboot/dashboard/registrations/${encodeURIComponent(folio)}`,
+    );
+    return data;
+  },
+  payRegistration: async (folio: string, request: RegistrationPaymentRequest): Promise<SaleResponse> => {
+    const { data } = await api.post<SaleResponse>(
+      `/ticketboot/dashboard/registrations/${encodeURIComponent(folio)}/payment`,
+      request,
+    );
     return data;
   },
   cancelSale: async (folio: string, reason: string): Promise<SaleResponse> => {

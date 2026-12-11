@@ -1,7 +1,7 @@
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Check, ChevronDown } from "lucide-react";
-import { CATEGORY_THEMES, type CategoryKey } from "../../pages/public/ExperiencesPage.tsx";
+import { CATEGORY_THEMES, type CategoryKey } from "@/data/experience-themes";
 import { AUDIENCES, LOCATIONS, type ExperienceStatus } from "./experience.data.ts";
 import "./ExperienceForm.css";
 
@@ -21,7 +21,7 @@ export interface ExperienceFormValues {
     availableForBooking: boolean;
 }
 
-export const EMPTY_FORM: ExperienceFormValues = {
+const EMPTY_FORM: ExperienceFormValues = {
     name: "",
     description: "",
     topic: "",

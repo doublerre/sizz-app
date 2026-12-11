@@ -8,7 +8,15 @@ export interface SaleDraftItem {
   unitPrice: number;
 }
 
+// Inscripción a evento que se cobra con su folio EV-
+export interface RegistrationCharge {
+  folio: string;
+  name: string;
+  eventTitle: string;
+}
+
 export interface SaleDraft {
   visitDate: string;
   items: SaleDraftItem[];
+  registration?: RegistrationCharge;
 }

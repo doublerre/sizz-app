@@ -2,11 +2,12 @@ import { useEffect, useState, type KeyboardEvent } from "react";
 import { isAxiosError } from "axios";
 import { Navigate, useNavigate } from "react-router-dom";
 import { Sidebar } from "../components/SideBarBox";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 import { isBoxOfficeShiftOpen, setBoxOfficeShiftOpen } from "../utils/boxOfficeShiftFlag";
 import { ticketbootService, type ActiveShift } from "../services/ticketboot.service";
 import { formatMoney, isMoneyInput, toCents } from "../utils/money";
 import "./OpenShift.css";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
 
 const checklist = [
 	"Cuenta el efectivo que recibes.",
@@ -106,15 +107,15 @@ export default function StartShift() {
 			<Sidebar userName={user?.sub ?? "Cajero"} userRole="Taquilla" />
 
 			<main className="start-shift-main">
-				<header className="start-shift-header">
+				<AdminPageHeader>
 					<div>
-						<h1>Iniciar turno</h1>
-						<p>{formatLongDate(new Date())} · Taquilla</p>
+						<h1 className="admin-page-title">Iniciar turno</h1>
+						<p className="admin-page-subtitle">{formatLongDate(new Date())} · Taquilla</p>
 					</div>
 					<span className="shift-status-badge">
 						{isCheckingShift ? "Verificando turno" : activeShift ? "Turno abierto" : "Sin turno abierto"}
 					</span>
-				</header>
+				</AdminPageHeader>
 
 				<div className="start-shift-content">
 					<div className="start-shift-intro">

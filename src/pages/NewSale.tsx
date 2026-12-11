@@ -1,13 +1,16 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { isAxiosError } from 'axios';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Ticket } from 'lucide-react';
 import { Sidebar } from '../components/SideBarBox';
 import { getTicketType, TICKET_TYPES } from '../data/ticketTypes';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import { catalogService, type Tariff } from '../services/catalog.service';
+import { salesHistoryService, type RegistrationLookup } from '../services/sales-history.service';
 import type { SaleDraft } from '../types/boxOffice';
 import { formatMoney } from '../utils/money';
 import './NewSale.css';
+import AdminPageHeader from '@/components/admin/AdminPageHeader';
 
 function getToday() {
   return new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Mexico_City" }).format();
@@ -15,6 +18,13 @@ function getToday() {
 
 function formatPrice(price: number) {
   return formatMoney(price);
+}
+
+function getRegistrationError(error: unknown) {
+  if (isAxiosError<{ message?: string; detail?: string }>(error) && error.response?.status !== 500) {
+    return error.response?.data?.message ?? error.response?.data?.detail ?? 'No se pudo buscar la inscripción.';
+  }
+  return 'No se pudo buscar la inscripción.';
 }
 
 //Datos de backend para las tarifas
@@ -30,6 +40,12 @@ export const NewSale = () => {
   );
   const [isLoadingTariffs, setIsLoadingTariffs] = useState(true);
   const [tariffsError, setTariffsError] = useState<string | null>(null);
+  const [folio, setFolio] = useState('');
+  const [registration, setRegistration] = useState<RegistrationLookup | null>(null);
+  const [registrationError, setRegistrationError] = useState<string | null>(null);
+  const [isSearching, setIsSearching] = useState(false);
+  // Cada búsqueda lleva un número; si el folio cambia, las respuestas viejas se ignoran
+  const searchId = useRef(0);
 
   const fetchTariffs = useCallback(() => catalogService.getTariffs(), []);
 
@@ -114,16 +130,68 @@ export const NewSale = () => {
     navigate('/taquilla/checkout', { state: draft });
   };
 
+  const searchRegistration = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!folio.trim()) return;
+
+    const id = ++searchId.current;
+    setIsSearching(true);
+    setRegistration(null);
+    setRegistrationError(null);
+    try {
+      const found = await salesHistoryService.getRegistration(folio.trim());
+      if (id === searchId.current) setRegistration(found);
+    } catch (error) {
+      if (id === searchId.current) setRegistrationError(getRegistrationError(error));
+    } finally {
+      if (id === searchId.current) setIsSearching(false);
+    }
+  };
+
+  // Al editar el folio se descarta el resultado anterior y cualquier búsqueda en curso
+  const changeFolio = (value: string) => {
+    searchId.current++;
+    setFolio(value);
+    setRegistration(null);
+    setRegistrationError(null);
+    setIsSearching(false);
+  };
+
+  // Solo se cobra si el resultado es del folio que está escrito
+  const registrationMatches = registration?.folio === folio.trim().toUpperCase();
+
+  // La inscripción se cobra sola, sin boletos, con la misma pantalla de cobro
+  const chargeRegistration = () => {
+    if (!registration || !registrationMatches) return;
+
+    const draft: SaleDraft = {
+      visitDate,
+      items: [{
+        tariffId: registration.folio,
+        visitorTypeId: null,
+        visitorTypeName: 'Inscripción',
+        activityId: null,
+        activityName: registration.eventTitle,
+        quantity: 1,
+        unitPrice: registration.amountCents,
+      }],
+      registration: { folio: registration.folio, name: registration.name, eventTitle: registration.eventTitle },
+    };
+    navigate('/taquilla/checkout', { state: draft });
+  };
+
   //Regresa el usuario y el rol desde el backend, se remplaza por los mocks 
   return (
     <div className="layout-container">
       <Sidebar userName={userName} userRole={userRole} />
 
       <main className="main-content">
-        <header className="header-title">
-          <h1>Nueva venta</h1>
-          <p>Selecciona las tarifas vigentes, cantidades y fecha de visita</p>
-        </header>
+        <AdminPageHeader>
+          <div>
+            <h1 className="admin-page-title">Nueva venta</h1>
+            <p className="admin-page-subtitle">Selecciona las tarifas vigentes, las cantidades y la fecha de visita.</p>
+          </div>
+        </AdminPageHeader>
 
         <div className="sale-grid">
           <section className="form-card">
@@ -256,6 +324,50 @@ export const NewSale = () => {
                   </div>
                 ))}
               </div>
+            </div>
+
+            <div className="section-block">
+              <h3>3. Inscripción a evento</h3>
+
+              <form className="registration-search" onSubmit={searchRegistration}>
+                <div className="input-group">
+                  <label htmlFor="registration-folio">Folio de inscripción</label>
+                  <input
+                    id="registration-folio"
+                    type="text"
+                    placeholder="EV-20261211-0001"
+                    value={folio}
+                    onChange={(event) => changeFolio(event.target.value)}
+                  />
+                </div>
+                <button type="submit" className="registration-search__btn" disabled={isSearching || !folio.trim()}>
+                  {isSearching ? 'Buscando…' : 'Buscar'}
+                </button>
+              </form>
+
+              {registrationError && <p className="sale-error registration-result" role="alert">{registrationError}</p>}
+
+              {registration && registrationMatches && (
+                <div className="ticket-card registration-result">
+                  <div className="ticket-text">
+                    <h4>{registration.eventTitle}</h4>
+                    <span className="ticket-detail">{registration.folio} · {registration.name}</span>
+                  </div>
+
+                  {registration.saleFolio ? (
+                    <span className="ticket-detail">Pagada · {registration.saleFolio}</span>
+                  ) : registration.amountCents === 0 ? (
+                    <span className="ticket-detail">Evento gratuito, no hay nada que cobrar</span>
+                  ) : (
+                    <div className="ticket-controls">
+                      <span className="ticket-price">{formatPrice(registration.amountCents)}</span>
+                      <button type="button" className="registration-search__btn" onClick={chargeRegistration}>
+                        Cobrar
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           </section>
 
