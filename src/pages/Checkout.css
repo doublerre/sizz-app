@@ -8,12 +8,12 @@
 .main-container {
 	flex: 1;
 	min-width: 0;
+	max-width: 1400px;
 }
 /*Header*/
 .header-title {
   background-color: #ffffff;
-  box-sizing: border-box;
-  padding: 1.25rem 2.5rem;
+  padding: 1rem 2.5rem;
   margin-bottom: 1.5rem;
   width: 100%;
   border-bottom: none;
@@ -24,7 +24,6 @@
   margin: 0;
   font-size: 1.5rem;
   font-weight: 700;
-  line-height: 1.25;
   color: var(--color-text-dark);
 }
 
@@ -37,10 +36,10 @@
 /*Grid*/
 .checkout-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(300px, 340px);
+  grid-template-columns: 1fr 340px;
   gap: 1.5rem;
-  align-items: start;
-  padding: 20px var(--admin-page-gutter, clamp(16px, 3vw, 32px)) 36px;
+  align-items: stretch;
+  padding: 0 2.5rem 2.5rem 2.5rem;
 }
 
 /*Detalle de compra*/
@@ -51,31 +50,6 @@
   padding: 1.75rem;
   box-sizing: border-box;
   box-shadow: 0 1px 3px rgba(35, 61, 82, 0.04);
-}
-
-.checkout-empty {
-  margin: 20px var(--admin-page-gutter, clamp(16px, 3vw, 32px)) 0;
-}
-
-.checkout-error {
-  color: #d92d20;
-  font-size: 0.8rem;
-  line-height: 1.4;
-  margin: 0 0 1rem;
-}
-
-.checkout-receipt {
-  display: none;
-}
-/*Implementación del ticket termico*/
-.thermal-ticket__logo,
-.thermal-ticket__subtitle,
-.thermal-ticket__separator,
-.thermal-ticket__data,
-.thermal-ticket__qr-placeholder,
-.thermal-ticket__note,
-.thermal-ticket__terms {
-  display: block;
 }
 
 .section-block {
@@ -174,42 +148,6 @@
   font-size: 0.9rem;
   outline: none;
 }
-/*Mensaje de error para cuando no se selecciona un metodo de pago*/
-.input-group input[aria-invalid="true"] {
-  border-color: #d92d20;
-  box-shadow: 0 0 0 3px rgba(217, 45, 32, 0.08);
-}
-
-.payment-validation-message {
-  color: #d92d20;
-  font-size: 0.72rem;
-  font-weight: 600;
-  line-height: 1.4;
-}
-
-.mixed-payment-fields {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.75rem;
-}
-
-.mixed-payment-fields .input-group {
-  min-width: 0;
-  margin-bottom: 0;
-}
-
-.mixed-payment-fields > small {
-  grid-column: 1 / -1;
-  color: var(--color-text-muted);
-  font-size: 0.72rem;
-  line-height: 1.4;
-}
-
-.mixed-payment-fields > .payment-validation-message {
-  color: #d92d20;
-  font-weight: 600;
-}
-/*Aqui termina el mensaje de error para cuando no se selecciona un metodo de pago*/
 
 /*Botones*/
 .form-actions {
@@ -238,9 +176,7 @@
   background: #ffffff;
   border-radius: 12px;
   padding: 1.5rem;
-  width: 100%;
   height: 100%;
-  min-width: 0;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -266,12 +202,10 @@
 }
 
 .payment-option {
-  display: grid;
-  grid-template-columns: 38px minmax(0, 1fr) 18px;
-  column-gap: 0.85rem;
+  display: flex;
+  justify-content: space-between;
   align-items: center;
   width: 100%;
-  min-height: 72px;
   padding: 0.85rem 1rem;
   border: 1px solid #dfe7ef;
   border-radius: 10px;
@@ -279,7 +213,6 @@
   cursor: pointer;
   transition: border-color 0.2s, background-color 0.2s;
   box-sizing: border-box;
-  text-align: left;
 }
 
 .payment-option:hover {
@@ -290,13 +223,13 @@
   border-color: var(--color-primary);
   background-color: var(--color-primary-bg);
 }
+
 .payment-info {
   display: flex;
   align-items: center;
   gap: 0.85rem;
-  flex: 1;
-  min-width: 0;
 }
+
 .payment-icon {
   width: 38px;
   height: 38px;
@@ -307,18 +240,8 @@
   flex-shrink: 0;
 }
 
-.payment-text,
-.payment-option .radio-dot {
-  min-width: 0;
-}
-
 .payment-text {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
   text-align: left;
-  line-height: 1.2;
 }
 
 .payment-text h4 {
@@ -326,15 +249,11 @@
   font-size: 0.88rem;
   font-weight: 600;
   color: var(--color-text-dark);
-  line-height: 1.3;
 }
 
 .payment-detail {
-  display: block;
   color: var(--color-text-muted);
   font-size: 0.75rem;
-  line-height: 1.3;
-  line-height: 1.4;
 }
 
 .radio-dot {
@@ -375,7 +294,7 @@
 /*"Cobrar e imprimir" */
 .btn-primary {
   width: 100%;
-  margin-top: 1rem;
+  margin-top: auto;
   padding: 0.8rem;
   background-color: var(--color-primary);
   color: #ffffff;
@@ -391,215 +310,32 @@
   background-color: #065293;
 }
 
-.btn-primary:disabled {
-  background-color: #b7c9d6;
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-@media print {
-  @page {
-    size: 80mm 190mm;
-    margin: 0;
-  }
-
-  html,
-  body,
-  #root {
-    width: 80mm;
-    min-width: 0;
-    height: 190mm;
-    margin: 0 !important;
-    padding: 0 !important;
-  }
-
-  body * {
-    display: none !important;
-  }
-
-  #root,
-  #root > *,
-  .layout-container,
-  .main-container {
-    display: block !important;
-    min-height: 0 !important;
-    height: 190mm;
-  }
-/*Se cambiaron algunos componentes para el ticket t*/
-  .checkout-receipt {
-    display: block !important;
-    position: static;
-    top: 0;
-    left: 0;
-    width: 80mm;
-    height: auto;
-    min-height: 0;
-    padding: 4mm 5mm;
-    box-sizing: border-box;
-    color: #000000;
-    background: #ffffff;
-    text-align: center;
-    font: 14px Arial, sans-serif;
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-
-  .checkout-receipt * {
-    display: block !important;
-  }
-
-  .checkout-receipt h1 {
-    margin: 34px 0;
-    font-size: 25px;
-    letter-spacing: 1px;
-  }
-
-  .checkout-receipt p {
-    margin: 6px 0;
-  }
-
-  .thermal-ticket__logo {
-    width: 56mm;
-    max-height: 22mm;
-    object-fit: contain;
-    margin: 0 auto 4px;
-    filter: grayscale(1) contrast(1.2);
-  }
-
-  .thermal-ticket__subtitle {
-    font-size: 10px;
-    margin-bottom: 4px !important;
-  }
-
-  .thermal-ticket__separator {
-    width: 100%;
-    margin: 12px 0;
-    border-top: 2px dashed #000;
-  }
-
-  .thermal-ticket__separator--light {
-    border-top-color: #888;
-    border-top-width: 2px;
-  }
-
-  .thermal-ticket__data {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) auto;
-    width: 100%;
-    gap: 11px 8px;
-    margin: 14px 0;
-    text-align: left;
-    font-size: 11px;
-  }
-
-  .thermal-ticket__data strong {
-    text-align: right;
-    font-size: 12px;
-    white-space: nowrap;
-  }
-
-  .thermal-ticket__qr-placeholder {
-    position: relative;
-    width: 42mm;
-    height: 42mm;
-    margin: 14px auto 10px;
-    overflow: hidden;
-    display: flex !important;
-    align-items: center;
-    justify-content: center;
-    background: #fff;
-    border: none;
-    box-sizing: border-box;
-  }
-
-  .thermal-ticket__qr-placeholder svg,
-  .thermal-ticket__qr-placeholder svg * {
-    display: revert !important;
-  }
-
-  .thermal-ticket__qr-finder {
-    position: absolute;
-    width: 45px;
-    height: 45px;
-    border: 9px solid #000;
-    background: #fff;
-    box-shadow: inset 0 0 0 9px #fff;
-  }
-
-  .thermal-ticket__qr-finder::after {
-    content: '';
-    position: absolute;
-    inset: 9px;
-    background: #000;
-  }
-
-  .thermal-ticket__qr-finder--top-left { top: 8px; left: 8px; }
-  .thermal-ticket__qr-finder--top-right { top: 8px; right: 8px; }
-  .thermal-ticket__qr-finder--bottom-left { bottom: 8px; left: 8px; }
-
-  .thermal-ticket__qr-noise {
-    position: absolute;
-    inset: 62px 20px 20px 62px;
-    background: repeating-linear-gradient(45deg, #000 0 8px, #fff 8px 16px);
-    opacity: .9;
-  }
-
-  .thermal-ticket__note {
-    font-size: 9px;
-    color: #555;
-    margin-top: 4px !important;
-  }
-
-  .thermal-ticket__terms {
-    width: 100%;
-    text-align: left;
-    font-size: 10px;
-    line-height: 1.25;
-    margin: 12px 0;
-  }
-
-  .thermal-ticket__terms p {
-    margin: 6px 0;
-  }
-}
-
 /*responsivo*/
-@media (max-width: 1080px) {
+@media (max-width: 1024px) {
   .header-title {
-    padding: 1.25rem 1.5rem 1rem 4.5rem;
-    box-sizing: border-box;
+    padding: 4rem 2rem 1rem;
   }
-}
 
-/* Tablet (≤ 860px) */
-@media (max-width: 1080px) {
   .checkout-grid {
     grid-template-columns: 1fr;
   }
 
   .summary-card {
     position: static;
-    max-width: none;
   }
 }
 
-/* Móvil (≤ 540px) */
-@media (max-width: 540px) {
+@media (max-width: 640px) {
   .main-content {
     padding: 1rem;
   }
 
   .header-title {
-    padding: 1.25rem 1.5rem 1rem 4.5rem;
+    padding: 4rem 1.5rem 1rem;
   }
 
   .checkout-grid {
     padding: 0 1rem 1.5rem 1rem;
-    gap: 1rem;
-  }
-
-  .summary-card {
-    padding: 1.25rem;
   }
 
   .inputs-row {

@@ -1,5 +1,5 @@
-import { Outlet } from "react-router-dom";
+import Dashboard from "../Dashboard";
 
 export default function BoxOfficePage() {
-  return <Outlet />;
+  return <Dashboard/>;
 }
