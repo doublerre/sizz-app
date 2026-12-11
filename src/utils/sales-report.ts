@@ -1,4 +1,5 @@
 import { getLocalDateKey, type SaleHistoryRecord } from "../services/sales-history.service";
+import { centsToInput } from "./money";
 
 export function exportSalesReport(records: SaleHistoryRecord[], reportName: "ventas" | "ingresos") {
     const rows = [
@@ -8,9 +9,9 @@ export function exportSalesReport(records: SaleHistoryRecord[], reportName: "ven
             record.date,
             record.time,
             record.payment,
-            record.cashAmount.toFixed(2),
-            record.cardAmount.toFixed(2),
-            record.total.toFixed(2),
+            centsToInput(record.cashAmount),
+            centsToInput(record.cardAmount),
+            centsToInput(record.total),
             record.status,
         ]),
     ];
