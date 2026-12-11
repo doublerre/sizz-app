@@ -9,6 +9,7 @@ import {
 import { ticketbootService } from '@/services/ticketboot.service';
 import { useAuth } from '@/context/useAuth';
 import { LogOut } from 'lucide-react';
+import AppSidebar from '@/components/AppSidebar';
 
 
 interface SidebarProps {
@@ -29,23 +30,28 @@ const MENU = [
       { to: '/cuenta/reservaciones', label: 'Reservaciones', color: '#FBC400' },
     ],
   },
-  {
-    section: 'ADMINISTRACIÓN',
-    links: [
-      { to: '/app/configuracion', label: 'Configuración', color: '#0868B7' },
-    ],
-  },
 ];
 
 
 //Bloque para iniciales del usuario en la parte de abajo
-export const Sidebar = ({
+export const Sidebar = (props: SidebarProps) => {
+  const { user } = useAuth();
+
+  if (user?.role === 'ADMIN') {
+    return <AppSidebar />;
+  }
+
+  return <CashierSidebar {...props} />;
+};
+
+const CashierSidebar = ({
   userName = 'Usuario',
   userRole = 'Usuario',
 }: SidebarProps) => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { logout } = useAuth();
+
   const isBoxOfficeRoute = pathname.startsWith('/taquilla');
   const[isOpen, setIsOpen] = useState(false);
   const [isShiftOpen, setIsShiftOpen] = useState<boolean | null>(

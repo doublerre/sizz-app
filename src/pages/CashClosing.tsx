@@ -383,12 +383,12 @@ export default function CashClosing() {
 
                 <div className="cash-closing-stat">
                   <span>{isClosed ? "Cerrado" : "Abierto"}</span>
-                  <strong>{isClosed ? dateTime(summary.closedAt) : "09:02"}</strong>
+                  <strong>{isClosed ? dateTime(summary.closedAt) : dateTime(summary.openedAt)}</strong>
                 </div>
 
                 <div className="cash-closing-stat">
                   <span>Caja</span>
-                  <strong>Principal 01</strong>
+                  <strong>Taquilla</strong>
                 </div>
 
                 <div className="cash-closing-stat">

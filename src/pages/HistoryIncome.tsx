@@ -46,6 +46,7 @@ export default function HistoryIncome() {
     return () => { active = false; };
   }, [loadAttempt]);
 
+
   const retry = () => {
     setLoading(true);
     setError(null);

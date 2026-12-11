@@ -81,6 +81,7 @@ function AccessReader({ isGuideRoute, canRegisterAccess }: { isGuideRoute: boole
   const startingRef = useRef(false);
   const handledRef = useRef(false);
   const mountedRef = useRef(true);
+  const lookupIdRef = useRef(0);
 
   const stopScanner = useCallback(async () => {
     const scanner = scannerRef.current;
@@ -97,6 +98,7 @@ function AccessReader({ isGuideRoute, canRegisterAccess }: { isGuideRoute: boole
   const lookup = useCallback(async (raw: string, fromScan = false) => {
     const folio = raw.trim().toUpperCase();
     if (!mountedRef.current || (!folio && !fromScan)) return;
+    const lookupId = ++lookupIdRef.current;
     setError(null);
     setTicket(null);
     setCapacity(null);
@@ -110,22 +112,23 @@ function AccessReader({ isGuideRoute, canRegisterAccess }: { isGuideRoute: boole
     let found: PublicTicket | undefined;
     try {
       found = await publicTicketService.getByFolio(folio);
-      if (!mountedRef.current) return;
+      if (!mountedRef.current || lookupId !== lookupIdRef.current) return;
       setTicket(found);
       setVisitorCount(found.visitors);
       if (canRegisterAccess && getTicketState(found) === "valid") {
         const [currentCapacity, currentState] = await Promise.all([
           publicTicketService.getGuideCapacity(), publicTicketService.getGuideTicketState(found.folio),
         ]);
-        if (mountedRef.current) {
+        if (mountedRef.current && lookupId === lookupIdRef.current) {
           setCapacity(currentCapacity);
           setGuideTicketState(currentState);
           if (currentState.action !== "ENTRY") setVisitorCount(currentState.visitors);
         }
       }
+      if (lookupId !== lookupIdRef.current) return;
       setPhase("ready");
     } catch (err) {
-      if (!mountedRef.current) return;
+      if (!mountedRef.current || lookupId !== lookupIdRef.current) return;
       if (fromScan && !found && isAxiosError(err) && err.response?.status === 404) {
         setPhase("invalid-qr");
         return;
@@ -254,7 +257,17 @@ function AccessReader({ isGuideRoute, canRegisterAccess }: { isGuideRoute: boole
           <form className="va__manual" onSubmit={handleManual}>
             <label htmlFor="va-manual">Código manual</label>
             <input
-              id="va-manual" value={manual} onChange={(event) => setManual(event.target.value)}
+              id="va-manual"
+              value={manual}
+              onChange={(event) => {
+                setManual(event.target.value);
+                lookupIdRef.current += 1;
+                setTicket(null);
+                setGuideTicketState(null);
+                setCapacity(null);
+                setError(null);
+                setPhase("idle");
+              }}
               placeholder="V-20260813-0042" autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false}
             />
             <button type="submit" className="va__validate-btn" disabled={!manual.trim() || isLoading}>Validar código</button>
