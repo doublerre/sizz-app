@@ -185,6 +185,8 @@ export type Participant = {
     phone: string | null;
     registeredAt: string;
     answers: { fieldId: string; label: string; value: string; file: boolean }[];
+    // Ya pagó en taquilla
+    paid: boolean;
 };
 
 export async function registerToEvent(

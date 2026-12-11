@@ -184,15 +184,19 @@ export const Checkout = () => {
 
     setIsSaving(true);
     try {
-      const savedSale: SaleResponse = await salesHistoryService.createSale({
-        visitDate: draft.visitDate,
-        paymentMethod: selectedMethod === 'efectivo'
-          ? 'CASH'
-          : selectedMethod === 'tarjeta' ? 'CARD' : 'MIXED',
-        cashAmount,
-        cardAmount,
-        items: saleItems.map(({ tariffId, quantity }) => ({ tariffId, quantity })),
-      });
+      const paymentMethod = selectedMethod === 'efectivo'
+        ? 'CASH'
+        : selectedMethod === 'tarjeta' ? 'CARD' : 'MIXED';
+      // Una inscripción a evento se paga con su folio, sin boletos
+      const savedSale: SaleResponse = draft.registration
+        ? await salesHistoryService.payRegistration(draft.registration.folio, { paymentMethod, cashAmount, cardAmount })
+        : await salesHistoryService.createSale({
+          visitDate: draft.visitDate,
+          paymentMethod,
+          cashAmount,
+          cardAmount,
+          items: saleItems.map(({ tariffId, quantity }) => ({ tariffId, quantity })),
+        });
       const createdAt = new Date(savedSale.createdAt);
       const visitTime = createdAt.toLocaleTimeString('es-MX', {
         hour: '2-digit',
@@ -201,7 +205,7 @@ export const Checkout = () => {
       const savedReceipt: SavedReceipt = {
         date: createdAt.toLocaleDateString('es-MX'),
         ticketTypes,
-        quantity: savedSale.ticketCount,
+        quantity: draft.registration ? 1 : savedSale.ticketCount,
         change: calculatedChange,
         folio: savedSale.folio,
         total: savedSale.total,
@@ -210,6 +214,7 @@ export const Checkout = () => {
         visitDate,
         visitTime,
         email: normalizedEmail || undefined,
+        registration: draft.registration,
       };
       setChargeError(null);
       setReceipt(savedReceipt);
@@ -234,7 +239,11 @@ export const Checkout = () => {
             <section className="form-card">
               <div className="section-block">
                 <h3>Detalle de la venta</h3>
-                <span className="sale-meta">{ticketCount} boletos · Visita {visitDate}</span>
+                <span className="sale-meta">
+                  {draft.registration
+                    ? `Inscripción ${draft.registration.folio} · ${draft.registration.name}`
+                    : `${ticketCount} boletos · Visita ${visitDate}`}
+                </span>
               </div>
 
               <div className="sale-items">

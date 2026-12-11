@@ -55,14 +55,16 @@ function downloadCsv(event: ApiEvent | null, participants: Participant[], column
         return `"${safe.replace(/"/g, '""')}"`;
     };
 
+    const charged = (event?.cost ?? 0) > 0;
     const rows = [
-        ["Folio", "Nombre", "Correo", "Teléfono", "Fecha de inscripción", ...columns],
+        ["Folio", "Nombre", "Correo", "Teléfono", "Fecha de inscripción", ...(charged ? ["Pago"] : []), ...columns],
         ...participants.map((p) => [
             p.folio,
             p.name,
             p.email,
             p.phone,
             formatDate(p.registeredAt),
+            ...(charged ? [p.paid ? "Pagado" : "Pendiente"] : []),
             ...columns.map((label) => answerOf(p, label)),
         ]),
     ];
@@ -126,6 +128,8 @@ export default function EventParticipantsPage() {
     }, [id]);
 
     const capacity = event?.capacity ?? null;
+    // El pago solo aplica a eventos con costo; se cobra en taquilla
+    const charged = (event?.cost ?? 0) > 0;
     const columns = useMemo(() => answerColumns(participants), [participants]);
 
     return (
@@ -204,6 +208,7 @@ export default function EventParticipantsPage() {
                                         <th>Correo</th>
                                         <th>Teléfono</th>
                                         <th>Inscripción</th>
+                                        {charged && <th>Pago</th>}
                                         {columns.map((label) => (
                                             <th key={label}>{label}</th>
                                         ))}
@@ -220,6 +225,13 @@ export default function EventParticipantsPage() {
                                             <td>{p.email}</td>
                                             <td>{p.phone ?? "—"}</td>
                                             <td>{formatDate(p.registeredAt)}</td>
+                                            {charged && (
+                                                <td>
+                                                    <span className={`admin-event-badge admin-event-badge--${p.paid ? "published" : "draft"}`}>
+                                                        {p.paid ? "Pagado" : "Pendiente"}
+                                                    </span>
+                                                </td>
+                                            )}
                                             {columns.map((label) => {
                                                 const answer = p.answers.find((a) => a.label === label);
                                                 return (
