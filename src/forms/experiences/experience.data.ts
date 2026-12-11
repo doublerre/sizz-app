@@ -1,4 +1,4 @@
-import type { CategoryKey } from "../../pages/public/ExperiencesPage.tsx";
+import type { CategoryKey } from "@/data/experience-themes";
 
 export type ExperienceStatus = "publicada" | "borrador" | "revision" | "desactivada";
 

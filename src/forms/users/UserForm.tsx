@@ -40,7 +40,7 @@ export interface UserFormValues {
     isActiveImmediately: boolean;
 }
 
-export const ROLE_DETAILS: Record<SystemRole, { label: string; description: string; badgeBg: string; badgeColor: string }> = {
+const ROLE_DETAILS: Record<SystemRole, { label: string; description: string; badgeBg: string; badgeColor: string }> = {
     ADMIN: {
         label: "Administrador",
         description: "Acceso total al sistema, catálogos, configuraciones y usuarios.",
@@ -85,7 +85,7 @@ export const ROLE_DETAILS: Record<SystemRole, { label: string; description: stri
     },
 };
 
-export const INITIAL_USER_VALUES: UserFormValues = {
+const INITIAL_USER_VALUES: UserFormValues = {
     firstName: "",
     lastName: "",
     email: "",
@@ -103,14 +103,20 @@ interface UserFormProps {
     onCancel?: () => void;
 }
 
-export default function UserForm({
+export default function UserForm(props: UserFormProps) {
+    const { id } = useParams<{ id: string }>();
+    const formKey = `${props.mode ?? "create"}:${id ?? ""}:${Boolean(props.initialValues)}`;
+    return <UserFormDetails key={formKey} id={id} {...props} />;
+}
+
+function UserFormDetails({
+    id,
     mode = "create",
     initialValues,
     onSubmit,
     onCancel,
-}: UserFormProps) {
+}: UserFormProps & { id?: string }) {
     const navigate = useNavigate();
-    const { id } = useParams<{ id: string }>();
 
     const [values, setValues] = useState<UserFormValues>({
         ...INITIAL_USER_VALUES,
@@ -125,7 +131,6 @@ export default function UserForm({
         if (mode !== "edit" || !id || initialValues) return;
 
         let cancelled = false;
-        setLoadingUser(true);
 
         adminUsersService.getUserById(id)
             .then((user: AdminUser) => {

@@ -3,7 +3,7 @@ import { isAxiosError } from "axios";
 import { Banknote, CreditCard, Printer, Ticket, Wallet } from "lucide-react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { Sidebar } from "../components/SideBarBox";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 import { setBoxOfficeShiftOpen } from "../utils/boxOfficeShiftFlag";
 import { ticketbootService, type ShiftSummary } from "../services/ticketboot.service";
 import { centsToInput, formatMoney, isMoneyInput, toCents } from "../utils/money";

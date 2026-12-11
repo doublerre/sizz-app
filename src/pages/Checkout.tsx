@@ -4,7 +4,7 @@ import { Banknote, CreditCard, Wallet } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Sidebar } from '../components/SideBarBox';
 import Ticket, { type TicketReceipt } from '../components/Ticket';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import type { SaleDraft } from '../types/boxOffice';
 import { salesHistoryService } from '../services/sales-history.service';
 import type { SaleResponse } from '../services/sales-history.service';
