@@ -110,6 +110,17 @@ export const NewSale = () => {
     }));
   const total = saleItems.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
   const ticketCount = saleItems.reduce((sum, item) => sum + item.quantity, 0);
+  const museumTariff = availableTariffs.find((tariff) => tariff.activityId === null && !tariff.seasonSpecial);
+  const museumLimit = museumTariff?.maxPerSale;
+  let capacityError: string | null = null;
+  if (museumTariff && saleItems.some((item) => item.activityId === null)) {
+    if (museumLimit == null) {
+      capacityError = 'Define el aforo máximo del museo en Configuración para cobrar boletos de entrada general.';
+    } else if (ticketCount > museumLimit) {
+      capacityError = `El aforo máximo del museo permite hasta ${museumLimit} boletos por venta.`;
+    }
+  }
+
   const categorizedTariffs = TICKET_TYPES.map((ticketType) => ({
     ticketType,
     tariffs: availableTariffs.filter(
@@ -121,7 +132,7 @@ export const NewSale = () => {
   const isVisitDateValid = visitDate !== '' && visitDate >= getToday();
 
   const continueToCheckout = () => {
-    if (!isVisitDateValid) return;
+    if (!isVisitDateValid || capacityError || ticketCount === 0) return;
 
     const draft: SaleDraft = { visitDate, items: saleItems };
     navigate('/taquilla/checkout', { state: draft });
@@ -364,11 +375,12 @@ export const NewSale = () => {
               }) : 'Selecciona una fecha'}</strong>
             </div>
 
+            {capacityError && <p className="sale-error" role="alert">{capacityError}</p>}
             <button
               type="button"
               className="btn-primary"
               onClick={continueToCheckout}
-              disabled={isLoadingTariffs || !!tariffsError || !isVisitDateValid || ticketCount === 0}
+              disabled={isLoadingTariffs || !!tariffsError || !isVisitDateValid || ticketCount === 0 || !!capacityError}
             >
               Continuar al cobro
             </button>
